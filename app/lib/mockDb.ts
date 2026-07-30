@@ -29,6 +29,7 @@ export interface UserSession {
   rollNo: string;
   branch: string;
   email: string;
+  password?: string;
   phoneNo?: string;
   registeredEvents: string[];
   registrationDetails?: Record<string, EventRegistrationDetail>; // maps eventId -> registration data
@@ -615,7 +616,7 @@ export function getAnnouncements(): Announcement[] {
   return ANNOUNCEMENTS;
 }
 
-export function loginUser(email: string, rollNo: string): Promise<UserSession> {
+export function loginUser(email: string, passwordEntered: string): Promise<UserSession> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       if (!isClient) {
@@ -626,12 +627,16 @@ export function loginUser(email: string, rollNo: string): Promise<UserSession> {
       const usersRaw = localStorage.getItem('faces_users') || '[]';
       const users: UserSession[] = JSON.parse(usersRaw);
       
-      const user = users.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase() && u.rollNo.toUpperCase() === rollNo.toUpperCase()
-      );
+      const user = users.find((u) => {
+        const matchesEmail = u.email.toLowerCase() === email.toLowerCase();
+        const matchesPassword = u.password 
+          ? u.password === passwordEntered
+          : u.rollNo.toUpperCase() === passwordEntered.toUpperCase();
+        return matchesEmail && matchesPassword;
+      });
       
       if (!user) {
-        reject(new Error('Invalid credentials. Make sure you are registered first!'));
+        reject(new Error('Invalid credentials. Check your email and password!'));
         return;
       }
       
@@ -646,6 +651,7 @@ export function registerUser(
   rollNo: string, 
   branch: string, 
   email: string, 
+  passwordGenerated: string,
   phoneNo?: string
 ): Promise<UserSession> {
   return new Promise((resolve, reject) => {
@@ -655,7 +661,7 @@ export function registerUser(
         return;
       }
       
-      if (!fullName || !rollNo || !branch || !email) {
+      if (!fullName || !rollNo || !branch || !email || !passwordGenerated) {
         reject(new Error('All registration fields are required!'));
         return;
       }
@@ -672,6 +678,13 @@ export function registerUser(
           (u) => u.email.toLowerCase() === email.toLowerCase() && u.rollNo.toUpperCase() === rollNo.toUpperCase()
         );
         if (existing) {
+          if (!existing.password) {
+            existing.password = passwordGenerated;
+            localStorage.setItem(
+              'faces_users', 
+              JSON.stringify(users.map((u) => u.email.toLowerCase() === existing.email.toLowerCase() ? existing : u))
+            );
+          }
           localStorage.setItem('faces_session', JSON.stringify(existing));
           resolve(existing);
           return;
@@ -685,6 +698,7 @@ export function registerUser(
         rollNo: rollNo.toUpperCase(),
         branch,
         email: email.toLowerCase(),
+        password: passwordGenerated,
         phoneNo,
         registeredEvents: [],
         registrationDetails: {}
@@ -694,7 +708,7 @@ export function registerUser(
       localStorage.setItem('faces_users', JSON.stringify(users));
       localStorage.setItem('faces_session', JSON.stringify(newUser));
       resolve(newUser);
-    }, 1500);
+    }, 3200);
   });
 }
 
