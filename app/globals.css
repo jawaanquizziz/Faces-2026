@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050608;
+  --foreground: #ffffff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-background: #050608;
+  --color-foreground: #ffffff;
+  --color-brand-gold: #E99C05;
+  --color-brand-gold-dark: #D0A703;
+  --color-brand-dark: #050608;
+  --color-brand-card: #111217;
+  --color-brand-gray: #1b1d24;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Keyframes for tumbling soccer balls loader */
+@keyframes fall {
+  0% {
+    transform: translateY(-20%) rotate(0deg) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(120vh) rotate(720deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Helper class for falling animation */
+.animate-fall {
+  animation: fall 4s linear infinite;
+}
+
+/* Custom scrollbar styling for webkit */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050608;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1b1d24;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E99C05;
+}
+
+/* Glow effects */
+.glow-gold {
+  box-shadow: 0 0 25px rgba(233, 156, 5, 0.2);
+}
+
+.glow-gold-lg {
+  box-shadow: 0 0 50px rgba(233, 156, 5, 0.35);
+}
+
+.glow-text-gold {
+  text-shadow: 0 0 15px rgba(233, 156, 5, 0.4);
+}
+
+/* Hide scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Glassmorphism card utility */
+.glass-card {
+  background: rgba(17, 18, 23, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Timeline Custom Styles */
+.timeline-container {
+  position: relative;
+}
+
+/* Dot matrix texture overlay for Invictus logo */
+.matrix-overlay {
+  background-image: radial-gradient(rgba(233, 156, 5, 0.15) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Drawer open/closed transitions */
+.drawer-transition {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
 }
