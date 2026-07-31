@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { EventItem, UserSession, EventRegistrationDetail, toggleEventRegistration } from '../lib/mockDb';
 import SoccerLoader from './SoccerLoader';
+import { XMarkIcon, MapPinIcon, ClockIcon, UsersIcon } from './Icons';
 
 interface RegisterModalProps {
   isOpen: boolean;
@@ -126,9 +127,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               onClick={onClose}
               className="text-zinc-500 hover:text-white p-1 hover:bg-zinc-900 rounded-lg transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <XMarkIcon className="w-5 h-5" />
             </button>
           </div>
 

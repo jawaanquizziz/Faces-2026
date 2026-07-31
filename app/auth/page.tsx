@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginUser, registerUser, getUserSession } from '../lib/mockDb';
 import SoccerLoader, { SoccerBallIcon } from '../components/SoccerLoader';
+import { ArrowRightIcon } from '../components/Icons';
 
 export default function AuthPage() {
   const router = useRouter();
@@ -172,9 +173,10 @@ export default function AuthPage() {
 
             <button
               onClick={() => setShowConfirmCard(false)}
-              className="w-full py-3.5 bg-zinc-950 border border-zinc-900 text-zinc-400 hover:text-white font-extrabold text-[12px] tracking-widest uppercase rounded-full transition-all"
+              className="w-full py-3.5 bg-zinc-950 border border-zinc-900 text-zinc-400 hover:text-white font-extrabold text-[12px] tracking-widest uppercase rounded-full transition-all flex items-center justify-center gap-2 group"
             >
-              ← Edit Details
+              <ArrowRightIcon className="w-3.5 h-3.5 rotate-180 transition-transform group-hover:-translate-x-1" />
+              <span>Edit Details</span>
             </button>
           </div>
 
@@ -372,9 +374,10 @@ export default function AuthPage() {
         <div className="text-center mt-8">
           <button
             onClick={() => router.push('/')}
-            className="text-zinc-600 hover:text-white text-xs tracking-widest font-extrabold transition-colors uppercase"
+            className="text-zinc-600 hover:text-white text-xs tracking-widest font-extrabold transition-colors uppercase inline-flex items-center gap-1.5 group"
           >
-            ← Back to Home
+            <ArrowRightIcon className="w-3.5 h-3.5 rotate-180 transition-transform group-hover:-translate-x-1" />
+            <span>Back to Home</span>
           </button>
         </div>
       </div>

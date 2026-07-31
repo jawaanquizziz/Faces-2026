@@ -6,12 +6,20 @@ import {
   getUserSession, 
   getEvents, 
   UserSession,
-  EventItem,
-  FOOTBALL_BRACKET
+  EventItem
 } from './lib/mockDb';
 import SidebarDrawer from './components/SidebarDrawer';
 import RegisterModal from './components/RegisterModal';
 import { SoccerBallIcon } from './components/SoccerLoader';
+import SplashScreen from './components/SplashScreen';
+import { 
+  DramaMasksIcon, 
+  SearchIcon, 
+  FilterIcon, 
+  ShieldCheckIcon, 
+  XMarkIcon, 
+  ArrowRightIcon 
+} from './components/Icons';
 
 export default function HomePage() {
   const router = useRouter();
@@ -27,7 +35,6 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'solo' | 'duo' | 'team'>('all');
   const [showFilters, setShowFilters] = useState(false);
-  const [showBracket, setShowBracket] = useState(false);
 
   useEffect(() => {
     setEvents(getEvents());
@@ -64,6 +71,10 @@ export default function HomePage() {
 
     return matchesCategory && matchesDay && matchesSearch && matchesType;
   });
+
+  if (!session) {
+    return <SplashScreen />;
+  }
 
   return (
     <div className="min-h-screen bg-[#07080a] text-white font-sans flex flex-col relative selection:bg-brand-gold selection:text-black">
@@ -156,7 +167,7 @@ export default function HomePage() {
                 : 'text-zinc-300 hover:text-white'
             }`}
           >
-            <span className="text-sm">🎭</span>
+            <DramaMasksIcon className="w-4.5 h-4.5" />
             CULTURAL
           </button>
         </div>
@@ -170,7 +181,7 @@ export default function HomePage() {
               {categoryTab === 'sports' ? (
                 <SoccerBallIcon className="w-5.5 h-5.5 text-black" />
               ) : (
-                <span className="text-base leading-none">🎭</span>
+                <DramaMasksIcon className="w-5 h-5 text-black" />
               )}
             </div>
 
@@ -200,9 +211,7 @@ export default function HomePage() {
             }`}
             aria-label="Toggle event filters"
           >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
-            </svg>
+            <FilterIcon className="w-5 h-5" />
           </button>
         </div>
 
@@ -221,9 +230,9 @@ export default function HomePage() {
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-2.5 text-zinc-500 hover:text-white text-xs font-bold"
+                  className="absolute right-3 top-2.5 text-zinc-500 hover:text-white"
                 >
-                  ✕
+                  <XMarkIcon className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -278,8 +287,9 @@ export default function HomePage() {
                     </h3>
 
                     {isRegistered && (
-                      <span className="text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30">
-                        Registered ✓
+                      <span className="text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 flex items-center gap-1.5 shadow-sm">
+                        <ShieldCheckIcon className="w-3.5 h-3.5" />
+                        Registered
                       </span>
                     )}
                   </div>
@@ -309,7 +319,8 @@ export default function HomePage() {
                     </span>
 
                     <span className="text-[10px] font-bold text-zinc-400 group-hover:text-brand-gold transition-colors flex items-center gap-1">
-                      {session ? (isRegistered ? 'Manage Registration' : 'Register Now →') : 'Login to Register →'}
+                      <span>{session ? (isRegistered ? 'Manage Registration' : 'Register Now') : 'Login to Register'}</span>
+                      <ArrowRightIcon className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
                 </div>
@@ -324,8 +335,8 @@ export default function HomePage() {
 
           {/* Fallback if no matching events */}
           {filteredEvents.length === 0 && (
-            <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-8 text-center space-y-2">
-              <span className="text-3xl">🔍</span>
+            <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-8 text-center space-y-3">
+              <SearchIcon className="w-10 h-10 mx-auto text-zinc-500 animate-pulse" />
               <p className="text-zinc-400 text-xs font-semibold">
                 No events found matching your selected criteria.
               </p>
@@ -339,62 +350,6 @@ export default function HomePage() {
               >
                 Reset Filters
               </button>
-            </div>
-          )}
-        </div>
-
-        {/* Collapsible Football Bracket / Standings section */}
-        <div className="pt-4 border-t border-zinc-900">
-          <button
-            onClick={() => setShowBracket(!showBracket)}
-            className="w-full bg-[#121318] hover:bg-[#181920] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between transition-colors text-left"
-          >
-            <div className="flex items-center gap-2.5">
-              <SoccerBallIcon className="w-5 h-5 text-brand-gold animate-[spin_10s_infinite_linear]" />
-              <div>
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-white">
-                  Football Tournament Standings
-                </h4>
-                <p className="text-[10px] text-zinc-500 font-semibold">View Live Bracket & Quarter/Semi Finals</p>
-              </div>
-            </div>
-            <span className="text-zinc-400 text-sm">{showBracket ? '▲' : '▼'}</span>
-          </button>
-
-          {showBracket && (
-            <div className="mt-4 space-y-4 animate-fadeIn">
-              <div className="overflow-x-auto no-scrollbar pb-4 flex gap-4 snap-x snap-mandatory">
-                {FOOTBALL_BRACKET.map((round) => (
-                  <div key={round.round} className="flex-shrink-0 w-[240px] snap-center space-y-3">
-                    <div className="text-center bg-zinc-900 border border-zinc-800 rounded-full py-1">
-                      <span className="text-[9px] font-black uppercase tracking-widest text-brand-gold">
-                        {round.round}
-                      </span>
-                    </div>
-
-                    <div className="space-y-3">
-                      {round.matches.map((match) => (
-                        <div key={match.id} className="bg-[#181920] border border-zinc-850 rounded-xl p-3 space-y-2">
-                          <div className="flex justify-between items-center text-[8px] font-bold text-zinc-500">
-                            <span>{match.status.toUpperCase()}</span>
-                            <span>{match.time || ''}</span>
-                          </div>
-                          <div className="space-y-1 text-xs">
-                            <div className="flex justify-between items-center text-white">
-                              <span>{match.team1}</span>
-                              {match.score1 !== undefined && <span className="font-bold bg-zinc-900 px-1.5 rounded">{match.score1}</span>}
-                            </div>
-                            <div className="flex justify-between items-center text-white">
-                              <span>{match.team2}</span>
-                              {match.score2 !== undefined && <span className="font-bold bg-zinc-900 px-1.5 rounded">{match.score2}</span>}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           )}
         </div>

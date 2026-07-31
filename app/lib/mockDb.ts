@@ -608,7 +608,8 @@ export function getEvents(): EventItem[] {
 
 export function getUserSession(): UserSession | null {
   if (!isClient) return null;
-  const data = localStorage.getItem('faces_session');
+  localStorage.removeItem('faces_session'); // Clear old persistence so fresh sessions always start at splash screen
+  const data = sessionStorage.getItem('faces_session');
   return data ? JSON.parse(data) : null;
 }
 
@@ -640,7 +641,7 @@ export function loginUser(email: string, passwordEntered: string): Promise<UserS
         return;
       }
       
-      localStorage.setItem('faces_session', JSON.stringify(user));
+      sessionStorage.setItem('faces_session', JSON.stringify(user));
       resolve(user);
     }, 1200);
   });
@@ -685,7 +686,7 @@ export function registerUser(
               JSON.stringify(users.map((u) => u.email.toLowerCase() === existing.email.toLowerCase() ? existing : u))
             );
           }
-          localStorage.setItem('faces_session', JSON.stringify(existing));
+          sessionStorage.setItem('faces_session', JSON.stringify(existing));
           resolve(existing);
           return;
         }
@@ -706,7 +707,7 @@ export function registerUser(
       
       users.push(newUser);
       localStorage.setItem('faces_users', JSON.stringify(users));
-      localStorage.setItem('faces_session', JSON.stringify(newUser));
+      sessionStorage.setItem('faces_session', JSON.stringify(newUser));
       resolve(newUser);
     }, 3200);
   });
@@ -714,6 +715,7 @@ export function registerUser(
 
 export function logoutUser(): void {
   if (!isClient) return;
+  sessionStorage.removeItem('faces_session');
   localStorage.removeItem('faces_session');
 }
 
@@ -764,7 +766,7 @@ export function toggleEventRegistration(
   localStorage.setItem('faces_users', JSON.stringify(updatedUsers));
   
   // Update current session
-  localStorage.setItem('faces_session', JSON.stringify(session));
+  sessionStorage.setItem('faces_session', JSON.stringify(session));
   
   return session;
 }
