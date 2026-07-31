@@ -37,16 +37,29 @@ export default function HomePage() {
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
-    setEvents(getEvents());
+    const loadEvents = async () => {
+      try {
+        const data = await getEvents();
+        setEvents(data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    loadEvents();
     const activeSession = getUserSession();
     if (activeSession) {
       setSession(activeSession);
     }
   }, []);
 
-  const handleRegistrationSuccess = (updatedUser: UserSession) => {
+  const handleRegistrationSuccess = async (updatedUser: UserSession) => {
     setSession(updatedUser);
-    setEvents(getEvents());
+    try {
+      const data = await getEvents();
+      setEvents(data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const handleOpenRegister = (event: EventItem) => {
@@ -91,7 +104,8 @@ export default function HomePage() {
       <SidebarDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        userName={session ? session.fullName : 'Guest Student'}
+        session={session}
+        registeredEvents={session ? events.filter(e => session.registeredEvents?.includes(e.id)) : []}
       />
 
       {/* Register Modal Form popup */}
@@ -126,7 +140,7 @@ export default function HomePage() {
               onClick={() => router.push(session ? '/dashboard' : '/auth')}
               className="text-[11px] font-black uppercase tracking-wider bg-brand-gold hover:bg-brand-gold-dark text-black px-4 py-2 rounded-full transition-all duration-200 shadow-md hover:scale-105"
             >
-              {session ? 'My Pass' : 'Login / Register'}
+              {session ? 'Join the Team' : 'Login / Register'}
             </button>
           </div>
         </div>
@@ -135,14 +149,11 @@ export default function HomePage() {
       {/* Main Container - Mobile Friendly Layout matching picture */}
       <main className="flex-1 w-full max-w-md sm:max-w-xl mx-auto px-5 py-3 space-y-6 relative z-10">
         
-        {/* Title & Description section */}
+        {/* Title section */}
         <div className="space-y-2 pt-1 select-none">
           <h1 className="text-[44px] sm:text-[54px] font-black tracking-tight leading-none text-white font-sans">
             Events
           </h1>
-          <p className="text-zinc-300 text-xs sm:text-sm leading-snug font-normal pr-2">
-            we have 2 sections sports and cultural and below that event will come all 32 events i wnat the ui very simple.
-          </p>
         </div>
 
         {/* Section Toggle Pill (SPORTS vs CULTURAL) */}

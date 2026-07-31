@@ -2,37 +2,17 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { logoutUser } from '../lib/mockDb';
-import { UsersIcon, UserIcon, LogOutIcon, XMarkIcon, SparklesIcon } from './Icons';
+import { logoutUser, UserSession, EventItem } from '../lib/mockDb';
+import { UserIcon, LogOutIcon, XMarkIcon, ShieldCheckIcon } from './Icons';
 
 interface SidebarDrawerProps {
   isOpen: boolean;
   onClose: () => void;
-  userName: string;
+  session: UserSession | null;
+  registeredEvents: EventItem[];
 }
 
-export const COMMITTEE_MEMBERS = [
-  'Vallari P.',
-  'Harshita C.',
-  'Sameera C.',
-  'Vedant B.',
-  'Jawaan S.',
-  'Arya G.',
-  'Swayam R.',
-  'Anjali M.',
-  'Siddhi H.',
-  'Sahil B.',
-  'Aditya B.',
-  'Yashwardhan D.',
-  'Samruddhi C.',
-  'Manas B.',
-  'Tanvi B.',
-  'Numa K.',
-  'Aryan A.',
-  'Ganesh B.'
-];
-
-export default function SidebarDrawer({ isOpen, onClose, userName }: SidebarDrawerProps) {
+export default function SidebarDrawer({ isOpen, onClose, session, registeredEvents }: SidebarDrawerProps) {
   const router = useRouter();
 
   const handleLogout = () => {
@@ -64,9 +44,8 @@ export default function SidebarDrawer({ isOpen, onClose, userName }: SidebarDraw
           {/* Header row with Close button */}
           <div className="flex justify-between items-start">
             <div className="space-y-1">
-              <h2 className="text-2xl font-black text-white uppercase tracking-tight flex items-center gap-2">
-                <span>FACES 2026</span>
-                <SparklesIcon className="w-5 h-5 text-brand-gold" />
+              <h2 className="text-2xl font-black text-white uppercase tracking-tight">
+                FACES 2026
               </h2>
               <div className="h-0.5 w-20 bg-brand-gold" />
             </div>
@@ -81,38 +60,54 @@ export default function SidebarDrawer({ isOpen, onClose, userName }: SidebarDraw
 
           {/* User Profile Card */}
           <div className="flex items-center gap-3.5 py-2 border-b border-zinc-900/60 pb-5">
-            <div className="w-11 h-11 bg-zinc-900 rounded-full flex items-center justify-center border border-zinc-800 shadow-inner text-brand-gold">
-              <UserIcon className="w-5 h-5" />
+            <div className="w-11 h-11 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border border-zinc-800 shadow-inner text-brand-gold relative">
+              {session ? (
+                <img 
+                  src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                  alt="Student Avatar"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <UserIcon className="w-5 h-5" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest block">Logged in student</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded bg-brand-gold/10 text-brand-gold border border-brand-gold/20 text-[9px] font-black tracking-widest uppercase font-mono block w-fit mb-1">
+                {session ? `FACES-${Math.abs(session.rollNo.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) * 12345).toString(16).slice(0, 6).toUpperCase()}` : 'FACES-GUEST'}
+              </span>
               <h3 className="text-[15px] font-extrabold text-white uppercase tracking-wide truncate mt-0.5">
-                {userName}
+                {session ? session.fullName : 'Guest Student'}
               </h3>
             </div>
           </div>
 
-          {/* Committee members List */}
+          {/* Registered Events List */}
           <div className="space-y-3.5">
             <div className="space-y-1">
               <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
-                <UsersIcon className="w-4 h-4 text-brand-gold" />
-                <span>Committee Members</span>
+                <ShieldCheckIcon className="w-4 h-4 text-brand-gold" />
+                <span>My Registered Events</span>
               </h4>
               <div className="h-px w-full bg-zinc-900" />
             </div>
 
-            <ul className="grid grid-cols-1 gap-2.5 max-h-[350px] overflow-y-auto pr-1 no-scrollbar text-zinc-400 text-sm font-semibold tracking-wide">
-              {COMMITTEE_MEMBERS.map((member, index) => (
-                <li
-                  key={index}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-zinc-900/50 hover:text-white transition-all cursor-default group"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-gold/70 group-hover:scale-125 transition-transform" />
-                  {member}
-                </li>
-              ))}
-            </ul>
+            {registeredEvents.length > 0 ? (
+              <ul className="grid grid-cols-1 gap-2.5 max-h-[350px] overflow-y-auto pr-1 no-scrollbar text-zinc-300 text-sm font-semibold tracking-wide">
+                {registeredEvents.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex flex-col gap-0.5 px-3 py-2 rounded-xl bg-zinc-900/30 border border-zinc-900/60 hover:bg-zinc-900/60 hover:border-zinc-800/80 transition-all cursor-default group"
+                  >
+                    <span className="text-xs font-black text-white group-hover:text-brand-gold transition-colors">{event.title}</span>
+                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{event.category} • {event.date}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-zinc-500 text-xs py-4 text-center font-semibold italic">
+                {session ? 'No registered events yet.' : 'Please log in to view registered events.'}
+              </div>
+            )}
           </div>
         </div>
 

@@ -593,22 +593,19 @@ export const FOOTBALL_BRACKET: MatchBracket[] = [
   }
 ];
 
-// Helper to interact with LocalStorage safe in Server Components
 const isClient = typeof window !== 'undefined';
 
-export function getEvents(): EventItem[] {
+export async function getEvents(): Promise<EventItem[]> {
   if (!isClient) return INITIAL_EVENTS;
-  const data = localStorage.getItem('faces_events');
-  if (!data) {
-    localStorage.setItem('faces_events', JSON.stringify(INITIAL_EVENTS));
-    return INITIAL_EVENTS;
+  const res = await fetch('/api/events');
+  if (!res.ok) {
+    throw new Error('Failed to fetch events from backend database.');
   }
-  return JSON.parse(data);
+  return res.json();
 }
 
 export function getUserSession(): UserSession | null {
   if (!isClient) return null;
-  localStorage.removeItem('faces_session'); // Clear old persistence so fresh sessions always start at splash screen
   const data = sessionStorage.getItem('faces_session');
   return data ? JSON.parse(data) : null;
 }
@@ -617,37 +614,26 @@ export function getAnnouncements(): Announcement[] {
   return ANNOUNCEMENTS;
 }
 
-export function loginUser(email: string, passwordEntered: string): Promise<UserSession> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (!isClient) {
-        reject(new Error('Server side authentication not supported'));
-        return;
-      }
-      
-      const usersRaw = localStorage.getItem('faces_users') || '[]';
-      const users: UserSession[] = JSON.parse(usersRaw);
-      
-      const user = users.find((u) => {
-        const matchesEmail = u.email.toLowerCase() === email.toLowerCase();
-        const matchesPassword = u.password 
-          ? u.password === passwordEntered
-          : u.rollNo.toUpperCase() === passwordEntered.toUpperCase();
-        return matchesEmail && matchesPassword;
-      });
-      
-      if (!user) {
-        reject(new Error('Invalid credentials. Check your email and password!'));
-        return;
-      }
-      
-      sessionStorage.setItem('faces_session', JSON.stringify(user));
-      resolve(user);
-    }, 1200);
+export async function loginUser(email: string, passwordEntered: string): Promise<UserSession> {
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: passwordEntered })
   });
+  
+  if (!res.ok) {
+    const errData = await res.json();
+    throw new Error(errData.error || 'Invalid credentials. Check your email and password!');
+  }
+  
+  const user = await res.json();
+  if (isClient) {
+    sessionStorage.setItem('faces_session', JSON.stringify(user));
+  }
+  return user;
 }
 
-export function registerUser(
+export async function registerUser(
   fullName: string, 
   rollNo: string, 
   branch: string, 
@@ -655,118 +641,49 @@ export function registerUser(
   passwordGenerated: string,
   phoneNo?: string
 ): Promise<UserSession> {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (!isClient) {
-        reject(new Error('Server side registration not supported'));
-        return;
-      }
-      
-      if (!fullName || !rollNo || !branch || !email || !passwordGenerated) {
-        reject(new Error('All registration fields are required!'));
-        return;
-      }
-      
-      const usersRaw = localStorage.getItem('faces_users') || '[]';
-      const users: UserSession[] = JSON.parse(usersRaw);
-      
-      const duplicate = users.some(
-        (u) => u.email.toLowerCase() === email.toLowerCase() || u.rollNo.toUpperCase() === rollNo.toUpperCase()
-      );
-      
-      if (duplicate) {
-        const existing = users.find(
-          (u) => u.email.toLowerCase() === email.toLowerCase() && u.rollNo.toUpperCase() === rollNo.toUpperCase()
-        );
-        if (existing) {
-          if (!existing.password) {
-            existing.password = passwordGenerated;
-            localStorage.setItem(
-              'faces_users', 
-              JSON.stringify(users.map((u) => u.email.toLowerCase() === existing.email.toLowerCase() ? existing : u))
-            );
-          }
-          sessionStorage.setItem('faces_session', JSON.stringify(existing));
-          resolve(existing);
-          return;
-        }
-        reject(new Error('A student with this Email or Roll Number is already registered!'));
-        return;
-      }
-      
-      const newUser: UserSession = {
-        fullName,
-        rollNo: rollNo.toUpperCase(),
-        branch,
-        email: email.toLowerCase(),
-        password: passwordGenerated,
-        phoneNo,
-        registeredEvents: [],
-        registrationDetails: {}
-      };
-      
-      users.push(newUser);
-      localStorage.setItem('faces_users', JSON.stringify(users));
-      sessionStorage.setItem('faces_session', JSON.stringify(newUser));
-      resolve(newUser);
-    }, 3200);
+  const res = await fetch('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, rollNo, branch, email, password: passwordGenerated, phoneNo })
   });
+  
+  if (!res.ok) {
+    const errData = await res.json();
+    throw new Error(errData.error || 'Registration failed.');
+  }
+  
+  const user = await res.json();
+  if (isClient) {
+    sessionStorage.setItem('faces_session', JSON.stringify(user));
+  }
+  return user;
 }
 
 export function logoutUser(): void {
   if (!isClient) return;
   sessionStorage.removeItem('faces_session');
-  localStorage.removeItem('faces_session');
 }
 
-export function toggleEventRegistration(
+export async function toggleEventRegistration(
   eventId: string, 
   detail?: EventRegistrationDetail
-): UserSession | null {
+): Promise<UserSession | null> {
   if (!isClient) return null;
   const session = getUserSession();
   if (!session) return null;
   
-  const events = getEvents();
-  const event = events.find((e) => e.id === eventId);
-  if (!event) return session;
+  const res = await fetch('/api/events/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eventId, email: session.email, detail })
+  });
   
-  const registeredIndex = session.registeredEvents.indexOf(eventId);
-  
-  if (registeredIndex > -1) {
-    // Unregister
-    session.registeredEvents.splice(registeredIndex, 1);
-    if (session.registrationDetails) {
-      delete session.registrationDetails[eventId];
-    }
-    event.registeredCount = Math.max(0, event.registeredCount - 1);
-  } else {
-    // Register
-    session.registeredEvents.push(eventId);
-    if (!session.registrationDetails) {
-      session.registrationDetails = {};
-    }
-    if (detail) {
-      session.registrationDetails[eventId] = detail;
-    } else {
-      session.registrationDetails[eventId] = { phoneNo: session.phoneNo || '' };
-    }
-    event.registeredCount++;
+  if (!res.ok) {
+    const errData = await res.json();
+    throw new Error(errData.error || 'Event registration toggle failed.');
   }
   
-  // Update events list
-  localStorage.setItem('faces_events', JSON.stringify(events));
-  
-  // Update user in users list
-  const usersRaw = localStorage.getItem('faces_users') || '[]';
-  const users: UserSession[] = JSON.parse(usersRaw);
-  const updatedUsers = users.map((u) => 
-    u.email.toLowerCase() === session.email.toLowerCase() ? session : u
-  );
-  localStorage.setItem('faces_users', JSON.stringify(updatedUsers));
-  
-  // Update current session
-  sessionStorage.setItem('faces_session', JSON.stringify(session));
-  
-  return session;
+  const updatedUser = await res.json();
+  sessionStorage.setItem('faces_session', JSON.stringify(updatedUser));
+  return updatedUser;
 }

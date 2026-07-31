@@ -96,7 +96,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       // Simulate network request and trigger the soccer loader
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
-      const updatedSession = toggleEventRegistration(event.id, registrationDetail);
+      const updatedSession = await toggleEventRegistration(event.id, registrationDetail);
       
       setLoading(false);
       if (updatedSession) {

@@ -13,6 +13,9 @@
   --color-brand-dark: #050608;
   --color-brand-card: #111217;
   --color-brand-gray: #1b1d24;
+  --font-rubik-fade: "Rubik 80s Fade", system-ui;
+  --font-birthstone: "Birthstone", cursive;
+  --font-fahkwang: "Fahkwang", sans-serif;
 }
 
 body {
