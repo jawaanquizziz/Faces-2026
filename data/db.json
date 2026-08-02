@@ -709,6 +709,35 @@
       "password": "ALI3938M",
       "registeredEvents": [],
       "registrationDetails": {}
+    },
+    {
+      "fullName": "k",
+      "rollNo": "8689",
+      "branch": "cse",
+      "email": "jj@gmail.com",
+      "password": "K8689CSE",
+      "registeredEvents": [],
+      "registrationDetails": {}
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann-1",
+      "title": "⚽ Football Cup finals scheduled at 4:00 PM today on Ground A. Come support your teams!",
+      "time": "Just now",
+      "type": "urgent"
+    },
+    {
+      "id": "ann-2",
+      "title": "🎮 Esports lounge now open for free play friendly FIFA games between matches.",
+      "time": "15 mins ago",
+      "type": "info"
+    },
+    {
+      "id": "ann-3",
+      "title": "🎸 Battle of the Bands registration closed. Sound checks start at 1:00 PM tomorrow in OAT.",
+      "time": "1 hour ago",
+      "type": "highlight"
     }
   ]
 }

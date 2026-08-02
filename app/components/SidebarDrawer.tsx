@@ -111,8 +111,18 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
           </div>
         </div>
 
-        {/* Footer Logout Button */}
-        <div className="pt-6 border-t border-zinc-900/60 mt-6">
+        {/* Footer Admin & Logout Buttons */}
+        <div className="pt-6 border-t border-zinc-900/60 mt-6 space-y-3">
+          <button
+            onClick={() => {
+              onClose();
+              router.push('/admin');
+            }}
+            className="w-full py-2.5 px-4 bg-brand-gold/10 hover:bg-brand-gold/20 border border-brand-gold/30 text-brand-gold rounded-xl font-black text-xs tracking-wider uppercase transition-all flex items-center justify-center gap-2"
+          >
+            <span>⚡ Admin Console</span>
+          </button>
+
           <button
             onClick={handleLogout}
             className="flex items-center gap-2 text-red-500 hover:text-red-400 font-bold text-[15px] tracking-wider uppercase transition-colors"

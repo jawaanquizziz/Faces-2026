@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { loginUser, registerUser, getUserSession } from '../lib/mockDb';
 import SoccerLoader, { SoccerBallIcon } from '../components/SoccerLoader';
 import { ArrowRightIcon } from '../components/Icons';
+import InvictusAnimatedTitle from '../components/InvictusAnimatedTitle';
 
 export default function AuthPage() {
   const router = useRouter();
@@ -186,8 +187,16 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-black flex items-center justify-center p-4 sm:p-6 font-sans relative overflow-hidden">
+    <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center p-3 sm:p-6 font-sans relative overflow-hidden">
       
+      {/* Universal Ambient Gold Glow background */}
+      <div 
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none z-0 opacity-40 rounded-full blur-[150px]"
+        style={{
+          background: 'radial-gradient(circle, rgba(233, 156, 5, 0.35) 0%, transparent 70%)'
+        }}
+      />
+
       {/* Decorative soccer graphics on desktop background */}
       <div className="absolute top-10 left-10 opacity-[0.03] hidden lg:block text-white">
         <SoccerBallIcon className="w-56 h-56 rotate-12" />
@@ -198,18 +207,14 @@ export default function AuthPage() {
 
       {loading && <SoccerLoader message={loaderMessage} />}
 
-      {/* Main card matching wireframe layout */}
-      <div className="w-full max-w-[393px] min-h-[720px] flex flex-col justify-between py-14 px-7 sm:px-8 bg-black relative z-10">
+      {/* Main card with smooth entrance slide-up transition */}
+      <div className="w-full max-w-[400px] min-h-[720px] flex flex-col justify-between py-10 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
         
-        {/* Top Header Row */}
-        <div className="text-center">
-          <h1 className="text-[36px] font-extrabold text-white tracking-tight leading-none uppercase">
-            Welcome Back
-          </h1>
-        </div>
+        {/* Continuous Animated Brand Title */}
+        <InvictusAnimatedTitle />
 
         {/* Dual Switcher Pill - Solid gold and white backgrounds with black text */}
-        <div className="flex justify-center mt-10">
+        <div className="flex justify-center mt-6">
           <div className="flex w-full gap-0 bg-transparent rounded-full p-0 overflow-hidden select-none">
             {activeTab === 'login' ? (
               <>

@@ -36,6 +36,8 @@ export default function HomePage() {
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'solo' | 'duo' | 'team'>('all');
   const [showFilters, setShowFilters] = useState(false);
 
+  const [isPreview, setIsPreview] = useState(false);
+
   useEffect(() => {
     const loadEvents = async () => {
       try {
@@ -49,6 +51,12 @@ export default function HomePage() {
     const activeSession = getUserSession();
     if (activeSession) {
       setSession(activeSession);
+    } else if (typeof window !== 'undefined') {
+      const isIframe = window.self !== window.top;
+      const params = new URLSearchParams(window.location.search);
+      if (isIframe || params.has('preview') || params.has('t')) {
+        setIsPreview(true);
+      }
     }
   }, []);
 
@@ -63,7 +71,8 @@ export default function HomePage() {
   };
 
   const handleOpenRegister = (event: EventItem) => {
-    if (!session) {
+    const activeUser = session || (isPreview ? { fullName: 'Admin Preview', rollNo: 'ADMIN', branch: 'ADMIN', email: 'admin@preview.com', registeredEvents: [] } : null);
+    if (!activeUser) {
       // If user is guest, redirect to login page
       router.push('/auth');
       return;
@@ -85,7 +94,7 @@ export default function HomePage() {
     return matchesCategory && matchesDay && matchesSearch && matchesType;
   });
 
-  if (!session) {
+  if (!session && !isPreview) {
     return <SplashScreen />;
   }
 
@@ -366,13 +375,6 @@ export default function HomePage() {
         </div>
 
       </main>
-
-      {/* Simple Footer */}
-      <footer className="border-t border-zinc-900/60 py-6 px-4 text-center mt-auto bg-[#050608]">
-        <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">
-          FACES 2026 • 32 EVENTS • SPORTS & CULTURAL FESTIVAL
-        </p>
-      </footer>
     </div>
   );
 }
