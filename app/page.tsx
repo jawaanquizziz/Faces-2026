@@ -8,7 +8,6 @@ import {
   UserSession,
   EventItem
 } from './lib/mockDb';
-import SidebarDrawer from './components/SidebarDrawer';
 import RegisterModal from './components/RegisterModal';
 import { SoccerBallIcon } from './components/SoccerLoader';
 import SplashScreen from './components/SplashScreen';
@@ -25,7 +24,6 @@ export default function HomePage() {
   const router = useRouter();
   const [session, setSession] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
@@ -109,13 +107,7 @@ export default function HomePage() {
         }}
       />
 
-      {/* Slide-out Navigation Drawer */}
-      <SidebarDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        session={session}
-        registeredEvents={session ? events.filter(e => session.registeredEvents?.includes(e.id)) : []}
-      />
+
 
       {/* Register Modal Form popup */}
       {session && (
@@ -128,29 +120,46 @@ export default function HomePage() {
         />
       )}
 
-      {/* Top Bar Header with Hamburger */}
-      <header className="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-md px-4 py-3.5 sm:px-6 border-b border-zinc-900/40">
+      {/* Top Bar Header with Profile Avatar */}
+      <header className="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-md px-4 py-3 sm:px-6 border-b border-zinc-900/40">
         <div className="max-w-md sm:max-w-xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* Hamburger Button */}
+          <div className="flex items-center gap-2.5">
+            {/* Profile Avatar Button instead of Hamburger */}
             <button
-              onClick={() => setIsDrawerOpen(true)}
-              className="p-1 rounded-lg text-white hover:bg-zinc-800/60 transition-colors focus:outline-none"
-              aria-label="Open drawer navigation menu"
+              onClick={() => router.push('/profile')}
+              className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-zinc-800 hover:border-brand-gold shadow-md hover:scale-105 transition-all cursor-pointer focus:outline-none shrink-0"
+              aria-label="Open profile menu"
             >
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
+              {session ? (
+                <img 
+                  src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                  alt="Student Avatar"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-zinc-900 flex items-center justify-center text-zinc-400">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+              )}
             </button>
+            {session && (
+              <span className="text-[11px] font-black text-zinc-300 uppercase tracking-widest select-none truncate max-w-[110px] sm:max-w-[150px]">
+                {session.fullName}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => router.push(session ? '/dashboard' : '/auth')}
-              className="text-[11px] font-black uppercase tracking-wider bg-brand-gold hover:bg-brand-gold-dark text-black px-4 py-2 rounded-full transition-all duration-200 shadow-md hover:scale-105"
-            >
-              {session ? 'Join the Team' : 'Login / Register'}
-            </button>
+            {!session && (
+              <button
+                onClick={() => router.push('/auth')}
+                className="text-[11px] font-black uppercase tracking-wider bg-brand-gold hover:bg-brand-gold-dark text-black px-4 py-2 rounded-full transition-all duration-200 shadow-md hover:scale-105 cursor-pointer"
+              >
+                Login / Register
+              </button>
+            )}
           </div>
         </div>
       </header>

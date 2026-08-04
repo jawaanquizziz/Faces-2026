@@ -351,34 +351,46 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
           </div>
         ) : (
           /* REGISTRATION FORM MODAL */
-          <div className="w-full max-w-[420px] bg-black border border-zinc-900 rounded-3xl p-6 relative flex flex-col justify-between max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+          <div className="w-full max-w-[430px] bg-[#0c0d12] border border-zinc-900 rounded-3xl p-6 relative flex flex-col justify-between max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl animate-scaleIn">
             
             {/* Header Close Button */}
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-[26px] font-black text-white uppercase tracking-tight">
-                Register
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-2xl font-black text-white uppercase tracking-tight font-fahkwang">
+                Event Register
               </h2>
               <button
                 onClick={onClose}
-                className="text-zinc-500 hover:text-white p-1 hover:bg-zinc-900 rounded-lg transition-colors"
+                className="text-zinc-500 hover:text-white p-1 hover:bg-zinc-900 rounded-lg transition-colors cursor-pointer"
               >
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Event Details Card */}
-            <div className="bg-[#EAEAEA] text-black rounded-2xl p-5 mb-6 space-y-2 border border-zinc-300">
-              <h3 className="text-xl font-extrabold tracking-tight">{event.title}</h3>
-              <div className="text-xs space-y-1 font-semibold opacity-90">
-                <p>Venue:- <span className="font-extrabold">{event.venue}</span></p>
-                <p>Time :- <span className="font-extrabold">{event.time}</span></p>
-                <p>Slots :- <span className="font-extrabold">{event.registeredCount}/{event.maxParticipants}</span></p>
-                <p>Entry Fee :- <span className="font-black text-amber-900">₹{event.price || 150}</span></p>
+            {/* Event Details Card - Redesigned for high contrast and premium dark look */}
+            <div className="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 mb-5 space-y-3 shadow-inner">
+              <h3 className="text-lg font-black tracking-tight text-white uppercase font-fahkwang">{event.title}</h3>
+              <div className="text-xs space-y-1.5 font-bold text-zinc-400">
+                <div className="flex justify-between py-0.5 border-b border-zinc-900/60">
+                  <span>Venue</span>
+                  <span className="text-white font-extrabold">{event.venue}</span>
+                </div>
+                <div className="flex justify-between py-0.5 border-b border-zinc-900/60">
+                  <span>Time</span>
+                  <span className="text-white font-extrabold">{event.time}</span>
+                </div>
+                <div className="flex justify-between py-0.5 border-b border-zinc-900/60">
+                  <span>Slots</span>
+                  <span className="text-white font-extrabold">{event.registeredCount}/{event.maxParticipants}</span>
+                </div>
+                <div className="flex justify-between py-0.5">
+                  <span>Entry Fee</span>
+                  <span className="text-brand-gold font-black text-sm">₹{event.price || 150}</span>
+                </div>
               </div>
               
               {/* Event Size Badge */}
-              <div className="pt-2">
-                <span className="bg-brand-gold text-black text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md">
+              <div className="pt-1.5 flex justify-end">
+                <span className="bg-brand-gold text-black text-[9px] font-black tracking-widest uppercase px-3 py-1 rounded-full">
                   {event.type === 'solo' && 'Solo Event'}
                   {event.type === 'duo' && 'Duo Event'}
                   {event.type === 'team' && 'Team Event'}
@@ -393,22 +405,21 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               </div>
             )}
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-6 flex-1">
+            <form onSubmit={handleSubmit} className="space-y-5 flex-1 font-fahkwang">
               
               {/* Section Header for Player 1 */}
-              <div className="pb-2 border-b border-zinc-900 flex justify-between items-center">
-                <h4 className="text-xs font-black uppercase tracking-wider text-brand-gold flex items-center gap-1.5">
+              <div className="pb-1.5 border-b border-zinc-900 flex justify-between items-center mb-1">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-brand-gold flex items-center gap-1.5">
                   <span>⚽ Player 1 (Team Leader / Captain)</span>
                 </h4>
               </div>
 
               {/* SEARCH BOX FOR PLAYER 1 (Matches Roll No, Name, Branch) */}
-              <div className="relative z-20">
-                <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
+              <div className="bg-[#12141f]/75 border border-[#2e374d]/60 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200 relative shadow-inner animate-fadeIn">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                   🔍 Search Registered Roll No / Name for Player 1
                 </label>
-                <div className="relative">
+                <div className="relative flex items-center justify-between">
                   <input
                     type="text"
                     value={player1Search}
@@ -417,8 +428,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                       setShowPlayer1Dropdown(true);
                     }}
                     onFocus={() => setShowPlayer1Dropdown(true)}
-                    placeholder="Enter registered roll no (e.g. CS202612) or name..."
-                    className="w-full bg-[#121318] border border-zinc-800 focus:border-brand-gold rounded-xl px-3 py-2 outline-none text-white text-xs transition-all pr-8"
+                    placeholder="Enter registered roll no or name..."
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
                   />
                   {player1Search && (
                     <button
@@ -427,7 +438,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                         setPlayer1Search('');
                         setShowPlayer1Dropdown(true);
                       }}
-                      className="absolute right-2.5 top-2 text-zinc-500 hover:text-white text-xs"
+                      className="text-zinc-500 hover:text-white text-xs cursor-pointer ml-1"
                     >
                       ✕
                     </button>
@@ -471,47 +482,53 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               </div>
 
               {/* Primary Details Inputs for Player 1 */}
-              <div className="grid grid-cols-1 gap-4 bg-zinc-950/60 p-3.5 border border-zinc-900/80 rounded-2xl">
-                <div className="relative">
-                  <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
+              <div className="grid grid-cols-1 gap-3.5 bg-[#12141f]/50 border border-[#2e374d]/40 p-4 rounded-3xl shadow-inner">
+                <div className="bg-[#171a29]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                  <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                     Full Name
                   </label>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-1 outline-none text-white text-sm transition-colors"
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                    placeholder="e.g. John Doe"
+                    required
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="relative">
-                    <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div className="bg-[#171a29]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                    <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                       Roll no.
                     </label>
                     <input
                       type="text"
                       value={rollNo}
                       onChange={(e) => setRollNo(e.target.value)}
-                      className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-1 outline-none text-white text-sm uppercase transition-colors"
+                      className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
+                      placeholder="e.g. 12345"
+                      required
                     />
                   </div>
 
-                  <div className="relative">
-                    <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
+                  <div className="bg-[#171a29]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                    <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                       Branch
                     </label>
                     <input
                       type="text"
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
-                      className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-1 outline-none text-white text-sm transition-colors"
+                      className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
+                      placeholder="e.g. CSE/IT"
+                      required
                     />
                   </div>
                 </div>
 
-                <div className="relative">
-                  <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block mb-1">
+                <div className="bg-[#171a29]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                  <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                     Phone no.
                   </label>
                   <input
@@ -519,7 +536,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     value={phoneNo}
                     onChange={(e) => setPhoneNo(e.target.value)}
                     placeholder="e.g. +91 9876543210"
-                    className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-1 outline-none text-white text-sm transition-colors"
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                    required
                   />
                 </div>
               </div>
@@ -528,21 +546,21 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               {event.type !== 'solo' && (
                 <div className="pt-4 border-t border-zinc-900 mt-4 space-y-4">
                   <div className="flex justify-between items-center">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-brand-gold">
+                    <h4 className="text-[11px] font-black uppercase tracking-wider text-brand-gold">
                       👥 Team Members ({teammates.length})
                     </h4>
                     {event.type === 'team' && (
                       <button
                         type="button"
                         onClick={handleAddTeammate}
-                        className="text-[10px] font-extrabold uppercase bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white px-2.5 py-1 rounded-md transition-colors"
+                        className="text-[9px] font-black uppercase tracking-widest bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                       >
                         + Add Member
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     {teammates.map((tm, index) => {
                       const query = teammateSearchQueries[index] || '';
                       const filteredTeammateStudents = registeredStudents.filter((s) => {
@@ -556,16 +574,16 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                       });
 
                       return (
-                        <div key={index} className="space-y-3 p-3 bg-zinc-950/80 border border-zinc-900 rounded-2xl relative group">
+                        <div key={index} className="space-y-3.5 p-4 bg-[#1c160a]/70 border border-[#493414]/50 rounded-3xl relative group shadow-inner">
                           
                           {/* Member Title Header */}
-                          <div className="flex justify-between items-center text-[11px] font-bold text-zinc-400 border-b border-zinc-900/60 pb-1.5">
+                          <div className="flex justify-between items-center text-[10px] font-bold text-zinc-400 uppercase tracking-widest border-b border-zinc-900/60 pb-2">
                             <span>Player {index + 2} (Teammate)</span>
                             {event.type === 'team' && teammates.length > 2 && (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveTeammate(index)}
-                                className="text-red-400 hover:text-red-300 text-[10px] uppercase font-extrabold transition-colors"
+                                className="text-red-400 hover:text-red-300 text-[9px] uppercase font-black tracking-widest transition-colors cursor-pointer"
                               >
                                 Remove
                               </button>
@@ -573,8 +591,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                           </div>
 
                           {/* SEARCH BOX FOR TEAMMATE (Matches Roll No, Name) */}
-                          <div className="relative z-10">
-                            <label className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block mb-1">
+                          <div className="relative bg-[#251e12]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                            <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                               🔍 Search Registered Roll No / Name
                             </label>
                             <input
@@ -587,8 +605,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                                 setActiveTeammateIndex(index);
                               }}
                               onFocus={() => setActiveTeammateIndex(index)}
-                              placeholder="Enter roll no or teammate name..."
-                              className="w-full bg-[#121318] border border-zinc-800 focus:border-brand-gold rounded-xl px-3 py-1.5 outline-none text-white text-xs transition-all"
+                              placeholder="Enter roll number or teammate name..."
+                              className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
                             />
 
                             {/* Teammate Search Dropdown */}
@@ -628,9 +646,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                           </div>
 
                           {/* Teammate Name & Roll No Inputs */}
-                          <div className="grid grid-cols-2 gap-3 pt-1">
-                            <div className="relative">
-                              <label className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block mb-0.5">
+                          <div className="grid grid-cols-2 gap-3.5 pt-1">
+                            <div className="bg-[#251e12]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                              <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                                 Member Name
                               </label>
                               <input
@@ -638,12 +656,13 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                                 value={tm.name}
                                 onChange={(e) => handleTeammateChange(index, 'name', e.target.value)}
                                 placeholder="Teammate Name"
-                                className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-0.5 outline-none text-white text-xs transition-colors"
+                                className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                                required
                               />
                             </div>
 
-                            <div className="relative">
-                              <label className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block mb-0.5">
+                            <div className="bg-[#251e12]/80 border border-zinc-800 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                              <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                                 Roll no.
                               </label>
                               <input
@@ -651,7 +670,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                                 value={tm.rollNo}
                                 onChange={(e) => handleTeammateChange(index, 'rollNo', e.target.value)}
                                 placeholder="Roll No"
-                                className="w-full bg-transparent border-b border-zinc-800 focus:border-brand-gold py-0.5 outline-none text-white text-xs uppercase transition-colors"
+                                className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
+                                required
                               />
                             </div>
                           </div>
@@ -665,7 +685,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-3.5 bg-brand-gold hover:bg-brand-gold-dark text-black font-extrabold text-[15px] tracking-wider rounded-full shadow-[0_4px_12px_rgba(233,156,5,0.2)] transition-all duration-200 mt-8 active:scale-[0.98]"
+                className="w-full py-4 bg-brand-gold hover:bg-brand-gold-dark text-black font-black text-[13px] tracking-widest uppercase rounded-full shadow-[0_5px_15px_rgba(233,156,5,0.2)] transition-all duration-200 mt-6 active:scale-[0.98] cursor-pointer"
               >
                 Register & Generate Bill (₹{event.price || 150})
               </button>

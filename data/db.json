@@ -750,6 +750,33 @@
       "password": "K8689CSE",
       "registeredEvents": [],
       "registrationDetails": {}
+    },
+    {
+      "fullName": "alions",
+      "rollNo": "554523186",
+      "branch": "ELECTRCAL",
+      "email": "alison@gmail.com",
+      "password": "ALI3186ELECTRCAL",
+      "registeredEvents": [],
+      "registrationDetails": {}
+    },
+    {
+      "fullName": "John Doe",
+      "rollNo": "12345",
+      "branch": "CSE/IT",
+      "email": "john.doe@gmail.com",
+      "password": "JOH2345CSE/IT",
+      "registeredEvents": [],
+      "registrationDetails": {}
+    },
+    {
+      "fullName": "Sub Agent",
+      "rollNo": "99999",
+      "branch": "CSE/IT",
+      "email": "subagent@gmail.com",
+      "password": "SUB9999CSE/IT",
+      "registeredEvents": [],
+      "registrationDetails": {}
     }
   ],
   "announcements": [

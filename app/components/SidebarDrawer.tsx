@@ -59,26 +59,45 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
           </div>
 
           {/* User Profile Card */}
-          <div className="flex items-center gap-3.5 py-2 border-b border-zinc-900/60 pb-5">
-            <div className="w-11 h-11 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border border-zinc-800 shadow-inner text-brand-gold relative">
-              {session ? (
-                <img 
-                  src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
-                  alt="Student Avatar"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <UserIcon className="w-5 h-5" />
-              )}
+          <div className="space-y-4 py-2 border-b border-zinc-900/60 pb-5">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border-2 border-zinc-800 shadow-inner text-brand-gold relative">
+                {session ? (
+                  <img 
+                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                    alt="Student Avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="w-5 h-5" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="inline-flex items-center px-2 py-0.5 rounded bg-brand-gold/10 text-brand-gold border border-brand-gold/20 text-[9px] font-black tracking-widest uppercase font-mono block w-fit mb-1">
+                  {session ? `FACES-${Math.abs(session.rollNo.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) * 12345).toString(16).slice(0, 6).toUpperCase()}` : 'FACES-GUEST'}
+                </span>
+                <h3 className="text-[16px] font-black text-white uppercase tracking-wide truncate mt-0.5 font-fahkwang">
+                  {session ? session.fullName : 'Guest Student'}
+                </h3>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <span className="inline-flex items-center px-2 py-0.5 rounded bg-brand-gold/10 text-brand-gold border border-brand-gold/20 text-[9px] font-black tracking-widest uppercase font-mono block w-fit mb-1">
-                {session ? `FACES-${Math.abs(session.rollNo.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) * 12345).toString(16).slice(0, 6).toUpperCase()}` : 'FACES-GUEST'}
-              </span>
-              <h3 className="text-[15px] font-extrabold text-white uppercase tracking-wide truncate mt-0.5">
-                {session ? session.fullName : 'Guest Student'}
-              </h3>
-            </div>
+
+            {session && (
+              <div className="bg-zinc-950/40 border border-zinc-900/60 rounded-2xl p-4.5 space-y-3 text-xs mt-2 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
+                <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/30">
+                  <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">Roll No</span>
+                  <span className="text-zinc-300 font-extrabold uppercase">{session.rollNo}</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/30">
+                  <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">Branch</span>
+                  <span className="text-zinc-300 font-extrabold uppercase">{session.branch}</span>
+                </div>
+                <div className="flex justify-between items-center py-1.5">
+                  <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">Email</span>
+                  <span className="text-zinc-300 font-extrabold truncate max-w-[155px]">{session.email}</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Registered Events List */}

@@ -25,6 +25,30 @@ export default function AuthPage() {
   const [showConfirmCard, setShowConfirmCard] = useState(false);
   const [generatedPassword, setGeneratedPassword] = useState('');
 
+  // Copy state
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyPassword = () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(generatedPassword);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = generatedPassword;
+        textArea.style.position = "fixed";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.warn('Failed to copy: ', err);
+    }
+  };
+
   // Redirect if already logged in
   useEffect(() => {
     const session = getUserSession();
@@ -54,14 +78,17 @@ export default function AuthPage() {
     }
 
     if (!isGoogleEmail(email)) {
-      setError('Please use a valid Google Email address (@gmail.com).');
+      setError('Please use a valid email address (@gmail.com).');
       return;
     }
 
     try {
       setLoaderMessage('Verifying credentials...');
       setLoading(true);
-      await loginUser(email, password);
+      await Promise.all([
+        loginUser(email, password),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
       router.push('/');
     } catch (err: any) {
       setLoading(false);
@@ -79,7 +106,7 @@ export default function AuthPage() {
     }
 
     if (!isGoogleEmail(email)) {
-      setError('Please use a valid Google Email address (@gmail.com).');
+      setError('Please use a valid email address (@gmail.com).');
       return;
     }
 
@@ -93,7 +120,10 @@ export default function AuthPage() {
     try {
       setLoaderMessage('Creating student profile...');
       setLoading(true);
-      await registerUser(fullName, rollNo, branch, email, generatedPassword);
+      await Promise.all([
+        registerUser(fullName, rollNo, branch, email, generatedPassword),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
       router.push('/'); // redirect to the index page as requested
     } catch (err: any) {
       setLoading(false);
@@ -104,62 +134,90 @@ export default function AuthPage() {
 
   if (showConfirmCard) {
     return (
-      <div className="min-h-screen w-full bg-black flex items-center justify-center p-4 sm:p-6 font-sans relative overflow-hidden">
+      <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center py-8 px-4 sm:px-6 font-sans relative overflow-y-auto">
+        
+        {/* Universal Ambient Gold Glow background - Reduced glow */}
+        <div 
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] pointer-events-none z-0 opacity-15 rounded-full blur-[120px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(233, 156, 5, 0.3) 0%, transparent 70%)'
+          }}
+        />
+
         {loading && <SoccerLoader message={loaderMessage} />}
         
-        {/* Main card matching layout */}
-        <div className="w-full max-w-[393px] min-h-[720px] flex flex-col justify-between py-14 px-7 sm:px-8 bg-black relative z-10">
+        {/* Main card - Responsive flex-container without fixed height constraints */}
+        <div className="w-full max-w-[400px] flex flex-col justify-between py-8 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
           
           <div className="text-center space-y-3">
-            <h1 className="text-[28px] font-black text-white tracking-tight leading-none uppercase">
-              CONFIRM DETAILS
+            <h1 className="text-2xl font-black text-white tracking-widest uppercase font-fahkwang bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+              CONFIRM PROFILE
             </h1>
-            <p className="text-zinc-500 text-[10px] uppercase font-extrabold tracking-widest leading-relaxed">
-              Step 2 of 2: Profile Summary
-            </p>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-zinc-900/60 border border-zinc-800 rounded-full text-zinc-400 text-[10px] uppercase font-bold tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E99C05] animate-ping" />
+              <span>Step 2 of 2: Verification</span>
+            </div>
           </div>
 
-          <div className="my-6 p-5 bg-[#111217] border border-zinc-900 rounded-3xl space-y-5 shadow-xl">
+          <div className="my-6 p-5 bg-[#111217]/50 border border-zinc-900/80 rounded-3xl space-y-5 shadow-2xl relative overflow-hidden backdrop-blur-md">
             
-            {/* High-Visibility Red Screenshot Warning Banner */}
-            <div className="py-3.5 px-4 bg-gradient-to-r from-red-600 via-red-500 to-red-600 rounded-2xl text-white shadow-[0_0_25px_rgba(239,68,68,0.5)] border border-red-400/60 text-center transform select-none">
-              <div className="flex items-center justify-center gap-2.5">
-                <svg className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 text-white animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span className="text-sm sm:text-base md:text-lg font-black tracking-wider uppercase drop-shadow-sm">
+            {/* Warning Banner - Emojis/Cameras removed, shadow-glow reduced */}
+            <div className="py-3 px-4 bg-gradient-to-r from-red-600 via-rose-500 to-red-600 rounded-2xl text-white border border-red-500/20 text-center transform select-none relative overflow-hidden shadow-md">
+              <div className="relative z-10 flex items-center justify-center">
+                <span className="text-xs sm:text-sm font-black tracking-widest uppercase">
                   TAKE A SCREENSHOT NOW!
                 </span>
-                <svg className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 text-white animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
               </div>
             </div>
 
             <div className="space-y-3.5 text-xs">
-              <div>
-                <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest block">Full Name</span>
-                <span className="text-sm font-extrabold text-white block mt-0.5">{fullName}</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/60">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Full Name</span>
+                <span className="text-sm font-extrabold text-white">{fullName}</span>
               </div>
-              <div>
-                <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest block">Roll No.</span>
-                <span className="text-sm font-extrabold text-white uppercase block mt-0.5">{rollNo}</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/60">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Roll No.</span>
+                <span className="text-sm font-extrabold text-white uppercase">{rollNo}</span>
               </div>
-              <div>
-                <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest block">Branch</span>
-                <span className="text-sm font-extrabold text-white uppercase block mt-0.5">{branch}</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/60">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Branch</span>
+                <span className="text-sm font-extrabold text-white uppercase">{branch}</span>
               </div>
-              <div>
-                <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest block">Google Email</span>
-                <span className="text-sm font-extrabold text-white block mt-0.5">{email}</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-zinc-900/60">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Email</span>
+                <span className="text-sm font-extrabold text-white">{email}</span>
               </div>
-              <div className="pt-2.5 border-t border-zinc-900/60">
-                <span className="text-[9px] text-[#E99C05] font-bold uppercase tracking-widest block">Your Generated Password</span>
-                <span className="text-lg font-black text-[#E99C05] glow-text-gold block mt-0.5 select-all">
-                  {generatedPassword}
-                </span>
+
+              <div className="pt-3.5 mt-2">
+                <span className="text-[10px] text-[#E99C05] font-bold uppercase tracking-widest block mb-2 text-center">Your Generated Password</span>
+                <button
+                  type="button"
+                  onClick={handleCopyPassword}
+                  className="w-full flex items-center justify-between p-3.5 bg-zinc-950/80 hover:bg-zinc-950 border border-[#E99C05]/20 hover:border-[#E99C05]/40 rounded-2xl relative overflow-hidden shadow-[inset_0_2px_8px_rgba(0,0,0,0.8)] transition-all cursor-pointer group active:scale-[0.99] select-none text-left"
+                  title="Click to copy password"
+                >
+                  <div className="absolute inset-0 bg-[#E99C05]/[0.01] group-hover:bg-[#E99C05]/[0.03] transition-colors pointer-events-none" />
+                  <span className="text-lg font-black text-[#E99C05] tracking-wider select-all">
+                    {generatedPassword}
+                  </span>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#E99C05]/80 group-hover:text-[#E99C05] transition-colors z-20">
+                    {copied ? (
+                      <>
+                        <svg className="w-4 h-4 text-[#E99C05]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span className="text-[10px] uppercase tracking-wider font-extrabold">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4 text-[#E99C05]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span className="text-[10px] uppercase tracking-wider font-extrabold">Copy</span>
+                      </>
+                    )}
+                  </div>
+                </button>
               </div>
             </div>
           </div>
@@ -275,99 +333,123 @@ export default function AuthPage() {
           </div>
         )}
 
-        {/* Forms with transparent background, solid white bottom border, no placeholders */}
-        <div className="flex-1 flex flex-col justify-center mt-8">
+        {/* Forms with premium styled bounding box fields and placeholders */}
+        <div className="flex-1 flex flex-col justify-center mt-6 font-fahkwang">
           {activeTab === 'login' ? (
             /* Login Form */
-            <form onSubmit={handleLoginSubmit} className="space-y-8">
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
-                  Google Email
+            <form onSubmit={handleLoginSubmit} className="space-y-4.5">
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                  Email Address
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-2 outline-none text-white text-[15px] transition-colors"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                  placeholder="e.g. john.doe@gmail.com"
+                  required
                 />
               </div>
 
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200 relative">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                   Password
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-2 outline-none text-white text-[15px] transition-colors"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                  placeholder="Enter your password"
+                  required
                 />
-                <span className="text-[9px] text-zinc-500 mt-1.5 block font-semibold">
-                  *Hint: Use your generated registration password
-                </span>
               </div>
+              <span className="text-[10px] text-zinc-400 block font-bold uppercase tracking-wider pl-1 select-none">
+                *Hint: Use your generated registration password
+              </span>
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#E99C05] hover:bg-[#D0A703] text-white font-extrabold text-[16px] tracking-widest uppercase rounded-full shadow-[0_4px_12px_rgba(233,156,5,0.15)] transition-all active:scale-[0.98]"
+                className="w-full py-4 bg-[#E99C05] hover:bg-[#D0A703] text-black font-black text-[13px] tracking-widest uppercase rounded-full shadow-[0_5px_15px_rgba(233,156,5,0.2)] transition-all active:scale-[0.98] mt-3 cursor-pointer"
               >
                 Login
               </button>
             </form>
           ) : (
             /* Register Form */
-            <form onSubmit={handleRegisterSubmit} className="space-y-6">
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
+            <form onSubmit={handleRegisterSubmit} className="space-y-4">
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
                   Full Name
                 </label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-1.5 outline-none text-white text-[15px] transition-colors"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                  placeholder="e.g. John Doe"
+                  required
                 />
               </div>
 
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
-                  Roll no.
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                  Roll number
                 </label>
                 <input
                   type="text"
                   value={rollNo}
                   onChange={(e) => setRollNo(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-1.5 outline-none text-white text-[15px] uppercase transition-colors"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
+                  placeholder="e.g. 12345"
+                  required
                 />
               </div>
 
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
-                  Branch
-                </label>
-                <input
-                  type="text"
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-1.5 outline-none text-white text-[15px] transition-colors"
-                />
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2 transition-all duration-200 flex justify-between items-center">
+                <div className="flex-1 min-w-0">
+                  <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                    Branch
+                  </label>
+                  <select
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 cursor-pointer appearance-none"
+                    required
+                  >
+                    <option value="" disabled className="bg-zinc-950 text-zinc-500">Select Branch</option>
+                    <option value="CSE/IT" className="bg-zinc-950 text-white">CSE/IT</option>
+                    <option value="COMPS" className="bg-zinc-950 text-white">COMPS</option>
+                    <option value="EXTC" className="bg-zinc-950 text-white">EXTC</option>
+                    <option value="ELECTRCAL" className="bg-zinc-950 text-white">ELECTRCAL</option>
+                    <option value="MECH" className="bg-zinc-950 text-white">MECH</option>
+                  </select>
+                </div>
+                <div className="pointer-events-none text-zinc-500 ml-2">
+                  <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
               </div>
 
-              <div className="relative">
-                <label className="text-sm text-white font-extrabold tracking-wide block mb-1">
-                  Google Email
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                  Email
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent border-b border-white focus:border-brand-gold py-1.5 outline-none text-white text-[15px] transition-colors"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                  placeholder="e.g. john.doe@gmail.com"
+                  required
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#E99C05] hover:bg-[#D0A703] text-white font-extrabold text-[16px] tracking-widest uppercase rounded-full shadow-[0_4px_12px_rgba(233,156,5,0.15)] transition-all active:scale-[0.98]"
+                className="w-full py-3.5 bg-[#E99C05] hover:bg-[#D0A703] text-black font-black text-[13px] tracking-widest uppercase rounded-full shadow-[0_5px_15px_rgba(233,156,5,0.2)] transition-all active:scale-[0.98] mt-3 cursor-pointer"
               >
                 Register
               </button>
@@ -375,16 +457,7 @@ export default function AuthPage() {
           )}
         </div>
 
-        {/* Back Link */}
-        <div className="text-center mt-8">
-          <button
-            onClick={() => router.push('/')}
-            className="text-zinc-600 hover:text-white text-xs tracking-widest font-extrabold transition-colors uppercase inline-flex items-center gap-1.5 group"
-          >
-            <ArrowRightIcon className="w-3.5 h-3.5 rotate-180 transition-transform group-hover:-translate-x-1" />
-            <span>Back to Home</span>
-          </button>
-        </div>
+
       </div>
     </div>
   );
