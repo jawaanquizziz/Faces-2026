@@ -22,6 +22,7 @@ export interface EventItem {
   registeredCount: number;
   description: string;
   rules: string[];
+  price?: number;
 }
 
 export interface UserSession {

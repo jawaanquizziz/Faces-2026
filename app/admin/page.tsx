@@ -311,9 +311,9 @@ export default function AdminPage() {
 
             <button
               onClick={handleAdminLogout}
-              className="px-4 py-2 bg-red-950/40 hover:bg-red-900/60 border border-red-900 text-xs font-bold text-red-400 rounded-xl transition-all"
+              className="px-4 py-2 bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 hover:from-red-900/90 hover:to-red-800/90 border border-red-800/80 hover:border-red-500/80 text-xs font-black uppercase tracking-wider text-red-400 hover:text-white rounded-xl transition-all shadow-[0_4px_12px_rgba(239,68,68,0.2)] flex items-center gap-1.5 active:scale-95"
             >
-              Logout Admin
+              <span>🚪 Logout Admin</span>
             </button>
           </div>
         </div>
@@ -444,6 +444,7 @@ export default function AdminPage() {
                         <tr>
                           <th className="p-4">Event Title</th>
                           <th className="p-4">Category</th>
+                          <th className="p-4">Price (₹)</th>
                           <th className="p-4">Day / Date</th>
                           <th className="p-4">Time & Venue</th>
                           <th className="p-4">Slots</th>
@@ -467,6 +468,9 @@ export default function AdminPage() {
                               }`}>
                                 {event.category}
                               </span>
+                            </td>
+                            <td className="p-4 font-black text-brand-gold">
+                              ₹{event.price ?? 150}
                             </td>
                             <td className="p-4 text-zinc-300 font-medium">
                               Day {event.day}

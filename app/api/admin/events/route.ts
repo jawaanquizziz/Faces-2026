@@ -42,7 +42,8 @@ export async function POST(request: Request) {
       maxParticipants: Number(maxParticipants) || 30,
       registeredCount: 0,
       description: description || '',
-      rules: Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(Boolean) : [])
+      rules: Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(Boolean) : []),
+      price: body.price !== undefined ? Number(body.price) : 150
     };
 
     db.events.push(newEvent);
@@ -79,7 +80,8 @@ export async function PUT(request: Request) {
       day: updatedFields.day ? Number(updatedFields.day) : existing.day,
       maxParticipants: updatedFields.maxParticipants ? Number(updatedFields.maxParticipants) : existing.maxParticipants,
       coordinators: Array.isArray(updatedFields.coordinators) ? updatedFields.coordinators : existing.coordinators,
-      rules: Array.isArray(updatedFields.rules) ? updatedFields.rules : existing.rules
+      rules: Array.isArray(updatedFields.rules) ? updatedFields.rules : existing.rules,
+      price: updatedFields.price !== undefined ? Number(updatedFields.price) : (existing.price ?? 150)
     };
 
     db.events[eventIndex] = updatedEvent;

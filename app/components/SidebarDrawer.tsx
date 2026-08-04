@@ -111,25 +111,27 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
           </div>
         </div>
 
-        {/* Footer Admin & Logout Buttons */}
-        <div className="pt-6 border-t border-zinc-900/60 mt-6 space-y-3">
-          <button
-            onClick={() => {
-              onClose();
-              router.push('/admin');
-            }}
-            className="w-full py-2.5 px-4 bg-brand-gold/10 hover:bg-brand-gold/20 border border-brand-gold/30 text-brand-gold rounded-xl font-black text-xs tracking-wider uppercase transition-all flex items-center justify-center gap-2"
-          >
-            <span>⚡ Admin Console</span>
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 text-red-500 hover:text-red-400 font-bold text-[15px] tracking-wider uppercase transition-colors"
-          >
-            <LogOutIcon className="w-4.5 h-4.5" />
-            <span>Logout</span>
-          </button>
+        {/* Footer Logout / Login Buttons */}
+        <div className="pt-5 border-t border-zinc-900/80 mt-6 space-y-3">
+          {session ? (
+            <button
+              onClick={handleLogout}
+              className="w-full py-3.5 px-4 bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 hover:from-red-900/90 hover:to-red-800/90 border border-red-800/80 hover:border-red-500/80 text-red-400 hover:text-white rounded-2xl font-black text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_4px_16px_rgba(239,68,68,0.25)] flex items-center justify-center gap-2.5 group active:scale-[0.98]"
+            >
+              <LogOutIcon className="w-4 h-4 text-red-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+              <span>Log Out Account</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                onClose();
+                router.push('/auth');
+              }}
+              className="w-full py-3.5 px-4 bg-brand-gold hover:bg-brand-gold-dark text-black rounded-2xl font-black text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_4px_14px_rgba(233,156,5,0.3)] flex items-center justify-center gap-2 active:scale-[0.98]"
+            >
+              <span>🔑 Login / Register</span>
+            </button>
+          )}
         </div>
       </div>
     </>

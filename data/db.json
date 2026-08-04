@@ -21,7 +21,8 @@
         "No offsides",
         "10 min halves",
         "Studs mandatory"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-basketball",
@@ -43,7 +44,8 @@
         "Max 4 players per team",
         "12-minute match time",
         "First to 21 wins"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-badminton-solo",
@@ -64,7 +66,8 @@
         "Single set of 21 points",
         "Standard BWF rules",
         "Bring your own racket"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-tabletennis-solo",
@@ -85,7 +88,8 @@
         "Best of 3 sets",
         "11 points per set",
         "Ref decisions are final"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-chess-blitz",
@@ -106,7 +110,8 @@
         "5 mins flat per player",
         "FIDE rules apply",
         "Touch-move is active"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-fifa",
@@ -127,7 +132,8 @@
         "6 min halves on PS5",
         "Tactical defending only",
         "No custom attributes"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-boxcricket",
@@ -148,7 +154,8 @@
         "6 players per team",
         "4 overs per innings",
         "Wall hit limits apply"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-volleyball",
@@ -169,7 +176,8 @@
         "6 players + 2 subs",
         "Best of 3 sets",
         "15 points final set decider"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-tennis-duo",
@@ -190,7 +198,8 @@
         "Deuce Advantage applies",
         "1 set matches",
         "Bring your own racket"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "s-valorant",
@@ -211,7 +220,8 @@
         "5v5 custom lobby",
         "Standard map pool",
         "Double elimination brackets"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-rocketleague",
@@ -232,7 +242,8 @@
         "2v2 standard match",
         "5 mins match length",
         "Any car body allowed"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "s-athletics-100m",
@@ -253,7 +264,8 @@
         "Lanes pre-assigned",
         "False starts disqualify",
         "Standard spike shoes allowed"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-powerlifting",
@@ -274,7 +286,8 @@
         "3 attempts per lift",
         "Standard lifting gear allowed",
         "Strict referee form judgment"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "s-swimming-relay",
@@ -295,7 +308,8 @@
         "4 members per relay team",
         "Standard styles only",
         "Goggles mandatory"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-bgmi",
@@ -316,7 +330,8 @@
         "4 active players on mobile",
         "No emulator play",
         "Standard point metrics apply"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "s-carrom-duo",
@@ -337,7 +352,8 @@
         "Double elimination",
         "White/black point scales",
         "Premium powder provided"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "c-dance-solo",
@@ -358,7 +374,8 @@
         "1 min per round solo",
         "No pre-selected track",
         "Direct knockouts by street judges"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-rapwar",
@@ -379,7 +396,8 @@
         "Original lyrics only",
         "No explicit abuse",
         "Time limit: 2 mins"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-standup",
@@ -400,7 +418,8 @@
         "Time slot: 5 mins",
         "Content must be original",
         "No personal targeting"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-graffiti",
@@ -421,7 +440,8 @@
         "All materials provided",
         "Theme will be given spot",
         "3 hours limit"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-facepainting",
@@ -442,7 +462,8 @@
         "2 members per team (Artist + Model)",
         "Colors provided",
         "No toxic cosmetics allowed"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "c-shortfilm",
@@ -463,7 +484,8 @@
         "Length: 5 to 10 mins",
         "Must submit raw file 1 day prior",
         "Subtitles mandatory"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "c-battle-bands",
@@ -484,7 +506,8 @@
         "Minimum 3 members per band",
         "Max time 15 mins (including setup)",
         "Standard drum kit provided"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "c-singing-solo",
@@ -504,7 +527,8 @@
       "rules": [
         "Karaoke or single acoustic instrument allowed",
         "Max time: 4 mins"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-instrumental",
@@ -525,7 +549,8 @@
         "Time slot: 5 mins",
         "Bring your own instruments (except keyboards)",
         "No backing tracks"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-nukkad",
@@ -546,7 +571,8 @@
         "Team of 8-15 members",
         "No mics or speakers allowed",
         "Instruments like Dholak permitted"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "c-photography",
@@ -567,7 +593,8 @@
         "Photos must be taken on campus during fest hours",
         "Basic editing allowed",
         "Metadata check enforced"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-fashion",
@@ -588,7 +615,8 @@
         "Team of 6-12 models + designers",
         "Max slot: 8 mins",
         "Music must be pre-shared"
-      ]
+      ],
+      "price": 300
     },
     {
       "id": "c-dj",
@@ -609,7 +637,8 @@
         "15-minute set per DJ",
         "Pioneer standard controllers",
         "Mixing quality evaluated by judges"
-      ]
+      ],
+      "price": 150
     },
     {
       "id": "c-dance-duo",
@@ -630,7 +659,8 @@
         "Duet setup only",
         "Time slot: 3-5 mins",
         "Any dance style allowed"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "c-quiz",
@@ -651,7 +681,8 @@
         "Team of 2 members",
         "Written screening followed by stage rounds",
         "No smart devices allowed"
-      ]
+      ],
+      "price": 200
     },
     {
       "id": "c-treasure",
@@ -672,7 +703,8 @@
         "Team of 3-4 members",
         "Time bound challenge",
         "Cheating or damage to assets results in disqualification"
-      ]
+      ],
+      "price": 300
     }
   ],
   "users": [

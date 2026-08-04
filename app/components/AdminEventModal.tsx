@@ -25,6 +25,7 @@ export default function AdminEventModal({
   const [venue, setVenue] = useState('');
   const [coordinators, setCoordinators] = useState('');
   const [maxParticipants, setMaxParticipants] = useState<number>(30);
+  const [price, setPrice] = useState<number>(150);
   const [description, setDescription] = useState('');
   const [rules, setRules] = useState('');
 
@@ -42,6 +43,7 @@ export default function AdminEventModal({
       setVenue(eventToEdit.venue);
       setCoordinators(eventToEdit.coordinators.join(', '));
       setMaxParticipants(eventToEdit.maxParticipants);
+      setPrice(eventToEdit.price ?? 150);
       setDescription(eventToEdit.description);
       setRules(eventToEdit.rules.join('\n'));
     } else {
@@ -55,6 +57,7 @@ export default function AdminEventModal({
       setVenue('');
       setCoordinators('');
       setMaxParticipants(30);
+      setPrice(150);
       setDescription('');
       setRules('');
     }
@@ -99,6 +102,7 @@ export default function AdminEventModal({
         venue,
         coordinators: coordArray,
         maxParticipants: Number(maxParticipants),
+        price: Number(price),
         description,
         rules: rulesArray
       };
@@ -199,14 +203,14 @@ export default function AdminEventModal({
             </div>
           </div>
 
-          {/* Row 2: Event Type & Max Participants */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Row 2: Event Type, Max Participants & Price */}
+          <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="text-zinc-400 font-bold block mb-1">Event Type *</label>
               <select
                 value={type}
                 onChange={e => setType(e.target.value as 'solo' | 'duo' | 'team')}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-brand-gold"
               >
                 <option value="solo">Solo Event</option>
                 <option value="duo">Duo Event</option>
@@ -215,13 +219,26 @@ export default function AdminEventModal({
             </div>
 
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Max Capacity / Slots</label>
+              <label className="text-zinc-400 font-bold block mb-1">Max Capacity</label>
               <input
                 type="number"
                 value={maxParticipants}
                 onChange={e => setMaxParticipants(Number(e.target.value))}
                 min={1}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+              />
+            </div>
+
+            <div>
+              <label className="text-zinc-400 font-bold block mb-1">Price (₹) *</label>
+              <input
+                type="number"
+                value={price}
+                onChange={e => setPrice(Number(e.target.value))}
+                min={0}
+                placeholder="150"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-brand-gold font-bold focus:outline-none focus:border-brand-gold"
+                required
               />
             </div>
           </div>

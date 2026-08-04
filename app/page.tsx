@@ -328,6 +328,10 @@ export default function HomePage() {
                       <span className="w-20 text-zinc-350">Slots :-</span> 
                       <span className="font-extrabold text-white">{event.registeredCount}/{event.maxParticipants}</span>
                     </p>
+                    <p className="flex items-baseline">
+                      <span className="w-20 text-zinc-350">Price :-</span> 
+                      <span className="font-extrabold text-brand-gold">{event.price ? `₹${event.price}` : '₹150'}</span>
+                    </p>
                   </div>
 
                   {/* Badge tag at bottom left matching picture */}
