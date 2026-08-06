@@ -214,18 +214,18 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* Day numbers 1, 2, 3 in stylized serif/italic font */}
+            {/* Day numbers Day 1, Day 2, Day 3 in stylized serif/italic font */}
             {[1, 2, 3].map((d) => (
               <button
                 key={d}
                 onClick={() => setActiveDay(d)}
-                className={`flex-1 py-1.5 text-lg font-black italic rounded-full transition-all duration-200 text-center ${
+                className={`flex-1 py-1.5 text-sm sm:text-base font-black italic rounded-full transition-all duration-200 text-center ${
                   activeDay === d
                     ? 'bg-black text-[#E99C05] shadow-inner scale-105 border border-amber-500/20'
                     : 'text-black hover:opacity-80 font-serif'
                 }`}
               >
-                {d}
+                Day {d}
               </button>
             ))}
           </div>
@@ -296,64 +296,87 @@ export default function HomePage() {
             const isRegistered = session?.registeredEvents.includes(event.id);
 
             return (
-              <div key={event.id} className="relative mb-7 last:mb-2">
+              <div key={event.id} className="relative mb-7 last:mb-2 group">
                 
                 {/* Horizontal connection stem branch line */}
-                <div className="absolute top-7 left-[-14px] w-[14px] h-[2px] bg-white/90" />
+                <div className="absolute top-7 left-[-14px] w-[14px] h-[2px] bg-brand-gold/30 transition-all duration-300 group-hover:bg-brand-gold/80" />
                 
-                {/* Node circle bullet on the vertical axis line */}
-                <div className="absolute top-[22px] left-[-19.5px] w-[13px] h-[13px] rounded-full bg-white border-2 border-zinc-950 z-10 shadow-md" />
+                {/* Node circle bullet on the vertical axis line with default gold outline and glow */}
+                <div className="absolute top-[22px] left-[-19.5px] w-[13px] h-[13px] rounded-full bg-zinc-950 border-2 border-brand-gold/70 z-10 shadow-[0_0_8px_rgba(233,156,5,0.3)] transition-all duration-300 group-hover:bg-brand-gold group-hover:border-white group-hover:scale-125 group-hover:shadow-[0_0_14px_rgba(233,156,5,0.95)]" />
 
-                {/* Event Card (Charcoal gray rounded rectangle matching picture) */}
+                {/* Event Card (Translucent glowing gradient card with hover translation) */}
                 <div 
                   onClick={() => handleOpenRegister(event)}
-                  className="bg-[#383838] hover:bg-[#404040] border border-zinc-700/50 rounded-[18px] p-5 space-y-3.5 shadow-xl transition-all duration-200 select-none cursor-pointer group active:scale-[0.99]"
+                  className="relative overflow-hidden bg-gradient-to-br from-[#18191f]/95 via-[#111216]/98 to-[#09090c]/95 hover:from-[#1f212a] hover:to-[#0f1014] border border-zinc-800/60 hover:border-brand-gold/45 rounded-[22px] p-4.5 sm:p-5 space-y-4 shadow-[0_12px_24px_rgba(0,0,0,0.65)] hover:shadow-[0_20px_40px_rgba(233,156,5,0.18)] transition-all duration-300 select-none cursor-pointer group active:scale-[0.99] transform hover:-translate-y-1"
                 >
-                  {/* Card Header Title */}
-                  <div className="flex justify-between items-start gap-2">
-                    <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
-                      {event.title}
-                    </h3>
+                  {/* Cyberpunk golden top edge glow line - always slightly visible on mobile */}
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    {isRegistered && (
-                      <span className="text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 flex items-center gap-1.5 shadow-sm">
-                        <ShieldCheckIcon className="w-3.5 h-3.5" />
-                        Registered
-                      </span>
+                  {/* Subtle background glow bubble for mobile */}
+                  <div className="absolute top-1/2 right-[-20px] -translate-y-1/2 w-28 h-28 bg-brand-gold/[0.04] sm:bg-transparent sm:group-hover:bg-brand-gold/[0.04] rounded-full blur-2xl pointer-events-none transition-all duration-500" />
+
+                  {/* Watermark Logo Icon that is visible on mobile and scales/rotates on hover */}
+                  <div className="absolute right-[-12px] bottom-[-20px] text-white opacity-[0.06] sm:opacity-[0.03] group-hover:opacity-[0.09] group-hover:scale-110 group-hover:rotate-12 transition-all duration-500 pointer-events-none">
+                    {event.category === 'sports' ? (
+                      <SoccerBallIcon className="w-36 h-36" />
+                    ) : (
+                      <DramaMasksIcon className="w-36 h-36" />
                     )}
                   </div>
 
-                  {/* Info lines matching exact wireframe format */}
-                  <div className="text-xs sm:text-sm space-y-1 font-medium text-zinc-200">
-                    <p className="flex items-baseline">
-                      <span className="w-20 text-zinc-350">Venue :-</span> 
-                      <span className="font-extrabold text-white">{event.venue}</span>
+                  {/* Card Header Title */}
+                  <div className="flex justify-between items-start gap-4 relative z-10">
+                    <div className="space-y-1.5">
+                      <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight transition-colors group-hover:text-brand-gold">
+                        {event.title}
+                      </h3>
+                      {isRegistered && (
+                        <span className="inline-flex text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 items-center gap-1.5 shadow-sm">
+                          <ShieldCheckIcon className="w-3.5 h-3.5" />
+                          Registered
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Slots in right top of card stacked vertically */}
+                    <div className="text-right shrink-0 flex flex-col items-end select-none">
+                      <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest leading-none">Slots</span>
+                      <span className="text-base sm:text-lg font-black text-white mt-1 leading-none font-mono tracking-tight group-hover:text-brand-gold transition-colors">
+                        {event.registeredCount}/{event.maxParticipants}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Info lines with clean grid separator lines */}
+                  <div className="text-xs sm:text-sm space-y-2 font-medium text-zinc-350 relative z-10">
+                    <p className="flex items-baseline py-0.5 border-b border-zinc-900/30 group-hover:border-zinc-800/40 transition-colors">
+                      <span className="w-20 text-zinc-500 font-bold uppercase tracking-wider text-[10px]">Venue :-</span> 
+                      <span className="font-extrabold text-zinc-100 group-hover:text-white transition-colors">{event.venue}</span>
                     </p>
-                    <p className="flex items-baseline">
-                      <span className="w-20 text-zinc-350">Time  :-</span> 
-                      <span className="font-extrabold text-white">{event.time}</span>
+                    <p className="flex items-baseline py-0.5 border-b border-zinc-900/30 group-hover:border-zinc-800/40 transition-colors">
+                      <span className="w-20 text-zinc-500 font-bold uppercase tracking-wider text-[10px]">Time  :-</span> 
+                      <span className="font-extrabold text-zinc-100 group-hover:text-white transition-colors">{event.time}</span>
                     </p>
-                    <p className="flex items-baseline">
-                      <span className="w-20 text-zinc-350">Slots :-</span> 
-                      <span className="font-extrabold text-white">{event.registeredCount}/{event.maxParticipants}</span>
-                    </p>
-                    <p className="flex items-baseline">
-                      <span className="w-20 text-zinc-350">Price :-</span> 
-                      <span className="font-extrabold text-brand-gold">{event.price ? `₹${event.price}` : '₹150'}</span>
+                    <p className="flex items-baseline py-0.5">
+                      <span className="w-20 text-zinc-500 font-bold uppercase tracking-wider text-[10px]">Price :-</span> 
+                      <span className="font-black text-brand-gold text-base drop-shadow-[0_2px_8px_rgba(233,156,5,0.2)]">{event.price ? `₹${event.price}` : '₹150'}</span>
                     </p>
                   </div>
 
-                  {/* Badge tag at bottom left matching picture */}
-                  <div className="pt-1 flex items-center justify-between">
-                    <span className="bg-[#E99C05] text-black text-[11px] font-black uppercase px-3 py-1.5 rounded-lg tracking-wider shadow-sm">
+                  {/* Badge tag at bottom left and CTA at bottom right */}
+                  <div className="pt-2 flex items-center justify-between relative z-10">
+                    <span className="bg-[#E99C05] text-black text-[10px] font-black uppercase px-3.5 py-1.5 rounded-xl tracking-wider shadow-[0_4px_12px_rgba(233,156,5,0.2)]">
                       {event.type === 'solo' && 'Solo Event'}
                       {event.type === 'duo' && 'Duo Event'}
                       {event.type === 'team' && 'Team Event'}
                     </span>
 
-                    <span className="text-[10px] font-bold text-zinc-400 group-hover:text-brand-gold transition-colors flex items-center gap-1">
-                      <span>{session ? (isRegistered ? 'Manage Registration' : 'Register Now') : 'Login to Register'}</span>
-                      <ArrowRightIcon className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                    <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-brand-gold transition-all duration-300 flex items-center gap-2 group-hover:drop-shadow-[0_0_10px_rgba(233,156,5,0.65)] select-none">
+                      <span className="relative py-0.5">
+                        {isRegistered ? 'REGISTERED' : 'REGISTER NOW'}
+                        <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-brand-gold transition-all duration-300 group-hover:w-full" />
+                      </span>
+                      <ArrowRightIcon className="w-4.5 h-4.5 text-brand-gold transition-transform duration-300 group-hover:translate-x-2" />
                     </span>
                   </div>
                 </div>

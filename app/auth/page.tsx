@@ -134,10 +134,10 @@ export default function AuthPage() {
 
   if (showConfirmCard) {
     return (
-      <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center py-8 px-4 sm:px-6 font-sans relative overflow-y-auto">
-        
+      <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center py-8 px-4 sm:px-6 font-inter relative overflow-y-auto">
+
         {/* Universal Ambient Gold Glow background - Reduced glow */}
-        <div 
+        <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] pointer-events-none z-0 opacity-15 rounded-full blur-[120px]"
           style={{
             background: 'radial-gradient(circle, rgba(233, 156, 5, 0.3) 0%, transparent 70%)'
@@ -145,12 +145,12 @@ export default function AuthPage() {
         />
 
         {loading && <SoccerLoader message={loaderMessage} />}
-        
+
         {/* Main card - Responsive flex-container without fixed height constraints */}
         <div className="w-full max-w-[400px] flex flex-col justify-between py-8 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
-          
+
           <div className="text-center space-y-3">
-            <h1 className="text-2xl font-black text-white tracking-widest uppercase font-fahkwang bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-black text-white tracking-widest uppercase font-inter bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
               CONFIRM PROFILE
             </h1>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-zinc-900/60 border border-zinc-800 rounded-full text-zinc-400 text-[10px] uppercase font-bold tracking-widest">
@@ -160,7 +160,7 @@ export default function AuthPage() {
           </div>
 
           <div className="my-6 p-5 bg-[#111217]/50 border border-zinc-900/80 rounded-3xl space-y-5 shadow-2xl relative overflow-hidden backdrop-blur-md">
-            
+
             {/* Warning Banner - Emojis/Cameras removed, shadow-glow reduced */}
             <div className="py-3 px-4 bg-gradient-to-r from-red-600 via-rose-500 to-red-600 rounded-2xl text-white border border-red-500/20 text-center transform select-none relative overflow-hidden shadow-md">
               <div className="relative z-10 flex items-center justify-center">
@@ -245,10 +245,10 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center p-3 sm:p-6 font-sans relative overflow-hidden">
-      
+    <div className="min-h-screen w-full bg-[#050608] flex items-center justify-center p-3 sm:p-6 font-inter relative overflow-hidden">
+
       {/* Universal Ambient Gold Glow background */}
-      <div 
+      <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none z-0 opacity-40 rounded-full blur-[150px]"
         style={{
           background: 'radial-gradient(circle, rgba(233, 156, 5, 0.35) 0%, transparent 70%)'
@@ -267,7 +267,7 @@ export default function AuthPage() {
 
       {/* Main card with smooth entrance slide-up transition */}
       <div className="w-full max-w-[400px] min-h-[720px] flex flex-col justify-between py-10 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
-        
+
         {/* Continuous Animated Brand Title */}
         <InvictusAnimatedTitle />
 
@@ -334,7 +334,7 @@ export default function AuthPage() {
         )}
 
         {/* Forms with premium styled bounding box fields and placeholders */}
-        <div className="flex-1 flex flex-col justify-center mt-6 font-fahkwang">
+        <div className="flex-1 flex flex-col justify-center mt-6 font-inter">
           {activeTab === 'login' ? (
             /* Login Form */
             <form onSubmit={handleLoginSubmit} className="space-y-4.5">
@@ -347,7 +347,7 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="e.g. john.doe@gmail.com"
+                  placeholder=""
                   required
                 />
               </div>
@@ -361,7 +361,7 @@ export default function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="Enter your password"
+                  placeholder=""
                   required
                 />
               </div>
@@ -388,7 +388,7 @@ export default function AuthPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="e.g. John Doe"
+                  placeholder=""
                   required
                 />
               </div>
@@ -402,7 +402,7 @@ export default function AuthPage() {
                   value={rollNo}
                   onChange={(e) => setRollNo(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
-                  placeholder="e.g. 12345"
+                  placeholder="eg. 5024134"
                   required
                 />
               </div>
@@ -442,7 +442,7 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="e.g. john.doe@gmail.com"
+                  placeholder=""
                   required
                 />
               </div>

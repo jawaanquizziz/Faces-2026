@@ -770,6 +770,24 @@
       "password": "JOH3456CSE/IT",
       "registeredEvents": [],
       "registrationDetails": {}
+    },
+    {
+      "fullName": "ak",
+      "rollNo": "5024134",
+      "branch": "CSE/IT",
+      "email": "ak@gmail.com",
+      "password": "AK4134CSE/IT",
+      "registeredEvents": [],
+      "registrationDetails": {}
+    },
+    {
+      "fullName": "Ak",
+      "rollNo": "5024133",
+      "branch": "CSE/IT",
+      "email": "abk@gmail.com",
+      "password": "AK4133CSE/IT",
+      "registeredEvents": [],
+      "registrationDetails": {}
     }
   ],
   "announcements": [
