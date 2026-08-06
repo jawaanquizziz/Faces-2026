@@ -20,7 +20,7 @@ export default function AdminEventModal({
   const [category, setCategory] = useState<'sports' | 'cultural'>('sports');
   const [day, setDay] = useState<number>(1);
   const [type, setType] = useState<'solo' | 'duo' | 'team'>('solo');
-  const [date, setDate] = useState('Day 1 - Feb 12');
+  const [date, setDate] = useState('Day 1 - Aug 19');
   const [time, setTime] = useState('');
   const [venue, setVenue] = useState('');
   const [coordinators, setCoordinators] = useState('');
@@ -52,7 +52,7 @@ export default function AdminEventModal({
       setCategory('sports');
       setDay(1);
       setType('solo');
-      setDate('Day 1 - Feb 12');
+      setDate('Day 1 - Aug 19');
       setTime('');
       setVenue('');
       setCoordinators('');
@@ -97,7 +97,7 @@ export default function AdminEventModal({
         category,
         day,
         type,
-        date: date || `Day ${day} - Feb ${11 + Number(day)}`,
+        date: date || `Day ${day} - Aug ${18 + Number(day)}`,
         time,
         venue,
         coordinators: coordArray,
@@ -192,13 +192,13 @@ export default function AdminEventModal({
                 onChange={e => {
                   const d = Number(e.target.value);
                   setDay(d);
-                  setDate(`Day ${d} - Feb ${11 + d}`);
+                  setDate(`Day ${d} - Aug ${18 + d}`);
                 }}
                 className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
               >
-                <option value={1}>Day 1 (Feb 12)</option>
-                <option value={2}>Day 2 (Feb 13)</option>
-                <option value={3}>Day 3 (Feb 14)</option>
+                <option value={1}>Day 1 (Aug 19)</option>
+                <option value={2}>Day 2 (Aug 20)</option>
+                <option value={3}>Day 3 (Aug 21)</option>
               </select>
             </div>
           </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function SplashScreen() {
@@ -9,15 +9,15 @@ export default function SplashScreen() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const holdTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleTransitionToAuth = () => {
+  const handleTransitionToAuth = useCallback(() => {
     if (isSkipping) return;
     setIsSkipping(true);
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
-    // Smooth cross-fade transition
+    // Smooth cross-fade transition to login page
     setTimeout(() => {
-      router.push('/auth');
+      router.replace('/auth');
     }, 250);
-  };
+  }, [isSkipping, router]);
 
   useEffect(() => {
     // Attempt autoplay if not already playing
@@ -27,41 +27,42 @@ export default function SplashScreen() {
       });
     }
 
-    // Fallback safety timer if video hangs
+    // Safety fallback timer so splash screen auto-transitions to login page after video finishes
     const fallbackTimer = setTimeout(() => {
       handleTransitionToAuth();
-    }, 7000);
+    }, 3200);
 
     return () => {
       clearTimeout(fallbackTimer);
       if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     };
-  }, []);
+  }, [handleTransitionToAuth]);
 
-  // When video reaches the title frame, hold for 950ms + 250ms transition = exactly 1.2s total
+  // When video reaches the end frame, hold briefly before auto-redirecting to login page
   const handleVideoEnd = () => {
     holdTimerRef.current = setTimeout(() => {
       handleTransitionToAuth();
-    }, 950);
+    }, 300);
   };
 
   return (
     <div 
       onClick={handleTransitionToAuth}
-      className={`min-h-screen w-full bg-[#050608] text-white flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300 select-none cursor-pointer ${
-        isSkipping ? 'opacity-0 scale-98' : 'opacity-100 scale-100'
+      onTouchEnd={handleTransitionToAuth}
+      className={`fixed inset-0 w-screen h-[100dvh] bg-[#050608] text-white flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300 select-none cursor-pointer z-50 ${
+        isSkipping ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
       {/* Universal Ambient glow effects */}
       <div 
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none z-0 opacity-40 rounded-full blur-[150px]"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] max-w-[400px] h-[80vw] max-h-[400px] pointer-events-none z-0 opacity-30 rounded-full blur-[100px]"
         style={{
           background: 'radial-gradient(circle, rgba(233, 156, 5, 0.35) 0%, transparent 70%)'
         }}
       />
 
-      {/* Video Splash Screen */}
-      <div className="absolute inset-0 flex items-center justify-center z-10 bg-black">
+      {/* Video Splash Screen Container */}
+      <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/95 p-2 sm:p-6">
         <video
           ref={videoRef}
           autoPlay
@@ -69,7 +70,9 @@ export default function SplashScreen() {
           playsInline
           preload="auto"
           onEnded={handleVideoEnd}
-          className="w-full h-full object-cover sm:object-contain max-w-5xl max-h-screen"
+          onError={handleTransitionToAuth}
+          onClick={handleTransitionToAuth}
+          className="w-full h-full object-contain max-w-4xl max-h-[85vh] rounded-2xl"
         >
           <source src="/splash-video.mp4" type="video/mp4" />
         </video>
@@ -77,3 +80,5 @@ export default function SplashScreen() {
     </div>
   );
 }
+
+

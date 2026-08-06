@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb } from '../../../lib/db';
+import { getUsersFromDb, saveUserToDb } from '../../../lib/db';
 import { UserSession } from '../../../lib/mockDb';
 
 export async function POST(request: Request) {
@@ -10,28 +10,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'All fields are required!' }, { status: 400 });
     }
 
-    const db = readDb();
+    const users = await getUsersFromDb();
     const emailLower = email.toLowerCase();
     const rollUpper = rollNo.toUpperCase();
 
     // Check for duplicates
-    const duplicate = db.users.some(
+    const existingUser = users.find(
       (u) => u.email.toLowerCase() === emailLower || u.rollNo.toUpperCase() === rollUpper
     );
 
-    if (duplicate) {
-      const existingIndex = db.users.findIndex(
-        (u) => u.email.toLowerCase() === emailLower && u.rollNo.toUpperCase() === rollUpper
-      );
-
-      if (existingIndex > -1) {
-        const existing = db.users[existingIndex];
-        if (!existing.password) {
-          existing.password = password;
-          db.users[existingIndex] = existing;
-          writeDb(db);
+    if (existingUser) {
+      if (existingUser.email.toLowerCase() === emailLower && existingUser.rollNo.toUpperCase() === rollUpper) {
+        if (!existingUser.password) {
+          existingUser.password = password;
+          await saveUserToDb(existingUser);
         }
-        return NextResponse.json(existing);
+        return NextResponse.json(existingUser);
       }
       return NextResponse.json({ error: 'A student with this Email or Roll Number is already registered!' }, { status: 400 });
     }
@@ -47,8 +41,7 @@ export async function POST(request: Request) {
       registrationDetails: {}
     };
 
-    db.users.push(newUser);
-    writeDb(db);
+    await saveUserToDb(newUser);
 
     return NextResponse.json(newUser);
   } catch (error: any) {

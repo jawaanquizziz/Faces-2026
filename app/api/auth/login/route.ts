@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDb } from '../../../lib/db';
+import { getUsersFromDb } from '../../../lib/db';
 
 export async function POST(request: Request) {
   try {
@@ -9,10 +9,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email and password are required!' }, { status: 400 });
     }
 
-    const db = readDb();
+    const users = await getUsersFromDb();
     const emailLower = email.toLowerCase();
 
-    const user = db.users.find((u) => {
+    const user = users.find((u) => {
       const matchesEmail = u.email.toLowerCase() === emailLower;
       const matchesPassword = u.password 
         ? u.password === password

@@ -420,9 +420,9 @@ export default function AdminPage() {
                       className="bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white"
                     >
                       <option value={0}>All Days</option>
-                      <option value={1}>Day 1</option>
-                      <option value={2}>Day 2</option>
-                      <option value={3}>Day 3</option>
+                      <option value={1}>Day 1 (Aug 19)</option>
+                      <option value={2}>Day 2 (Aug 20)</option>
+                      <option value={3}>Day 3 (Aug 21)</option>
                     </select>
                   </div>
 

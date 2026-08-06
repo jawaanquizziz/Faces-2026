@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readDb, writeDb } from '../../../lib/db';
 import { EventItem } from '../../../lib/mockDb';
+import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
 
 // POST: Create a new event
 export async function POST(request: Request) {
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       category,
       day: Number(day),
       type,
-      date: date || `Day ${day} - Feb ${11 + Number(day)}`,
+      date: date || `Day ${day} - Aug ${18 + Number(day)}`,
       time,
       venue,
       coordinators: Array.isArray(coordinators) ? coordinators : [coordinators].filter(Boolean),
@@ -48,6 +49,29 @@ export async function POST(request: Request) {
 
     db.events.push(newEvent);
     writeDb(db);
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabaseAdmin.from('events').insert({
+          id: newEvent.id,
+          title: newEvent.title,
+          category: newEvent.category,
+          day: newEvent.day,
+          type: newEvent.type,
+          date: newEvent.date,
+          time: newEvent.time,
+          venue: newEvent.venue,
+          coordinators: newEvent.coordinators,
+          max_participants: newEvent.maxParticipants,
+          registered_count: newEvent.registeredCount,
+          description: newEvent.description,
+          rules: newEvent.rules,
+          price: newEvent.price
+        });
+      } catch (err) {
+        console.error('Failed to sync new event to Supabase:', err);
+      }
+    }
 
     return NextResponse.json(newEvent, { status: 201 });
   } catch (error: any) {
@@ -87,6 +111,28 @@ export async function PUT(request: Request) {
     db.events[eventIndex] = updatedEvent;
     writeDb(db);
 
+    if (isSupabaseConfigured) {
+      try {
+        await supabaseAdmin.from('events').update({
+          title: updatedEvent.title,
+          category: updatedEvent.category,
+          day: updatedEvent.day,
+          type: updatedEvent.type,
+          date: updatedEvent.date,
+          time: updatedEvent.time,
+          venue: updatedEvent.venue,
+          coordinators: updatedEvent.coordinators,
+          max_participants: updatedEvent.maxParticipants,
+          registered_count: updatedEvent.registeredCount,
+          description: updatedEvent.description,
+          rules: updatedEvent.rules,
+          price: updatedEvent.price
+        }).eq('id', id);
+      } catch (err) {
+        console.error('Failed to sync updated event to Supabase:', err);
+      }
+    }
+
     return NextResponse.json(updatedEvent);
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to edit event' }, { status: 500 });
@@ -118,6 +164,14 @@ export async function DELETE(request: Request) {
     }));
 
     writeDb(db);
+
+    if (isSupabaseConfigured) {
+      try {
+        await supabaseAdmin.from('events').delete().eq('id', id);
+      } catch (err) {
+        console.error('Failed to delete event from Supabase:', err);
+      }
+    }
 
     return NextResponse.json({ success: true, message: 'Event deleted successfully.' });
   } catch (error: any) {

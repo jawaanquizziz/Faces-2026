@@ -148,7 +148,8 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
               }}
               className="w-full py-3.5 px-4 bg-brand-gold hover:bg-brand-gold-dark text-black rounded-2xl font-black text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_4px_14px_rgba(233,156,5,0.3)] flex items-center justify-center gap-2 active:scale-[0.98]"
             >
-              <span>🔑 Login / Register</span>
+              <UserIcon className="w-4 h-4 text-black" />
+              <span>Login / Register</span>
             </button>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb } from '../../../lib/db';
+import { readDb, writeDb, saveUserToDb } from '../../../lib/db';
+import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
 
 export async function POST(request: Request) {
   try {
@@ -26,8 +27,9 @@ export async function POST(request: Request) {
     const event = db.events[eventIndex];
 
     const registeredIndex = user.registeredEvents.indexOf(eventId);
+    const isRegistering = registeredIndex === -1;
 
-    if (registeredIndex > -1) {
+    if (!isRegistering) {
       // Unregister
       user.registeredEvents.splice(registeredIndex, 1);
       if (user.registrationDetails) {
@@ -48,10 +50,38 @@ export async function POST(request: Request) {
       event.registeredCount++;
     }
 
-    // Save changes
+    // Save changes locally and in Supabase
     db.users[userIndex] = user;
     db.events[eventIndex] = event;
     writeDb(db);
+    await saveUserToDb(user);
+
+    if (isSupabaseConfigured) {
+      try {
+        if (isRegistering) {
+          await supabaseAdmin.from('event_registrations').insert({
+            user_email: user.email,
+            roll_no: user.rollNo,
+            event_id: eventId,
+            phone_no: detail?.phoneNo || user.phoneNo || '',
+            team_name: detail?.teamName || null,
+            status: detail?.status || 'confirmed',
+            teammates: detail?.teammates || []
+          });
+        } else {
+          await supabaseAdmin.from('event_registrations')
+            .delete()
+            .eq('user_email', user.email)
+            .eq('event_id', eventId);
+        }
+
+        await supabaseAdmin.from('events')
+          .update({ registered_count: event.registeredCount })
+          .eq('id', eventId);
+      } catch (err) {
+        console.error('Failed to sync event registration with Supabase:', err);
+      }
+    }
 
     return NextResponse.json(user);
   } catch (error: any) {
