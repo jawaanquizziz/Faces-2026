@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { EventItem, UserSession, Announcement, ANNOUNCEMENTS, INITIAL_EVENTS } from './mockDb';
+import { EventItem, UserSession, Announcement } from './mockDb';
 import { supabaseAdmin, isSupabaseConfigured } from './supabase/admin';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
@@ -18,9 +18,9 @@ function initDb() {
   }
   if (!fs.existsSync(DB_PATH)) {
     fs.writeFileSync(DB_PATH, JSON.stringify({
-      events: INITIAL_EVENTS,
+      events: [],
       users: [],
-      announcements: ANNOUNCEMENTS
+      announcements: []
     }, null, 2));
   }
 }
@@ -29,18 +29,11 @@ export function readDb(): DbData {
   initDb();
   const data = fs.readFileSync(DB_PATH, 'utf-8');
   const parsed = JSON.parse(data);
-  if (!parsed.events || parsed.events.length === 0) {
-    parsed.events = INITIAL_EVENTS;
-  } else {
-    parsed.events = parsed.events.map((e: EventItem) => ({
-      ...e,
-      date: e.date ? e.date.replace(/Feb 12/g, 'Aug 19').replace(/Feb 13/g, 'Aug 20').replace(/Feb 14/g, 'Aug 21') : `Day ${e.day} - Aug ${18 + Number(e.day)}`
-    }));
-  }
-  if (!parsed.announcements) {
-    parsed.announcements = ANNOUNCEMENTS;
-  }
-  return parsed;
+  return {
+    events: parsed.events || [],
+    users: parsed.users || [],
+    announcements: parsed.announcements || []
+  };
 }
 
 export function writeDb(data: DbData) {
@@ -61,7 +54,7 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
         .order('category', { ascending: true })
         .order('day', { ascending: true });
 
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         return data.map((row: any) => ({
           id: row.id,
           title: row.title,
