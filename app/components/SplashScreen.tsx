@@ -62,7 +62,7 @@ export default function SplashScreen() {
       />
 
       {/* Video Splash Screen Container */}
-      <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/95 p-2 sm:p-6">
+      <div className="absolute inset-0 flex items-center justify-center z-10 bg-black">
         <video
           ref={videoRef}
           autoPlay
@@ -72,7 +72,7 @@ export default function SplashScreen() {
           onEnded={handleVideoEnd}
           onError={handleTransitionToAuth}
           onClick={handleTransitionToAuth}
-          className="w-full h-full object-contain max-w-4xl max-h-[85vh] rounded-2xl"
+          className="w-full h-full object-contain"
         >
           <source src="/splash-video.mp4" type="video/mp4" />
         </video>

@@ -105,7 +105,7 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
             <div className="space-y-1">
               <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
                 <ShieldCheckIcon className="w-4 h-4 text-brand-gold" />
-                <span>My Registered Events</span>
+                <span>MY Registered Events</span>
               </h4>
               <div className="h-px w-full bg-zinc-900" />
             </div>

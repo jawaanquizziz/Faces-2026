@@ -39,6 +39,69 @@ export default function ProfilePage() {
     }
   };
 
+  const handlePayNow = async (eventItem: any, userDetail: any) => {
+    const loadScript = () => {
+      return new Promise((resolve) => {
+        if ((window as any).Razorpay) {
+          resolve(true);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+      });
+    };
+
+    const resScript = await loadScript();
+    if (!resScript) {
+      alert("Failed to load Razorpay SDK. Please check your internet connection.");
+      return;
+    }
+
+    const options = {
+      key: "rzp_test_FACES2026MOCK",
+      amount: (eventItem.price || 150) * 100,
+      currency: "INR",
+      name: "FACES 2026 Festival",
+      description: `Registration Fee for ${eventItem.title}`,
+      image: "https://api.dicebear.com/7.x/adventurer/svg?seed=FACES",
+      prefill: {
+        name: session?.fullName || "",
+        email: session?.email || "",
+        contact: userDetail?.phoneNo || session?.phoneNo || ""
+      },
+      theme: {
+        color: "#E99C05"
+      },
+      handler: async function (response: any) {
+        try {
+          const res = await fetch('/api/events/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              eventId: eventItem.id,
+              email: session?.email,
+              mode: 'pay_online'
+            })
+          });
+          if (!res.ok) throw new Error('Failed to update registration status on server.');
+          const updated = await res.json();
+          setSession(updated);
+          sessionStorage.setItem('faces_session', JSON.stringify(updated));
+          alert(`Payment Successful! Razorpay Payment ID: ${response.razorpay_payment_id}`);
+        } catch (err: any) {
+          alert(err.message || 'Failed to finalize payment registration.');
+        }
+      }
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
+  };
+
   useEffect(() => {
     const activeSession = getUserSession();
     if (!activeSession) {
@@ -193,7 +256,7 @@ export default function ProfilePage() {
           <div className="flex justify-between items-center pb-2 border-b border-zinc-800/80">
             <h4 className="text-xs font-black text-brand-gold uppercase tracking-widest flex items-center gap-2">
               <ShieldCheckIcon className="w-4 h-4 text-brand-gold" />
-              <span>My Registered Events & Team Passes</span>
+              <span>MY Registered Events</span>
             </h4>
             <span className="text-[10px] font-mono font-bold text-zinc-400">
               {registeredEvents.length} {registeredEvents.length === 1 ? 'Event' : 'Events'}
@@ -298,40 +361,22 @@ export default function ProfilePage() {
                           </div>
                         ) : isTeamFull ? (
                           <div className="space-y-2">
-                            <div className="w-full py-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-center text-[11px] font-black uppercase tracking-wider font-mono">
-                              TEAM COMPLETE ({joinedCount}/{reqTeamSize}) • READY FOR ONLINE PAYMENT
+                            <div className="w-full py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-xl text-center text-[11px] font-semibold uppercase tracking-wider font-mono">
+                              Proceed to Pay
                             </div>
                             {isLeader && (
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  try {
-                                    const res = await fetch('/api/events/register', {
-                                      method: 'POST',
-                                      headers: { 'Content-Type': 'application/json' },
-                                      body: JSON.stringify({
-                                        eventId: event.id,
-                                        email: session.email,
-                                        mode: 'pay_online'
-                                      })
-                                    });
-                                    if (!res.ok) throw new Error('Payment failed.');
-                                    const updated = await res.json();
-                                    setSession(updated);
-                                    alert('Online Payment Successful! Your team pass is confirmed.');
-                                  } catch (err: any) {
-                                    alert(err.message || 'Payment failed.');
-                                  }
-                                }}
-                                className="w-full py-3.5 bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-400 hover:from-emerald-500 hover:to-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit"
+                                onClick={() => handlePayNow(event, detail)}
+                                className="w-full py-3.5 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit"
                               >
-                                PAY ₹{event.price || 150} ONLINE & FINALIZE PASS
+                                Pay Now
                               </button>
                             )}
                           </div>
                         ) : (
-                          <div className="w-full py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-400 rounded-xl text-center text-[11px] font-bold uppercase tracking-wider font-mono leading-relaxed px-3">
-                            WAITING FOR TEAM MEMBERS ({joinedCount}/{reqTeamSize} JOINED)
+                          <div className="w-full py-2.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl text-center text-[11px] font-medium uppercase tracking-wider font-mono leading-relaxed px-3">
+                            Waiting for a friend/team member to join ({joinedCount}/{reqTeamSize})
                           </div>
                         )}
                       </div>

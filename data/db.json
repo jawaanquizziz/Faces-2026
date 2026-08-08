@@ -11,7 +11,7 @@
       "venue": "Agnels’s Basketball Court",
       "coordinators": [],
       "maxParticipants": 5,
-      "registeredCount": 1,
+      "registeredCount": 2,
       "description": "",
       "rules": [],
       "price": 1600,
@@ -37,6 +37,28 @@
           "isLeader": true
         }
       }
+    },
+    {
+      "fullName": "Alison Pinto ",
+      "rollNo": "5024148",
+      "branch": "CSE/IT",
+      "email": "alisonpinto955@gmail.com",
+      "password": "ALI4148CSE/IT",
+      "registeredEvents": [
+        "s-basketballboys-9714"
+      ],
+      "registrationDetails": {
+        "s-basketballboys-9714": {
+          "phoneNo": "9529420048",
+          "teamName": "Alison Team ",
+          "teamCode": "31484",
+          "status": "pending_acceptance",
+          "paymentStatus": "pending_members",
+          "teammates": [],
+          "substitutes": [],
+          "isLeader": true
+        }
+      }
     }
   ],
   "announcements": [],
@@ -55,6 +77,124 @@
         }
       ],
       "createdAt": "2026-08-07T17:59:32.187Z"
+    },
+    {
+      "teamCode": "44735",
+      "teamName": "Alison Pinto 's Squad",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9529420048",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T08:28:19.070Z"
+    },
+    {
+      "teamCode": "61837",
+      "teamName": "Alison Pinto 's Squad",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9004845382",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T08:38:20.976Z"
+    },
+    {
+      "teamCode": "91593",
+      "teamName": "Alison Pinto 's Squad",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9004845382",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T08:39:39.374Z"
+    },
+    {
+      "teamCode": "31996",
+      "teamName": "Alison Pinto 's Squad",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9004845382",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T08:46:36.931Z"
+    },
+    {
+      "teamCode": "62707",
+      "teamName": "Alison's Super Team",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9529420048",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "createdAt": "2026-08-08T08:48:37.691Z"
+    },
+    {
+      "teamCode": "47308",
+      "teamName": "Alison Pinto 's Squad",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9529420048",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T10:21:58.977Z"
+    },
+    {
+      "teamCode": "31484",
+      "teamName": "Alison Team ",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "alisonpinto955@gmail.com",
+      "leaderPhone": "9529420048",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "Alison Pinto ",
+          "rollNo": "5024148",
+          "email": "alisonpinto955@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T10:28:36.498Z"
     }
   ]
 }

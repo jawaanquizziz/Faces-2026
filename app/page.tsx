@@ -197,7 +197,7 @@ export default function HomePage() {
             onClick={() => setCategoryTab('cultural')}
             className={`py-3 text-[12px] font-black uppercase tracking-wider rounded-full transition-all duration-300 flex items-center justify-center gap-2 ${
               categoryTab === 'cultural'
-                ? 'bg-[#FDE68A] text-black shadow-md scale-[1.02] border border-amber-300'
+                ? 'bg-[#EAEAEA] text-black shadow-md scale-[1.02] border border-zinc-300'
                 : 'text-zinc-300 hover:text-white'
             }`}
           >
@@ -241,7 +241,7 @@ export default function HomePage() {
             className={`p-3 rounded-2xl border transition-all duration-200 ${
               showFilters || searchQuery || eventTypeFilter !== 'all'
                 ? 'bg-[#E99C05] border-[#E99C05] text-black shadow-md'
-                : 'border-zinc-800 bg-[#121318] text-zinc-300 hover:border-zinc-700 hover:text-white'
+                : 'border-zinc-800 hover:border-brand-gold/45 bg-[#121318] text-zinc-300 hover:text-white'
             }`}
             aria-label="Toggle event filters"
           >
@@ -336,10 +336,25 @@ export default function HomePage() {
                         {event.title}
                       </h3>
                       {isRegistered && (
-                        <span className="inline-flex text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 items-center gap-1.5 shadow-sm">
-                          <ShieldCheckIcon className="w-3.5 h-3.5" />
-                          Registered
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                          <span className="inline-flex text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 items-center gap-1.5 shadow-sm">
+                            <ShieldCheckIcon className="w-3.5 h-3.5" />
+                            Registered
+                          </span>
+                          {session?.registrationDetails?.[event.id]?.teamCode && (
+                            <span 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigator.clipboard.writeText(session.registrationDetails![event.id].teamCode!);
+                                // Visual copy feedback using custom element can be added or alert kept simple.
+                              }}
+                              className="inline-flex text-[9px] font-black uppercase tracking-widest bg-brand-gold/20 text-brand-gold px-2.5 py-1 rounded-md border border-brand-gold/30 items-center gap-1.5 shadow-sm font-mono cursor-pointer hover:bg-brand-gold/30 transition-all select-all"
+                              title="Click to copy team code"
+                            >
+                              Code: {session.registrationDetails[event.id].teamCode}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
 
