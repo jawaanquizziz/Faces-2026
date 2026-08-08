@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, saveUserToDb, saveEventToDb, saveTeamToDb } from '../../../lib/db';
+import { 
+  getUsersFromDb, 
+  getEventsFromDb, 
+  getTeamsFromDb, 
+  saveUserToDb, 
+  saveEventToDb, 
+  saveTeamToDb 
+} from '../../../lib/db';
 import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
+import { TeamItem } from '../../../lib/mockDb';
 
 export async function POST(request: Request) {
   try {
@@ -10,22 +18,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Event ID and user Email are required!' }, { status: 400 });
     }
 
-    const db = readDb();
-    if (!db.teams) db.teams = [];
     const emailLower = email.toLowerCase();
+    const users = await getUsersFromDb();
+    const events = await getEventsFromDb();
+    const teams = await getTeamsFromDb();
 
-    const userIndex = db.users.findIndex((u) => u.email.toLowerCase() === emailLower);
+    const userIndex = users.findIndex((u) => u.email.toLowerCase() === emailLower);
     if (userIndex === -1) {
-      return NextResponse.json({ error: 'User not found!' }, { status: 404 });
+      return NextResponse.json({ error: 'User profile not found in database!' }, { status: 404 });
     }
 
-    const eventIndex = db.events.findIndex((e) => e.id === eventId);
+    const eventIndex = events.findIndex((e) => e.id === eventId);
     if (eventIndex === -1) {
-      return NextResponse.json({ error: 'Event not found!' }, { status: 404 });
+      return NextResponse.json({ error: 'Event not found in database!' }, { status: 404 });
     }
 
-    const user = db.users[userIndex];
-    const event = db.events[eventIndex];
+    const user = users[userIndex];
+    const event = events[eventIndex];
     let leaderUser: any = null;
 
     const registeredIndex = user.registeredEvents.indexOf(eventId);
@@ -46,7 +55,7 @@ export async function POST(request: Request) {
       if (user.registrationDetails) {
         delete user.registrationDetails[eventId];
       }
-      // If user created a team code or was solo, decrement team/slot count
+
       if (!prevDetail?.teamCode || (prevDetail as any)?.isLeader !== false) {
         event.registeredCount = Math.max(0, event.registeredCount - 1);
       }
@@ -58,7 +67,6 @@ export async function POST(request: Request) {
       }
 
       if (mode === 'pay_online') {
-        // Team Leader paying online after teammates joined
         if (!user.registrationDetails?.[eventId]) {
           return NextResponse.json({ error: 'No team registration found to pay for.' }, { status: 400 });
         }
@@ -68,35 +76,39 @@ export async function POST(request: Request) {
 
         const teamCode = user.registrationDetails[eventId].teamCode;
         if (teamCode) {
-          const teamObj = db.teams.find(t => t.teamCode === teamCode);
+          const teamObj = teams.find(t => t.teamCode === teamCode);
           if (teamObj) {
             teamObj.paymentStatus = 'paid';
+            await saveTeamToDb(teamObj);
           }
           // Mark all members' registrations as paid & confirmed
-          db.users.forEach(u => {
+          for (const u of users) {
             if (u.registrationDetails?.[eventId]?.teamCode === teamCode) {
               u.registrationDetails[eventId].paymentStatus = 'paid';
               u.registrationDetails[eventId].status = 'confirmed';
+              await saveUserToDb(u);
             }
-          });
+          }
         }
       } else if (mode === 'join_team') {
         if (!teamCodeToJoin) {
           return NextResponse.json({ error: 'Please enter a 5-digit Team Code to join!' }, { status: 400 });
         }
         const cleanCode = teamCodeToJoin.trim();
-        
-        // Find existing team by 5-digit code in db.teams or users' registration details
-        let teamObj = db.teams.find((t) => t.teamCode === cleanCode && t.eventId === eventId);
-        leaderUser = db.users.find(u => u.registrationDetails?.[eventId]?.teamCode === cleanCode);
+
+        let teamObj = teams.find((t) => t.teamCode === cleanCode && t.eventId === eventId);
+        leaderUser = users.find(u => u.registrationDetails?.[eventId]?.teamCode === cleanCode);
 
         if (!teamObj && !leaderUser) {
-          return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No team found with this 5-digit code for this event.` }, { status: 404 });
+          return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
         }
-        
+
+        const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+        if (teamObj && teamObj.members.length >= maxTeamCapacity) {
+          return NextResponse.json({ error: `Team "${teamObj.teamName}" is already full! Maximum ${maxTeamCapacity} players allowed per team.` }, { status: 400 });
+        }
+
         let teamName = detail?.teamName || teamObj?.teamName || leaderUser?.registrationDetails?.[eventId]?.teamName || `Team-${cleanCode}`;
-        
-        // Determine payment status based on whether leader or team is ready
         const currentPayStatus = teamObj?.paymentStatus || leaderUser?.registrationDetails?.[eventId]?.paymentStatus || 'ready_for_payment';
 
         user.registrationDetails[eventId] = {
@@ -110,24 +122,22 @@ export async function POST(request: Request) {
         (user.registrationDetails[eventId] as any).isLeader = false;
 
         if (teamObj) {
-          if (!teamObj.members.some(m => m.email === user.email)) {
+          if (!teamObj.members.some(m => (m.email || '').toLowerCase() === user.email.toLowerCase())) {
             teamObj.members.push({ name: user.fullName, rollNo: user.rollNo, email: user.email });
           }
-          
-          const requiredTeamSize = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
-          // Only unlock online payment when ALL required team members (e.g. 5 out of 5) have joined!
-          if (teamObj.members.length >= requiredTeamSize && teamObj.paymentStatus !== 'paid') {
+
+          if (teamObj.members.length >= maxTeamCapacity && teamObj.paymentStatus !== 'paid') {
             teamObj.paymentStatus = 'ready_for_payment';
             if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
               leaderUser.registrationDetails[eventId].paymentStatus = 'ready_for_payment';
             }
           }
+          await saveTeamToDb(teamObj);
         }
       } else if (mode === 'create_team' || event.type === 'duo' || event.type === 'team') {
-        // Generate strictly unique random 5-digit numeric team code across all teams & users
         const isCodeTaken = (code: string) => {
-          const inTeams = (db.teams || []).some((t) => t.teamCode === code);
-          const inUsers = (db.users || []).some((u) => Object.values(u.registrationDetails || {}).some((d: any) => d?.teamCode === code));
+          const inTeams = teams.some((t) => t.teamCode === code);
+          const inUsers = users.some((u) => Object.values(u.registrationDetails || {}).some((d: any) => d?.teamCode === code));
           return inTeams || inUsers;
         };
 
@@ -140,7 +150,6 @@ export async function POST(request: Request) {
         const leaderPhone = detail?.phoneNo || user.phoneNo || '';
         const teammates = detail?.teammates || [];
 
-        // Team created! Payment status set to 'pending_members' until someone joins!
         user.registrationDetails[eventId] = {
           phoneNo: leaderPhone,
           teamName: teamName,
@@ -152,7 +161,7 @@ export async function POST(request: Request) {
         };
         (user.registrationDetails[eventId] as any).isLeader = true;
 
-        db.teams.push({
+        const newTeamObj: TeamItem = {
           teamCode: randomCode,
           teamName: teamName,
           eventId: eventId,
@@ -165,12 +174,12 @@ export async function POST(request: Request) {
           ],
           substitutes: detail?.substitutes,
           createdAt: new Date().toISOString()
-        });
+        };
 
-        // Creating a new team increments registeredCount by 1 slot!
+        await saveTeamToDb(newTeamObj);
         event.registeredCount++;
       } else {
-        // Solo event: Direct payment & confirmation
+        // Solo event
         user.registrationDetails[eventId] = {
           phoneNo: detail?.phoneNo || user.phoneNo || '',
           status: 'confirmed',
@@ -179,26 +188,11 @@ export async function POST(request: Request) {
       }
     }
 
-    // Save changes locally and sync all affected entities to Supabase
-    db.users[userIndex] = user;
-    db.events[eventIndex] = event;
-    writeDb(db);
-
     await saveUserToDb(user);
     await saveEventToDb(event);
 
-    // If leaderUser was modified (e.g. status unlocked upon member joining), save leader user as well
     if (leaderUser && leaderUser.email !== user.email) {
       await saveUserToDb(leaderUser);
-    }
-
-    // Sync team to Supabase if teamCode was involved
-    const activeTeamCode = user.registrationDetails?.[eventId]?.teamCode;
-    if (activeTeamCode) {
-      const activeTeam = db.teams.find(t => t.teamCode === activeTeamCode);
-      if (activeTeam) {
-        await saveTeamToDb(activeTeam);
-      }
     }
 
     if (isSupabaseConfigured) {
@@ -226,6 +220,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json(user);
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Registration toggle failed' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Registration failed' }, { status: 500 });
   }
 }

@@ -11,10 +11,27 @@
       "venue": "Agnels’s Basketball Court",
       "coordinators": [],
       "maxParticipants": 5,
-      "registeredCount": 1,
+      "registeredCount": 0,
       "description": "",
       "rules": [],
       "price": 1600,
+      "isLocked": false
+    },
+    {
+      "id": "s-athletics100mboys-2988",
+      "title": "Athletics 100m (Boys)",
+      "category": "sports",
+      "day": 2,
+      "type": "solo",
+      "date": "Day 2 - Aug 20",
+      "time": "8:30am - 9:00am",
+      "venue": "Agnels Athletic Turf",
+      "coordinators": [],
+      "maxParticipants": 12,
+      "registeredCount": 0,
+      "description": "",
+      "rules": [],
+      "price": 80,
       "isLocked": false
     }
   ],
@@ -25,18 +42,8 @@
       "branch": "CSE/IT",
       "email": "jawaan25fcrit@gmail.com",
       "password": "JAW4125CSE/IT",
-      "registeredEvents": [
-        "s-basketballboys-9714"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "phoneNo": "9004845382",
-          "teamName": "Jawaan's Squad",
-          "teamCode": "88082",
-          "teammates": [],
-          "isLeader": true
-        }
-      }
+      "registeredEvents": [],
+      "registrationDetails": {}
     }
   ],
   "announcements": [],

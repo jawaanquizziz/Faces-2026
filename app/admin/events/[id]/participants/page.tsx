@@ -58,18 +58,20 @@ export default function DedicatedEventParticipantsPage() {
     if (!event) return;
     const registrants = users.filter(u => u.registeredEvents?.includes(event.id));
 
-    const headers = ['Event Title', 'Team Name', '5-Digit Team Code', 'Student Name', 'Roll Number', 'Branch', 'Leader Phone Number', 'Email', 'Role', 'Teammates List'];
+    const headers = ['S.No', 'Event Title', 'Team Name', '5-Digit Team Code', 'Student Name', 'Roll Number', 'Branch', 'Leader Phone Number', 'Email', 'Role', 'Teammates List'];
+    let sNo = 1;
     const rows: string[][] = [];
 
     registrants.forEach(u => {
       const detail = u.registrationDetails?.[event.id];
       const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-      const teamName = detail?.teamName || 'Solo Registrant';
+      const teamName = detail?.teamName || 'Solo Entry';
       const teamCode = detail?.teamCode || 'N/A';
       const teammates = (detail?.teammates || []).map(t => `${t.name} (${t.rollNo})`).join('; ');
       const isLeader = (detail as any)?.isLeader !== false;
 
       rows.push([
+        String(sNo++),
         `"${event.title.replace(/"/g, '""')}"`,
         `"${teamName.replace(/"/g, '""')}"`,
         `"${teamCode}"`,
@@ -83,14 +85,16 @@ export default function DedicatedEventParticipantsPage() {
       ]);
     });
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `${event.title.replace(/[^a-zA-Z0-9]/g, '_')}_Attendees.csv`);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${event.title.replace(/[^a-zA-Z0-9]/g, '_')}_Participants_Excel.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   if (loading) {
@@ -139,63 +143,63 @@ export default function DedicatedEventParticipantsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#07080a] text-white selection:bg-amber-400 selection:text-black p-4 sm:p-8">
+    <div className="min-h-screen bg-[#050608] text-white selection:bg-brand-gold selection:text-black p-4 sm:p-8">
       
       {/* MASTER TOP HEADER */}
       <div className="max-w-7xl mx-auto space-y-6">
         
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#121318] border border-zinc-800 rounded-3xl p-6 shadow-2xl">
+        <div className="admin-card rounded-3xl p-6 shadow-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border border-zinc-700/60">
           
           <div className="space-y-2">
             <button
               onClick={() => router.push('/admin')}
-              className="text-xs font-bold text-amber-400 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+              className="text-xs font-bold text-amber-400 hover:text-amber-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors admin-focus rounded-lg px-2 py-1 bg-amber-500/10 border border-amber-500/20"
             >
               <span>← Back to Admin Console</span>
             </button>
 
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight font-outfit">
                 {event.title}
               </h1>
               <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
                 event.category === 'sports'
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                  ? 'badge-emerald'
+                  : 'badge-gold'
               }`}>
                 {event.category}
               </span>
               {event.isLocked && (
-                <span className="bg-red-950 text-red-400 border border-red-800 text-xs font-black uppercase px-3 py-1 rounded-full flex items-center gap-1">
+                <span className="badge-rose text-xs font-black uppercase px-3 py-1 rounded-full flex items-center gap-1">
                   <LockClosedIcon className="w-3.5 h-3.5" />
                   <span>Locked</span>
                 </span>
               )}
             </div>
 
-            <p className="text-xs text-zinc-400 font-medium flex items-center gap-3">
-              <span className="flex items-center gap-1"><MapPinIcon className="w-3.5 h-3.5 text-zinc-500" /> {event.venue}</span>
+            <p className="text-xs text-zinc-300 font-medium flex flex-wrap items-center gap-3">
+              <span className="flex items-center gap-1"><MapPinIcon className="w-3.5 h-3.5 text-brand-gold" /> {event.venue}</span>
               <span>•</span>
-              <span className="flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5 text-zinc-500" /> {event.time}</span>
+              <span className="flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5 text-brand-gold" /> {event.time}</span>
               <span>•</span>
-              <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5 text-zinc-500" /> Day {event.day} ({event.date})</span>
+              <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5 text-brand-gold" /> Day {event.day} ({event.date})</span>
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 no-print">
             <button
               onClick={exportCSV}
-              className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2"
+              className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2 admin-focus"
             >
               <DownloadIcon className="w-4 h-4" />
-              <span>Download Attendees CSV</span>
+              <span>Export Participants (Excel)</span>
             </button>
 
             <button
               onClick={() => window.print()}
-              className="px-5 py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2"
+              className="px-5 py-3 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors flex items-center gap-2 admin-focus"
             >
-              <PrinterIcon className="w-4 h-4 text-zinc-400" />
+              <PrinterIcon className="w-4 h-4 text-amber-400" />
               <span>Print List</span>
             </button>
           </div>
@@ -204,46 +208,46 @@ export default function DedicatedEventParticipantsPage() {
 
         {/* SUMMARY STATS ROW */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-5 space-y-1 shadow-xl">
-            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block">Event Capacity & Filling</span>
-            <div className="text-2xl font-black text-amber-400">
-              {event.registeredCount} / {event.maxParticipants} <span className="text-xs text-zinc-400 font-normal">{event.type === 'solo' ? 'Participants' : 'Teams'}</span>
+          <div className="admin-card rounded-2xl p-5 space-y-1 shadow-xl">
+            <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block">Capacity Status</span>
+            <div className="text-2xl font-black text-brand-gold font-outfit">
+              {event.registeredCount} / {event.maxParticipants} <span className="text-xs text-zinc-300 font-normal font-sans">{event.type === 'solo' ? 'Participants' : 'Teams'}</span>
             </div>
-            <p className="text-[10px] text-zinc-500">
-              {event.type === 'solo' ? 'Individual entries' : `Each team allows ${event.maxTeamSize || 5} members`}
+            <p className="text-[11px] text-zinc-400 font-medium">
+              {event.type === 'solo' ? 'Individual entries' : `Each team permits ${event.maxTeamSize || 5} main players`}
             </p>
           </div>
 
-          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-5 space-y-1 shadow-xl">
-            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block">Total Individual Registrants</span>
-            <div className="text-2xl font-black text-white">
-              {registrants.length} <span className="text-xs text-zinc-400 font-normal">Students</span>
+          <div className="admin-card rounded-2xl p-5 space-y-1 shadow-xl">
+            <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block">Total Individual Registrants</span>
+            <div className="text-2xl font-black text-white font-outfit">
+              {registrants.length} <span className="text-xs text-zinc-300 font-normal font-sans">Students</span>
             </div>
-            <p className="text-[10px] text-zinc-500">Total registered student profiles</p>
+            <p className="text-[11px] text-zinc-400 font-medium">Verified Registered Students</p>
           </div>
 
-          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-5 space-y-1 shadow-xl">
-            <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block">Gross Revenue Generated</span>
-            <div className="text-2xl font-black text-emerald-400">
+          <div className="admin-card rounded-2xl p-5 space-y-1 shadow-xl">
+            <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block">Gross Revenue Generated</span>
+            <div className="text-2xl font-black text-emerald-400 font-outfit">
               ₹{((event.price || 150) * event.registeredCount).toLocaleString('en-IN')}
             </div>
-            <p className="text-[10px] text-zinc-500">80% Club / 20% Fest Split Engine</p>
+            <p className="text-[11px] text-zinc-400 font-medium">Est. 80% Club / 20% Central Split</p>
           </div>
         </div>
 
         {/* SEARCH BAR & DATA TABLE CONTAINER */}
-        <div className="bg-[#121318] border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-6">
+        <div className="bg-[#101218] border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-6">
           
           <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by student name, roll number, team name, 5-digit team code, phone, or branch..."
-              className="bg-[#07080a] border border-zinc-800 rounded-2xl px-5 py-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 flex-1 max-w-lg font-medium"
+              placeholder="Search student, roll number, team name, 5-digit team code, phone, branch..."
+              className="bg-[#07080a] border border-zinc-700/80 rounded-2xl px-5 py-3 text-xs text-white placeholder-zinc-500 admin-focus flex-1 max-w-lg font-medium"
             />
 
-            <span className="text-xs text-zinc-400 font-bold">
+            <span className="text-xs text-zinc-300 font-bold">
               Showing <span className="text-white font-black">{filteredRegistrants.length}</span> of {registrants.length} attendees
             </span>
           </div>
@@ -252,15 +256,15 @@ export default function DedicatedEventParticipantsPage() {
           <div className="bg-[#07080a] border border-zinc-800 rounded-2xl overflow-hidden shadow-inner">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#14151b] border-b border-zinc-800 text-zinc-400 font-bold uppercase tracking-wider">
+                <thead className="bg-[#14151b] border-b border-zinc-800 text-zinc-300 font-bold uppercase tracking-wider">
                   <tr>
                     <th className="p-4">Team Name & Code</th>
                     <th className="p-4">Leader / Student</th>
                     <th className="p-4">Roll Number</th>
                     <th className="p-4">Branch</th>
-                    <th className="p-4">Team Leader Phone No</th>
-                    <th className="p-4">Google Email</th>
-                    <th className="p-4">Teammates & Members</th>
+                    <th className="p-4">Leader Phone</th>
+                    <th className="p-4">Email Address</th>
+                    <th className="p-4">Teammates & Substitutes</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60 font-sans">
@@ -286,7 +290,7 @@ export default function DedicatedEventParticipantsPage() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-zinc-500 italic text-xs">Solo Registration</span>
+                            <span className="text-zinc-400 italic text-xs">Solo Registration</span>
                           )}
                         </td>
 
@@ -294,7 +298,7 @@ export default function DedicatedEventParticipantsPage() {
                         <td className="p-4 font-black text-white text-sm">
                           {u.fullName}
                           {isLeader && event.type !== 'solo' && (
-                            <span className="ml-2 text-[9px] bg-brand-gold/20 text-brand-gold border border-brand-gold/30 px-2 py-0.5 rounded-full uppercase font-mono font-bold">
+                            <span className="ml-2 text-[9px] badge-gold px-2 py-0.5 rounded-full uppercase font-mono font-bold">
                               Captain
                             </span>
                           )}
@@ -328,20 +332,20 @@ export default function DedicatedEventParticipantsPage() {
                           {teammates.length > 0 ? (
                             <ul className="space-y-1 text-xs">
                               {teammates.map((tm, idx) => (
-                                <li key={idx} className="bg-black/40 border border-zinc-800 p-1.5 rounded-lg text-zinc-300 font-medium flex justify-between gap-2">
+                                <li key={idx} className="bg-black/40 border border-zinc-800 p-1.5 rounded-lg text-zinc-200 font-medium flex justify-between gap-2">
                                   <span>{tm.name}</span>
                                   <span className="font-mono text-amber-400 font-bold">({tm.rollNo})</span>
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <span className="text-zinc-500 italic text-[11px] block">No Main Teammates</span>
+                            <span className="text-zinc-400 italic text-[11px] block">No Main Teammates</span>
                           )}
 
                           {detail?.substitutes && detail.substitutes.length > 0 && (
                             <div className="pt-1.5 border-t border-zinc-800/80 space-y-1">
                               <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider block font-mono">
-                                Substitutes ({detail.substitutes.length})
+                                Bench Substitutes ({detail.substitutes.length})
                               </span>
                               <ul className="space-y-1 text-[11px]">
                                 {detail.substitutes.map((sub, idx) => (
@@ -361,7 +365,7 @@ export default function DedicatedEventParticipantsPage() {
 
                   {filteredRegistrants.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="p-10 text-center text-zinc-500 font-medium">
+                      <td colSpan={7} className="p-10 text-center text-zinc-400 font-medium">
                         No attendee records matching your search query.
                       </td>
                     </tr>
