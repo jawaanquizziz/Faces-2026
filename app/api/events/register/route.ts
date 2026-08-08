@@ -173,11 +173,11 @@ export async function POST(request: Request) {
         // Creating a new team increments registeredCount by 1 slot!
         event.registeredCount++;
       } else {
-        // Solo event: Direct payment & confirmation
+        // Solo event: Starts as pending/unpaid so they can pay on their profile page
         user.registrationDetails[eventId] = {
           phoneNo: detail?.phoneNo || user.phoneNo || '',
-          status: 'confirmed',
-          paymentStatus: 'paid'
+          status: 'pending_acceptance',
+          paymentStatus: 'ready_for_payment'
         };
       }
     }
