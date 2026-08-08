@@ -10,6 +10,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'All fields are required!' }, { status: 400 });
     }
 
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    if (password.length < 5 || !hasUppercase || !hasNumber || !hasSpecial) {
+      return NextResponse.json(
+        { error: 'Password must be at least 5 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character!' },
+        { status: 400 }
+      );
+    }
+
     const users = await getUsersFromDb();
     const emailLower = email.toLowerCase();
     const rollUpper = rollNo.toUpperCase();

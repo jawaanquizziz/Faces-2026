@@ -56,31 +56,41 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const [showBillReceipt, setShowBillReceipt] = useState(false);
   const [receiptData, setReceiptData] = useState<any>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [createdTeamCode, setCreatedTeamCode] = useState<string | null>(null);
+  const [hasInitialized, setHasInitialized] = useState(false);
 
   // Sync form states with logged-in user session on modal open
   useEffect(() => {
-    if (isOpen && user && event) {
-      setFullName(user.fullName || '');
-      setRollNo(user.rollNo || '');
-      setBranch(user.branch || '');
-      setPhoneNo(user.phoneNo || '');
-      setTeamName(`${user.fullName}'s Squad`);
-      setRegistrationMode('create_team');
-      setTeamCodeToJoin('');
-      setError(null);
-      setShowBillReceipt(false);
-      setReceiptData(null);
-      setCopiedCode(false);
+    if (isOpen) {
+      if (!hasInitialized && user && event) {
+        setFullName(user.fullName || '');
+        setRollNo(user.rollNo || '');
+        setBranch(user.branch || '');
+        setPhoneNo(user.phoneNo || '');
+        setTeamName('');
+        setRegistrationMode('create_team');
+        setTeamCodeToJoin('');
+        setError(null);
+        setShowBillReceipt(false);
+        setReceiptData(null);
+        setCopiedCode(false);
+        setRegistrationSuccess(false);
+        setCreatedTeamCode(null);
 
-      // Initialize substitutes if sports event with substitutes
-      if (event.category === 'sports' && event.type !== 'solo' && (event.maxSubstitutes || 0) > 0) {
-        const subCount = event.maxSubstitutes || 0;
-        setSubstitutes(Array.from({ length: subCount }, () => ({ name: '', rollNo: '' })));
-      } else {
-        setSubstitutes([]);
+        // Initialize substitutes if sports event with substitutes
+        if (event.category === 'sports' && event.type !== 'solo' && (event.maxSubstitutes || 0) > 0) {
+          const subCount = event.maxSubstitutes || 0;
+          setSubstitutes(Array.from({ length: subCount }, () => ({ name: '', rollNo: '' })));
+        } else {
+          setSubstitutes([]);
+        }
+        setHasInitialized(true);
       }
+    } else {
+      setHasInitialized(false);
     }
-  }, [isOpen, user, event]);
+  }, [isOpen, user, event, hasInitialized]);
 
   if (!isOpen || !event) return null;
 
@@ -93,11 +103,11 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 3000);
+    setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const handleShareWhatsApp = (code: string, team: string, eventTitle: string) => {
-    const text = `Hey Team! 🏆\nJoin our team *"${team}"* for *${eventTitle}* at FACES 2026!\n\n🔑 Use our 5-Digit Team Code: *${code}*\n\nGo to the website, select *Join a Team*, and enter code: *${code}*! 🚀`;
+    const text = `Hey Team!\nJoin our team *"${team}"* for *${eventTitle}* at FACES 2026!\n\nUse our 5-Digit Team Code: *${code}*\n\nGo to the website, select *Join a Team*, and enter code: *${code}*!`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   };
@@ -106,7 +116,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim() || !rollNo.trim() || !branch.trim() || !phoneNo.trim()) {
+    if (!fullName || !rollNo || !branch || !phoneNo) {
       setError('Please fill in all participant details (Name, Roll No, Branch, Phone).');
       return;
     }
@@ -164,14 +174,10 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         onSuccess(updatedSession);
         
         if (registrationMode === 'create_team' && savedDetail?.teamCode) {
-          alert(`🎉 TEAM CREATED SUCCESSFULLY!\n\n🔑 YOUR 5-DIGIT TEAM CODE: ${savedDetail.teamCode}\n\nShare code "${savedDetail.teamCode}" with your team members so they can select "Join a Team". Once all members join, you can complete online payment on your Account Page!`);
-        } else if (registrationMode === 'join_team') {
-          alert(`✅ TEAM JOINED SUCCESSFULLY!\n\nYour Team Leader has been notified. Once all team members join, your Team Leader will complete the online payment.`);
-        } else {
-          alert(`✅ SOLO REGISTRATION COMPLETE!\n\nStatus: PAID`);
+          setCreatedTeamCode(savedDetail.teamCode);
         }
+        setRegistrationSuccess(true);
       }
-      onClose();
     } catch (err: any) {
       setLoading(false);
       setError(err.message || 'Registration failed.');
@@ -182,282 +188,346 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
     <>
       {loading && <SoccerLoader message={`Processing registration for ${event.title}...`} />}
 
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/90 backdrop-blur-2xl animate-fadeIn selection:bg-brand-gold selection:text-black">
-        
-        {/* REGISTRATION FORM MODAL */}
-        <div className="w-full max-w-[520px] bg-[#0c0e17] border-2 border-brand-gold/50 rounded-[36px] p-6 sm:p-8 relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar shadow-[0_0_90px_rgba(233,156,5,0.25)] animate-slideUp">
-          
-          {/* Header */}
-            <div className="flex justify-between items-center mb-5 relative z-10">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-brand-gold font-mono">
-                  <SparklesIcon className="w-4 h-4 text-brand-gold animate-pulse" />
-                  FACES 2026 REGISTRATION
+      {isOpen && event && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/90 backdrop-blur-2xl animate-fadeIn selection:bg-brand-gold selection:text-black">
+          {registrationSuccess ? (
+            <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-7 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp space-y-6 animate-scaleUp">
+              <div className="space-y-2">
+                <div className="w-16 h-16 bg-brand-gold/10 border border-brand-gold/20 rounded-full flex items-center justify-center mx-auto text-brand-gold shadow-[0_0_20px_rgba(233,156,5,0.15)]">
+                  <SparklesIcon className="w-8 h-8 text-brand-gold animate-bounce" />
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight font-outfit">
-                  Confirm Event Pass
+                <h2 className="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight font-outfit mt-4">
+                  {registrationMode === 'create_team' ? 'Team Created!' : registrationMode === 'join_team' ? 'Joined Team!' : 'Pass Confirmed!'}
                 </h2>
+                <p className="text-xs sm:text-sm text-zinc-400 font-medium">
+                  You have successfully registered for {event.title}.
+                </p>
               </div>
-              <button
-                onClick={onClose}
-                className="text-zinc-400 hover:text-white p-2.5 hover:bg-zinc-900 rounded-2xl transition-colors cursor-pointer border border-zinc-800"
-                aria-label="Close"
-              >
-                <XMarkIcon className="w-6 h-6" />
-              </button>
-            </div>
 
-            {/* Event Summary Card */}
-            <div className="bg-gradient-to-br from-[#151828] to-[#0e101b] border-2 border-zinc-800 rounded-2xl p-5 mb-5 space-y-3 shadow-xl relative z-10">
-              <div className="flex justify-between items-start gap-2">
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-black text-white uppercase font-outfit tracking-tight">{event.title}</h3>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs font-extrabold text-zinc-300">
-                    <span className="flex items-center gap-1"><MapPinIcon className="w-4 h-4 text-brand-gold" /> {event.venue}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1"><ClockIcon className="w-4 h-4 text-brand-gold" /> {event.time}</span>
+              {registrationMode === 'create_team' && createdTeamCode ? (
+                <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-3.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] text-center">
+                  <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
+                    Your 5-Digit Team Code
+                  </span>
+                  <div className="flex items-center justify-center gap-3">
+                    <span className="text-3xl sm:text-4xl font-black text-brand-gold font-mono tracking-widest pl-3 select-all">
+                      {createdTeamCode}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCode(createdTeamCode)}
+                      className="p-2.5 text-zinc-400 hover:text-brand-gold hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                      title="Copy Code"
+                    >
+                      {copiedCode ? (
+                        <svg className="w-4 h-4 text-brand-gold animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShareWhatsApp(createdTeamCode, teamName, event.title)}
+                      className="p-2.5 text-zinc-400 hover:text-green-405 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                      title="Share to WhatsApp"
+                    >
+                      <WhatsAppIcon className="w-4 h-4" />
+                    </button>
                   </div>
+                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1">
+                    Share this code with your teammates so they can select "Join a Team" and register. Once everyone has joined, you can make the online payment on your Account Page.
+                  </p>
                 </div>
-                <span className="bg-gradient-to-r from-brand-gold to-amber-400 text-black text-sm font-black uppercase px-3.5 py-1.5 rounded-full shadow-lg font-mono">
-                  ₹{event.price || 150}
-                </span>
-              </div>
-              
-              <div className="pt-3 border-t border-zinc-800 flex justify-between items-center text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                <span className="flex items-center gap-1">
-                  <CalendarIcon className="w-4 h-4 text-zinc-400" /> {event.date}
-                </span>
-                <span className="text-brand-gold bg-amber-500/10 border border-brand-gold/30 px-3 py-1 rounded-full font-black">
-                  {event.type === 'solo' && 'Solo Event'}
-                  {event.type === 'duo' && 'Duo Event (2 Players)'}
-                  {event.type === 'team' && `Team Event (${event.maxTeamSize || 5} Players)`}
-                </span>
-              </div>
-            </div>
-
-            {/* TAB SWITCHER FOR DUO AND TEAM EVENTS */}
-            {event.type !== 'solo' && (
-              <div className="flex bg-[#06070a] border-2 border-zinc-800 p-1.5 rounded-2xl mb-5 text-sm font-black relative z-10">
-                <button
-                  type="button"
-                  onClick={() => setRegistrationMode('create_team')}
-                  className={`flex-1 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                    registrationMode === 'create_team'
-                      ? 'bg-gradient-to-r from-brand-gold via-amber-400 to-amber-500 text-black shadow-lg scale-[1.02]'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <SparklesIcon className="w-4 h-4" />
-                  <span>Create a Team</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRegistrationMode('join_team')}
-                  className={`flex-1 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
-                    registrationMode === 'join_team'
-                      ? 'bg-gradient-to-r from-brand-gold via-amber-400 to-amber-500 text-black shadow-lg scale-[1.02]'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <ShieldCheckIcon className="w-4 h-4" />
-                  <span>Join a Team</span>
-                </button>
-              </div>
-            )}
-
-            {/* Error Message */}
-            {error && (
-              <div className="mb-5 p-4 bg-red-950/80 border-2 border-red-800 rounded-2xl text-red-300 text-xs sm:text-sm font-extrabold text-center shadow-lg relative z-10">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5 flex-1 relative z-10">
-              
-              {/* IF JOINING A TEAM: SHOW 5-DIGIT TEAM CODE INPUT */}
-              {event.type !== 'solo' && registrationMode === 'join_team' && (
-                <div className="bg-[#141724] border-2 border-brand-gold rounded-2xl p-5 space-y-3 text-center shadow-2xl">
-                  <label className="text-xs sm:text-sm text-brand-gold font-black uppercase tracking-widest flex items-center justify-center gap-2 font-mono">
-                    <KeyIcon className="w-4 h-4 text-brand-gold" />
-                    <span>Enter 5-Digit Team Code</span>
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={5}
-                    value={teamCodeToJoin}
-                    onChange={(e) => setTeamCodeToJoin(e.target.value.replace(/\D/g, ''))}
-                    placeholder="e.g. 58392"
-                    className="w-full bg-[#090b12] border-2 border-zinc-700 focus:border-brand-gold rounded-2xl py-4 text-center text-3xl font-black text-brand-gold font-mono tracking-[0.3em] outline-none placeholder-zinc-600 shadow-inner"
-                    required
-                  />
-                  <p className="text-xs text-zinc-300 font-medium leading-relaxed">
-                    Ask your Team Leader for the 5-digit code generated when they created the team!
+              ) : registrationMode === 'join_team' ? (
+                <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-2.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
+                  <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
+                    Registration Status
+                  </span>
+                  <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block">
+                    Successfully Joined Team!
+                  </span>
+                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
+                    Your Team Leader has been notified. Once all team members join, your Team Leader will complete the online payment.
+                  </p>
+                </div>
+              ) : (
+                <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-2.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
+                  <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
+                    Pass Status
+                  </span>
+                  <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block">
+                    Solo pass confirmed (Paid)
+                  </span>
+                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
+                    Your pass is confirmed. You can view all details on your profile page!
                   </p>
                 </div>
               )}
 
-              {/* IF CREATING A TEAM: SHOW TEAM NAME INPUT */}
-              {event.type !== 'solo' && registrationMode === 'create_team' && (
-                <div className="bg-[#141724] border-2 border-zinc-800 focus-within:border-brand-gold rounded-2xl p-4 transition-all shadow-md">
-                  <label className="text-xs text-brand-gold font-black uppercase tracking-widest flex items-center gap-2 mb-1.5 font-mono">
-                    <FlagIcon className="w-4 h-4 text-brand-gold" />
-                    Team Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    placeholder="e.g. Thunder Strikers"
-                    className="w-full bg-transparent outline-none text-white text-base sm:text-lg font-bold placeholder-zinc-500"
-                    required
-                  />
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-4"
+              >
+                Go to Events
+              </button>
+            </div>
+          ) : (
+            <div className="w-full max-w-[520px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-7 sm:p-10 relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp">
+              
+              <div className="flex justify-between items-center mb-6 relative z-10">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-brand-gold font-mono animate-pulse">
+                    FACES 2026 REGISTRATION
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight font-outfit">
+                    Confirm Event Pass
+                  </h2>
+                  <div className="text-xs sm:text-sm font-semibold text-brand-gold uppercase tracking-wider mt-1">
+                    {event.title} • ₹{event.price || 150} ({event.type === 'solo' ? 'Solo' : event.type === 'duo' ? 'Duo' : 'Team'})
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="text-zinc-400 hover:text-white p-2 hover:bg-zinc-900 rounded-xl transition-colors cursor-pointer border border-zinc-800"
+                  aria-label="Close"
+                >
+                  <XMarkIcon className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* TAB SWITCHER FOR DUO AND TEAM EVENTS */}
+              {event.type !== 'solo' && (
+                <div className="flex bg-zinc-950/60 border border-zinc-900 p-1 rounded-2xl mb-6 text-sm font-semibold relative z-10">
+                  <button
+                    type="button"
+                    onClick={() => setRegistrationMode('create_team')}
+                    className={`flex-1 py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
+                      registrationMode === 'create_team'
+                        ? 'bg-brand-gold text-black shadow-[0_0_15px_rgba(233,156,5,0.25)] scale-[1.01] font-bold'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <SparklesIcon className="w-4 h-4" />
+                    <span>Create a Team</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setRegistrationMode('join_team')}
+                    className={`flex-1 py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
+                      registrationMode === 'join_team'
+                        ? 'bg-brand-gold text-black shadow-[0_0_15px_rgba(233,156,5,0.25)] scale-[1.01] font-bold'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <ShieldCheckIcon className="w-4 h-4" />
+                    <span>Join a Team</span>
+                  </button>
                 </div>
               )}
 
-              {/* PARTICIPANT DETAILS */}
-              <div className="space-y-3.5">
-                <div className="pb-1 border-b border-zinc-800 flex justify-between items-center">
-                  <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-brand-gold font-outfit flex items-center gap-2">
-                    {event.type === 'solo' ? (
-                      <>
-                        <UserIcon className="w-4 h-4 text-brand-gold" />
-                        Participant Information
-                      </>
-                    ) : registrationMode === 'create_team' ? (
-                      <>
-                        <CrownIcon className="w-4 h-4 text-brand-gold" />
-                        Team Leader Details (You)
-                      </>
-                    ) : (
-                      <>
-                        <UserIcon className="w-4 h-4 text-brand-gold" />
-                        Your Teammate Information
-                      </>
-                    )}
-                  </h4>
-                  <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
-                    <PencilIcon className="w-3 h-3 text-brand-gold" />
-                    Editable
-                  </span>
+              {/* Error Message */}
+              {error && (
+                <div className="mb-6 p-4 bg-red-950/80 border border-red-900 rounded-2xl text-red-300 text-xs sm:text-sm font-semibold text-center shadow-lg relative z-10">
+                  {error}
                 </div>
+              )}
 
-                <div className="grid grid-cols-1 gap-3 bg-[#141724] border-2 border-zinc-800 p-4 rounded-2xl space-y-1">
-                  
-                  {/* Full Name */}
-                  <div className="bg-[#191c2b] border border-zinc-700/80 focus-within:border-brand-gold rounded-xl px-4 py-3 transition-all">
-                    <label className="text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-0.5 font-mono">
-                      Full Name *
+              <form onSubmit={handleSubmit} className="space-y-6 flex-1 relative z-10">
+
+
+                
+                {/* IF JOINING A TEAM: SHOW 5-DIGIT TEAM CODE INPUT */}
+                {event.type !== 'solo' && registrationMode === 'join_team' && (
+                  <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 mb-6 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)] animate-scaleUp">
+                    <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-1.5 select-none font-mono">
+                      <KeyIcon className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>Enter 5-Digit Team Code *</span>
                     </label>
                     <input
                       type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-transparent outline-none text-white text-base font-extrabold"
-                      placeholder="Your full name"
+                      maxLength={5}
+                      value={teamCodeToJoin}
+                      onChange={(e) => setTeamCodeToJoin(e.target.value.replace(/\D/g, ''))}
+                      placeholder="e.g. 58392"
+                      className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-550 font-mono tracking-wider"
                       required
                     />
+                    {teamCodeToJoin.length > 0 && teamCodeToJoin.length < 5 && (
+                      <span className="text-[10px] text-amber-500/90 font-medium block mt-1.5 font-sans">
+                        Code must be exactly 5 digits. Currently: {teamCodeToJoin.length}/5
+                      </span>
+                    )}
                   </div>
+                )}
 
-                  {/* Roll No & Branch */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-[#191c2b] border border-zinc-700/80 focus-within:border-brand-gold rounded-xl px-4 py-3 transition-all">
-                      <label className="text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-0.5 font-mono">
-                        Roll Number *
-                      </label>
-                      <input
-                        type="text"
-                        value={rollNo}
-                        onChange={(e) => setRollNo(e.target.value)}
-                        className="w-full bg-transparent outline-none text-white text-base font-black uppercase font-mono"
-                        placeholder="Roll No"
-                        required
-                      />
-                    </div>
-
-                    <div className="bg-[#191c2b] border border-zinc-700/80 focus-within:border-brand-gold rounded-xl px-4 py-3 transition-all">
-                      <label className="text-[10px] text-zinc-400 font-black uppercase tracking-widest block mb-0.5 font-mono">
-                        Branch *
-                      </label>
-                      <input
-                        type="text"
-                        value={branch}
-                        onChange={(e) => setBranch(e.target.value)}
-                        className="w-full bg-transparent outline-none text-white text-base font-extrabold uppercase"
-                        placeholder="Branch (e.g. CSE)"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Phone Number */}
-                  <div className="bg-[#191c2b] border border-zinc-700/80 focus-within:border-brand-gold rounded-xl px-4 py-3 transition-all">
-                    <label className="text-[10px] text-zinc-400 font-black uppercase tracking-widest flex items-center gap-1 mb-0.5 font-mono">
-                      <PhoneIcon className="w-3.5 h-3.5 text-zinc-400" /> Phone Number *
+                {/* IF CREATING A TEAM: SHOW TEAM NAME INPUT */}
+                {event.type !== 'solo' && registrationMode === 'create_team' && (
+                  <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 mb-6 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                    <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-2 mb-0.5 select-none font-mono">
+                      <FlagIcon className="w-4 h-4 text-brand-gold" />
+                      Team Name *
                     </label>
                     <input
-                      type="tel"
-                      value={phoneNo}
-                      onChange={(e) => setPhoneNo(e.target.value)}
-                      placeholder="Contact phone number"
-                      className="w-full bg-transparent outline-none text-white text-base font-extrabold font-mono"
+                      type="text"
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder="e.g. Thunder Strikers"
+                      className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500"
                       required
                     />
                   </div>
-                </div>
-              </div>
+                )}
 
-              {/* SUBSTITUTES FOR SPORTS EVENTS */}
-              {event.category === 'sports' && event.type !== 'solo' && registrationMode === 'create_team' && (event.maxSubstitutes || 0) > 0 && (
-                <div className="space-y-3 pt-3 border-t border-zinc-800">
-                  <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-400 font-outfit flex items-center gap-2">
-                    <UsersIcon className="w-4 h-4 text-emerald-400" />
-                    Substitute Players (Optional - Max {event.maxSubstitutes})
-                  </h4>
+                {/* PARTICIPANT DETAILS */}
+                <div className="space-y-4 mb-6">
+                  <div className="pb-1 border-b border-zinc-900/80 flex justify-between items-center">
+                    <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-gold font-outfit flex items-center gap-2">
+                      {event.type === 'solo' ? (
+                        <>
+                          <UserIcon className="w-4 h-4 text-brand-gold" />
+                          Participant Information
+                        </>
+                      ) : registrationMode === 'create_team' ? (
+                        <>
+                          <CrownIcon className="w-4 h-4 text-brand-gold" />
+                          Team Leader Details (You)
+                        </>
+                      ) : (
+                        <>
+                          <UserIcon className="w-4 h-4 text-brand-gold" />
+                          Your Teammate Information
+                        </>
+                      )}
+                    </h4>
+                    <span className="text-[10px] font-mono text-zinc-500 bg-zinc-900/40 border border-zinc-900/60 px-2.5 py-1 rounded-xl font-semibold flex items-center gap-1">
+                      Editable
+                    </span>
+                  </div>
 
-                  <div className="space-y-2.5">
-                    {substitutes.map((sub, idx) => (
-                      <div key={idx} className="bg-[#111c17] border border-emerald-800/60 p-3.5 rounded-2xl space-y-2">
-                        <span className="text-[10px] text-emerald-400 font-black uppercase font-mono tracking-wider block">
-                          Substitute Player {idx + 1}
-                        </span>
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <input
-                            type="text"
-                            value={sub.name}
-                            onChange={(e) => handleSubstituteChange(idx, 'name', e.target.value)}
-                            placeholder="Substitute Name"
-                            className="bg-[#0a120e] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm font-extrabold text-white outline-none focus:border-emerald-400"
-                          />
-                          <input
-                            type="text"
-                            value={sub.rollNo}
-                            onChange={(e) => handleSubstituteChange(idx, 'rollNo', e.target.value)}
-                            placeholder="Substitute Roll No"
-                            className="bg-[#0a120e] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm font-black text-white uppercase font-mono outline-none focus:border-emerald-400"
-                          />
-                        </div>
+                  <div className="grid grid-cols-1 gap-4 bg-zinc-950/30 border border-zinc-900/60 rounded-3xl p-6 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
+                    
+                    {/* Full Name */}
+                    <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                      <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500"
+                        placeholder="Your full name"
+                        required
+                      />
+                    </div>
+
+                    {/* Roll No & Branch */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                        <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
+                          Roll Number *
+                        </label>
+                        <input
+                          type="text"
+                          value={rollNo}
+                          onChange={(e) => setRollNo(e.target.value)}
+                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 uppercase font-mono"
+                          placeholder="Roll No"
+                          required
+                        />
                       </div>
-                    ))}
+
+                      <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                        <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
+                          Branch *
+                        </label>
+                        <input
+                          type="text"
+                          value={branch}
+                          onChange={(e) => setBranch(e.target.value)}
+                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 uppercase"
+                          placeholder="Branch (e.g. CSE)"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    {/* Phone Number */}
+                    <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                      <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1 mb-0.5 select-none font-mono">
+                        <PhoneIcon className="w-3.5 h-3.5 text-zinc-400" /> Phone Number *
+                      </label>
+                      <input
+                        type="tel"
+                        value={phoneNo}
+                        onChange={(e) => setPhoneNo(e.target.value)}
+                        placeholder="Contact phone number"
+                        className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 font-mono"
+                        required
+                      />
+                    </div>
                   </div>
                 </div>
-              )}
 
-              {/* Submit CTA Button */}
-              <button
-                type="submit"
-                className="w-full py-4.5 bg-gradient-to-r from-brand-gold via-amber-400 to-amber-500 hover:from-amber-400 hover:to-brand-gold text-black font-black text-sm sm:text-base tracking-wider uppercase rounded-2xl shadow-[0_4px_30px_rgba(233,156,5,0.45)] transition-all duration-300 active:scale-[0.98] cursor-pointer font-outfit text-center hover:shadow-[0_4px_40px_rgba(233,156,5,0.6)]"
-              >
-                {event.type === 'solo' 
-                  ? 'CONFIRM SOLO REGISTRATION' 
-                  : registrationMode === 'join_team' 
-                    ? 'JOIN TEAM WITH CODE' 
-                    : 'CREATE TEAM & GENERATE 5-DIGIT CODE'}
-              </button>
-            </form>
-          </div>
+                {/* SUBSTITUTES FOR SPORTS EVENTS */}
+                {event.category === 'sports' && event.type !== 'solo' && registrationMode === 'create_team' && (event.maxSubstitutes || 0) > 0 && (
+                  <div className="space-y-4 pt-4 border-t border-zinc-900">
+                    <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 font-outfit flex items-center gap-2">
+                      <UsersIcon className="w-4 h-4 text-emerald-400" />
+                      Substitute Players (Optional - Max {event.maxSubstitutes})
+                    </h4>
 
-      </div>
+                    <div className="space-y-3.5">
+                      {substitutes.map((sub, idx) => (
+                        <div key={idx} className="bg-[#111c17]/60 border border-emerald-950 p-4.5 rounded-2xl space-y-3">
+                          <span className="text-[10px] text-emerald-400 font-bold uppercase font-mono tracking-wider block">
+                            Substitute Player {idx + 1}
+                          </span>
+                          <div className="grid grid-cols-2 gap-3.5">
+                            <input
+                              type="text"
+                              value={sub.name}
+                              onChange={(e) => handleSubstituteChange(idx, 'name', e.target.value)}
+                              placeholder="Substitute Name"
+                              className="bg-[#0a120e] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white outline-none focus:border-emerald-400/80"
+                            />
+                            <input
+                              type="text"
+                              value={sub.rollNo}
+                              onChange={(e) => handleSubstituteChange(idx, 'rollNo', e.target.value)}
+                              placeholder="Substitute Roll No"
+                              className="bg-[#0a120e] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white uppercase font-mono outline-none focus:border-emerald-400/80"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Submit CTA Button */}
+                <button
+                  type="submit"
+                  className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-2"
+                >
+                  {event.type === 'solo' 
+                    ? 'CONFIRM REGISTRATION' 
+                    : registrationMode === 'join_team' 
+                      ? 'JOIN TEAM' 
+                      : 'CREATE TEAM'}
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

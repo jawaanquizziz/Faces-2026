@@ -65,20 +65,28 @@ export default function AuthPage() {
     const namePart = name.replace(/\s+/g, '').slice(0, 3).toUpperCase();
     const rollPart = roll.slice(-4).toUpperCase();
     const branchPart = br.replace(/\s+/g, '').toUpperCase();
-    return `${namePart}${rollPart}${branchPart}`;
+    return `${namePart}${rollPart}${branchPart}!`;
+  };
+
+  const validatePassword = (pwd: string) => {
+    if (pwd.length < 5) return false;
+    const hasUppercase = /[A-Z]/.test(pwd);
+    const hasNumber = /[0-9]/.test(pwd);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
+    return hasUppercase && hasNumber && hasSpecial;
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!email || !password) {
+    if (!rollNo || !password) {
       setError('Please fill in all fields.');
       return;
     }
 
-    if (!isGoogleEmail(email)) {
-      setError('Please use a valid email address (@gmail.com).');
+    if (!validatePassword(password)) {
+      setError('Password must be at least 5 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.');
       return;
     }
 
@@ -86,7 +94,7 @@ export default function AuthPage() {
       setLoaderMessage('Verifying credentials...');
       setLoading(true);
       await Promise.all([
-        loginUser(email, password),
+        loginUser(rollNo, password),
         new Promise((resolve) => setTimeout(resolve, 2500)),
       ]);
       router.push('/');
@@ -266,7 +274,7 @@ export default function AuthPage() {
       {loading && <SoccerLoader message={loaderMessage} />}
 
       {/* Main card with smooth entrance slide-up transition */}
-      <div className="w-full max-w-[400px] min-h-[720px] flex flex-col justify-between py-10 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
+      <div className="w-full max-w-[400px] flex flex-col justify-start py-8 px-6 sm:px-8 bg-[#0a0b0f]/90 border border-zinc-900/80 rounded-3xl backdrop-blur-xl relative z-10 shadow-[0_10px_40px_rgba(0,0,0,0.8)] animate-slideUp">
 
         {/* Continuous Animated Brand Title */}
         <InvictusAnimatedTitle />
@@ -334,20 +342,20 @@ export default function AuthPage() {
         )}
 
         {/* Forms with premium styled bounding box fields and placeholders */}
-        <div className="flex-1 flex flex-col justify-center mt-6 font-inter">
+        <div className="mt-6 font-inter">
           {activeTab === 'login' ? (
             /* Login Form */
-            <form onSubmit={handleLoginSubmit} className="space-y-4.5">
+            <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Email Address
+                  Roll number
                 </label>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder=""
+                  type="text"
+                  value={rollNo}
+                  onChange={(e) => setRollNo(e.target.value)}
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
+                  placeholder="eg. 5024134"
                   required
                 />
               </div>
@@ -361,17 +369,14 @@ export default function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder=""
+                  placeholder="••••••••"
                   required
                 />
               </div>
-              <span className="text-[10px] text-zinc-400 block font-bold uppercase tracking-wider pl-1 select-none">
-                *Hint: Use your generated registration password
-              </span>
 
               <button
                 type="submit"
-                className="w-full py-4 bg-[#E99C05] hover:bg-[#D0A703] text-black font-black text-[13px] tracking-widest uppercase rounded-full shadow-[0_5px_15px_rgba(233,156,5,0.2)] transition-all active:scale-[0.98] mt-3 cursor-pointer"
+                className="w-full py-4 bg-[#E99C05] hover:bg-[#D0A703] text-black font-black text-[13px] tracking-widest uppercase rounded-full shadow-[0_5px_15px_rgba(233,156,5,0.2)] transition-all active:scale-[0.98] cursor-pointer"
               >
                 Login
               </button>
@@ -388,7 +393,7 @@ export default function AuthPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder=""
+                  placeholder="your name"
                   required
                 />
               </div>
@@ -442,7 +447,7 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder=""
+                  placeholder="eg. student@gmail.com"
                   required
                 />
               </div>

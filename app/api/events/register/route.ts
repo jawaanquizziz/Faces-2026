@@ -48,7 +48,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'All slots for this event are currently filled!' }, { status: 400 });
     }
 
-    if (!isRegistering) {
+    if (mode === 'pay_online') {
+      // Team Leader paying online after teammates joined
+      if (!user.registrationDetails?.[eventId]) {
+        return NextResponse.json({ error: 'No team registration found to pay for.' }, { status: 400 });
+      }
+
+      user.registrationDetails[eventId].paymentStatus = 'paid';
+      user.registrationDetails[eventId].status = 'confirmed';
+
+      const teamCode = user.registrationDetails[eventId].teamCode;
+      if (teamCode) {
+        const teamObj = db.teams.find(t => t.teamCode === teamCode);
+        if (teamObj) {
+          teamObj.paymentStatus = 'paid';
+        }
+        // Mark all members' registrations as paid & confirmed
+        db.users.forEach(u => {
+          if (u.registrationDetails?.[eventId]?.teamCode === teamCode) {
+            u.registrationDetails[eventId].paymentStatus = 'paid';
+            u.registrationDetails[eventId].status = 'confirmed';
+          }
+        });
+      }
+    } else if (!isRegistering) {
       // Unregister
       user.registeredEvents.splice(registeredIndex, 1);
       const prevDetail = user.registrationDetails?.[eventId];
@@ -141,9 +164,12 @@ export async function POST(request: Request) {
           return inTeams || inUsers;
         };
 
-        let randomCode = Math.floor(10000 + Math.random() * 90000).toString();
-        while (isCodeTaken(randomCode)) {
+        let randomCode = detail?.teamCode;
+        if (!randomCode || randomCode.length !== 5 || isCodeTaken(randomCode)) {
           randomCode = Math.floor(10000 + Math.random() * 90000).toString();
+          while (isCodeTaken(randomCode)) {
+            randomCode = Math.floor(10000 + Math.random() * 90000).toString();
+          }
         }
 
         const teamName = detail?.teamName || `${user.fullName}'s Team`;

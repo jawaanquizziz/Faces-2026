@@ -136,16 +136,16 @@ export function getAnnouncements(): Announcement[] {
   return ANNOUNCEMENTS;
 }
 
-export async function loginUser(email: string, passwordEntered: string): Promise<UserSession> {
+export async function loginUser(rollNo: string, passwordEntered: string): Promise<UserSession> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: passwordEntered })
+    body: JSON.stringify({ rollNo, password: passwordEntered })
   });
   
   if (!res.ok) {
     const errData = await res.json();
-    throw new Error(errData.error || 'Invalid credentials. Check your email and password!');
+    throw new Error(errData.error || 'Invalid credentials. Check your roll number and password!');
   }
   
   const user = await res.json();

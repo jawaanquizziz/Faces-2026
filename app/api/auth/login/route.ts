@@ -3,25 +3,35 @@ import { getUsersFromDb } from '../../../lib/db';
 
 export async function POST(request: Request) {
   try {
-    const { email, password } = await request.json();
+    const { rollNo, password } = await request.json();
 
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password are required!' }, { status: 400 });
+    if (!rollNo || !password) {
+      return NextResponse.json({ error: 'Roll number and password are required!' }, { status: 400 });
+    }
+
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    if (password.length < 5 || !hasUppercase || !hasNumber || !hasSpecial) {
+      return NextResponse.json(
+        { error: 'Password must be at least 5 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character!' },
+        { status: 400 }
+      );
     }
 
     const users = await getUsersFromDb();
-    const emailLower = email.toLowerCase();
+    const rollNoUpper = rollNo.toUpperCase();
 
     const user = users.find((u) => {
-      const matchesEmail = u.email.toLowerCase() === emailLower;
+      const matchesRollNo = u.rollNo.toUpperCase() === rollNoUpper;
       const matchesPassword = u.password 
         ? u.password === password
         : u.rollNo.toUpperCase() === password.toUpperCase();
-      return matchesEmail && matchesPassword;
+      return matchesRollNo && matchesPassword;
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'Invalid credentials. Check your email and password!' }, { status: 401 });
+      return NextResponse.json({ error: 'Invalid credentials. Check your Roll No. and password!' }, { status: 401 });
     }
 
     return NextResponse.json(user);
