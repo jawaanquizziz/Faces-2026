@@ -11,7 +11,7 @@
       "venue": "Agnels’s Basketball Court",
       "coordinators": [],
       "maxParticipants": 5,
-      "registeredCount": 2,
+      "registeredCount": 3,
       "description": "",
       "rules": [],
       "price": 1600,
@@ -69,6 +69,28 @@
           "phoneNo": "9529420048",
           "teamName": "Alison Team ",
           "teamCode": "31484",
+          "status": "pending_acceptance",
+          "paymentStatus": "pending_members",
+          "teammates": [],
+          "substitutes": [],
+          "isLeader": true
+        }
+      }
+    },
+    {
+      "fullName": "test_user",
+      "rollNo": "6767609",
+      "branch": "ELECTRCAL",
+      "email": "teststudent@gmail.com",
+      "password": "TES7609ELECTRCAL!",
+      "registeredEvents": [
+        "s-basketballboys-9714"
+      ],
+      "registrationDetails": {
+        "s-basketballboys-9714": {
+          "phoneNo": "909090976a78",
+          "teamName": "testteam",
+          "teamCode": "44309",
           "status": "pending_acceptance",
           "paymentStatus": "pending_members",
           "teammates": [],
@@ -212,6 +234,23 @@
       ],
       "substitutes": [],
       "createdAt": "2026-08-08T10:28:36.498Z"
+    },
+    {
+      "teamCode": "44309",
+      "teamName": "testteam",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "teststudent@gmail.com",
+      "leaderPhone": "909090976a78",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "test_user",
+          "rollNo": "6767609",
+          "email": "teststudent@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T11:02:24.740Z"
     }
   ]
 }
