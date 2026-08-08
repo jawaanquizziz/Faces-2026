@@ -25,9 +25,12 @@ export default function AdminEventModal({
   const [venue, setVenue] = useState('');
   const [coordinators, setCoordinators] = useState('');
   const [maxParticipants, setMaxParticipants] = useState<number>(30);
+  const [maxTeamSize, setMaxTeamSize] = useState<number>(5);
+  const [maxSubstitutes, setMaxSubstitutes] = useState<number>(0);
   const [price, setPrice] = useState<number>(150);
   const [description, setDescription] = useState('');
   const [rules, setRules] = useState('');
+  const [isLocked, setIsLocked] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +46,12 @@ export default function AdminEventModal({
       setVenue(eventToEdit.venue);
       setCoordinators(eventToEdit.coordinators.join(', '));
       setMaxParticipants(eventToEdit.maxParticipants);
+      setMaxTeamSize(eventToEdit.maxTeamSize ?? (eventToEdit.type === 'duo' ? 2 : 5));
+      setMaxSubstitutes(eventToEdit.maxSubstitutes ?? 0);
       setPrice(eventToEdit.price ?? 150);
       setDescription(eventToEdit.description);
       setRules(eventToEdit.rules.join('\n'));
+      setIsLocked(eventToEdit.isLocked ?? false);
     } else {
       // Reset defaults for creation
       setTitle('');
@@ -57,9 +63,12 @@ export default function AdminEventModal({
       setVenue('');
       setCoordinators('');
       setMaxParticipants(30);
+      setMaxTeamSize(1);
+      setMaxSubstitutes(0);
       setPrice(150);
       setDescription('');
       setRules('');
+      setIsLocked(false);
     }
     setError(null);
   }, [eventToEdit, isOpen]);
@@ -100,11 +109,14 @@ export default function AdminEventModal({
         date: date || `Day ${day} - Aug ${18 + Number(day)}`,
         time,
         venue,
-        coordinators: coordArray,
+        coordinators: [],
         maxParticipants: Number(maxParticipants),
+        maxTeamSize: type === 'solo' ? 1 : type === 'duo' ? 2 : Number(maxTeamSize),
+        maxSubstitutes: category === 'sports' && type !== 'solo' ? Number(maxSubstitutes) : 0,
         price: Number(price),
-        description,
-        rules: rulesArray
+        description: '',
+        rules: [],
+        isLocked
       };
 
       const res = await fetch(endpoint, {
@@ -128,45 +140,45 @@ export default function AdminEventModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-[#121318] border border-zinc-800 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 relative shadow-2xl my-8">
         
         {/* Header */}
         <div className="flex justify-between items-center border-b border-zinc-800/80 pb-4">
           <div>
-            <h2 className="text-xl font-black uppercase text-white tracking-tight">
+            <h2 className="text-2xl font-black uppercase text-white tracking-tight">
               {eventToEdit ? 'Edit Event' : 'Add New Event'}
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-sm text-zinc-400 mt-1">
               {eventToEdit ? `Modifying "${eventToEdit.title}"` : 'Create a new sports or cultural event'}
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+            className="p-2.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 transition-colors"
           >
             ✕
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-950/50 border border-red-900 rounded-xl text-red-400 text-xs font-bold">
+          <div className="p-4 bg-red-950/50 border border-red-900 rounded-xl text-red-400 text-sm font-bold">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-5 text-sm sm:text-base">
           
           {/* Title */}
           <div>
-            <label className="text-zinc-400 font-bold block mb-1">Event Title *</label>
+            <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Event Title *</label>
             <input
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="e.g. 7-a-side Football Championship"
-              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
               required
             />
           </div>
@@ -174,11 +186,11 @@ export default function AdminEventModal({
           {/* Row 1: Category & Day */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Category *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Category *</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value as 'sports' | 'cultural')}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
               >
                 <option value="sports">Sports</option>
                 <option value="cultural">Cultural</option>
@@ -186,7 +198,7 @@ export default function AdminEventModal({
             </div>
 
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Fest Day *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Fest Day *</label>
               <select
                 value={day}
                 onChange={e => {
@@ -194,7 +206,7 @@ export default function AdminEventModal({
                   setDay(d);
                   setDate(`Day ${d} - Aug ${18 + d}`);
                 }}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
               >
                 <option value={1}>Day 1 (Aug 19)</option>
                 <option value={2}>Day 2 (Aug 20)</option>
@@ -203,14 +215,19 @@ export default function AdminEventModal({
             </div>
           </div>
 
-          {/* Row 2: Event Type, Max Participants & Price */}
-          <div className="grid grid-cols-3 gap-3">
+          {/* Row 2: Event Type, Total Slots, Players Per Team & Price */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Event Type *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Event Type *</label>
               <select
                 value={type}
-                onChange={e => setType(e.target.value as 'solo' | 'duo' | 'team')}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                onChange={e => {
+                  const newType = e.target.value as 'solo' | 'duo' | 'team';
+                  setType(newType);
+                  if (newType === 'duo') setMaxTeamSize(2);
+                  if (newType === 'team' && maxTeamSize <= 2) setMaxTeamSize(5);
+                }}
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
               >
                 <option value="solo">Solo Event</option>
                 <option value="duo">Duo Event</option>
@@ -219,106 +236,135 @@ export default function AdminEventModal({
             </div>
 
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Max Capacity</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">
+                {type === 'solo' ? 'Total Slots *' : 'Total Teams Allowed *'}
+              </label>
               <input
                 type="number"
                 value={maxParticipants}
                 onChange={e => setMaxParticipants(Number(e.target.value))}
                 min={1}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                required
               />
             </div>
 
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Price (₹) *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Price (₹) *</label>
               <input
                 type="number"
                 value={price}
                 onChange={e => setPrice(Number(e.target.value))}
                 min={0}
                 placeholder="150"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-2.5 text-brand-gold font-bold focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-brand-gold font-bold focus:outline-none focus:border-brand-gold transition-colors"
                 required
               />
             </div>
           </div>
 
+          {type !== 'solo' && (
+            <div className="bg-[#08090d] border border-zinc-800 rounded-xl p-3.5 space-y-3">
+              <div>
+                <label className="text-amber-400 font-bold block text-sm">
+                  {type === 'duo' ? 'Duo Members Count (Fixed at 2)' : 'Main Players Per Team (Team Size)'}
+                </label>
+                <input
+                  type="number"
+                  value={type === 'duo' ? 2 : maxTeamSize}
+                  onChange={e => setMaxTeamSize(Number(e.target.value))}
+                  disabled={type === 'duo'}
+                  min={2}
+                  max={20}
+                  className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-brand-gold transition-colors font-mono font-bold mt-1"
+                />
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  {type === 'duo'
+                    ? 'Duo events automatically require exactly 2 members per entry.'
+                    : `Each registered team requires ${maxTeamSize} main playing members (1 Team Leader + ${maxTeamSize - 1} Teammates).`}
+                </p>
+              </div>
+
+              {category === 'sports' && (
+                <div className="border-t border-zinc-800/80 pt-2.5">
+                  <label className="text-emerald-400 font-bold block text-sm">
+                    Substitute Players Allowed Per Team (Sports Only)
+                  </label>
+                  <input
+                    type="number"
+                    value={maxSubstitutes}
+                    onChange={e => setMaxSubstitutes(Number(e.target.value))}
+                    min={0}
+                    max={10}
+                    className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-brand-gold transition-colors font-mono font-bold mt-1"
+                  />
+                  <p className="text-[11px] text-zinc-400 mt-1">
+                    Number of optional bench/substitute players a team leader can add during sports team registration (0 for none).
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Row 3: Venue & Time */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Venue *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Venue *</label>
               <input
                 type="text"
                 value={venue}
                 onChange={e => setVenue(e.target.value)}
                 placeholder="e.g. AX211 / Main Ground"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
                 required
               />
             </div>
 
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Time Slot *</label>
+              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Time Slot *</label>
               <input
                 type="text"
                 value={time}
                 onChange={e => setTime(e.target.value)}
                 placeholder="e.g. 3:00pm to 5:00pm"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
+                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
                 required
               />
             </div>
           </div>
 
-          {/* Coordinators */}
-          <div>
-            <label className="text-zinc-400 font-bold block mb-1">Coordinators (Comma Separated)</label>
+          {/* Row 4: Event Lock Control */}
+          <div className="bg-[#07080a] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <label className="text-zinc-200 font-bold text-sm flex items-center gap-2 cursor-pointer">
+                <span>🔒 Lock Registrations</span>
+              </label>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                When enabled, students will not be able to register for this event.
+              </p>
+            </div>
+            
             <input
-              type="text"
-              value={coordinators}
-              onChange={e => setCoordinators(e.target.value)}
-              placeholder="e.g. Rahul Sharma (CSE), Ananya Sen (ECE)"
-              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold"
-            />
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="text-zinc-400 font-bold block mb-1">Description</label>
-            <textarea
-              value={description}
-              onChange={e => setDescription(e.target.value)}
-              rows={2}
-              placeholder="Brief summary of the event..."
-              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold resize-none"
-            />
-          </div>
-
-          {/* Rules */}
-          <div>
-            <label className="text-zinc-400 font-bold block mb-1">Rules (One per line)</label>
-            <textarea
-              value={rules}
-              onChange={e => setRules(e.target.value)}
-              rows={3}
-              placeholder="Rule 1&#10;Rule 2&#10;Rule 3"
-              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-brand-gold resize-none"
+              type="checkbox"
+              checked={isLocked}
+              onChange={e => setIsLocked(e.target.checked)}
+              className="w-5 h-5 accent-brand-gold cursor-pointer"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-zinc-800/80">
+          <div className="flex gap-4 pt-4 border-t border-zinc-800/80">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white font-bold rounded-xl uppercase tracking-wider"
+              className="flex-1 py-3.5 bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white font-bold rounded-xl text-sm uppercase tracking-wider transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-3 bg-brand-gold hover:bg-brand-gold-dark text-black font-black rounded-xl uppercase tracking-wider shadow-lg transition-all active:scale-[0.98]"
+              className="flex-1 py-3.5 bg-brand-gold hover:bg-brand-gold-dark text-black font-black rounded-xl text-sm uppercase tracking-wider shadow-lg transition-all active:scale-[0.98]"
             >
               {loading ? 'Saving...' : (eventToEdit ? 'Save Changes' : 'Create Event')}
             </button>

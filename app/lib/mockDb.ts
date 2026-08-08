@@ -7,8 +7,23 @@ export interface Teammate {
 export interface EventRegistrationDetail {
   phoneNo: string;
   teamName?: string;
+  teamCode?: string;
   status?: 'pending_acceptance' | 'confirmed';
+  paymentStatus?: 'pending_members' | 'ready_for_payment' | 'paid';
   teammates?: Teammate[];
+  substitutes?: Teammate[];
+}
+
+export interface TeamItem {
+  teamCode: string; // 5-digit numeric string e.g. "58392"
+  teamName: string;
+  eventId: string;
+  leaderEmail: string;
+  leaderPhone: string;
+  members: { name: string; rollNo: string; email?: string }[];
+  substitutes?: { name: string; rollNo: string; email?: string }[];
+  paymentStatus?: 'pending_members' | 'ready_for_payment' | 'paid';
+  createdAt: string;
 }
 
 export interface EventItem {
@@ -26,6 +41,9 @@ export interface EventItem {
   description: string;
   rules: string[];
   price?: number;
+  isLocked?: boolean;
+  maxTeamSize?: number; // Configurable players per team (Duo default = 2, Team default = 5)
+  maxSubstitutes?: number; // Configurable substitutes count per team (default = 0 or 2)
 }
 
 export interface UserSession {

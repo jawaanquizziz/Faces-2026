@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS public.events (
     description TEXT DEFAULT '',
     rules TEXT[] DEFAULT '{}',
     price NUMERIC DEFAULT 0,
+    is_locked BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -64,13 +65,27 @@ CREATE TABLE IF NOT EXISTS public.announcements (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 6. ENABLE ROW LEVEL SECURITY (RLS)
+-- 6. TEAMS TABLE (5-DIGIT TEAM CODES)
+CREATE TABLE IF NOT EXISTS public.teams (
+    team_code TEXT PRIMARY KEY,
+    team_name TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    leader_email TEXT NOT NULL,
+    leader_phone TEXT,
+    payment_status TEXT DEFAULT 'pending_members',
+    members JSONB DEFAULT '[]'::jsonb,
+    substitutes JSONB DEFAULT '[]'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- 7. ENABLE ROW LEVEL SECURITY (RLS)
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.event_registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.announcements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.teams ENABLE ROW LEVEL SECURITY;
 
--- 7. ROW LEVEL SECURITY POLICIES (WITH DROP POLICY IF EXISTS FOR CLEAN RE-RUNS)
+-- 8. ROW LEVEL SECURITY POLICIES (WITH DROP POLICY IF EXISTS FOR CLEAN RE-RUNS)
 
 DROP POLICY IF EXISTS "Allow public read access to events" ON public.events;
 CREATE POLICY "Allow public read access to events" ON public.events FOR SELECT USING (true);
@@ -92,3 +107,7 @@ CREATE POLICY "Allow profile creation and updates" ON public.profiles FOR ALL US
 
 DROP POLICY IF EXISTS "Allow public read and write access to registrations" ON public.event_registrations;
 CREATE POLICY "Allow public read and write access to registrations" ON public.event_registrations FOR ALL USING (true);
+
+DROP POLICY IF EXISTS "Allow full access to teams" ON public.teams;
+CREATE POLICY "Allow full access to teams" ON public.teams FOR ALL USING (true);
+

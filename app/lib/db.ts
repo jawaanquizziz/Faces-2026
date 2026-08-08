@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { EventItem, UserSession, Announcement } from './mockDb';
+import { EventItem, UserSession, Announcement, TeamItem } from './mockDb';
 import { supabaseAdmin, isSupabaseConfigured } from './supabase/admin';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
@@ -9,6 +9,7 @@ export interface DbData {
   events: EventItem[];
   users: UserSession[];
   announcements?: Announcement[];
+  teams?: TeamItem[];
 }
 
 function initDb() {
@@ -20,7 +21,8 @@ function initDb() {
     fs.writeFileSync(DB_PATH, JSON.stringify({
       events: [],
       users: [],
-      announcements: []
+      announcements: [],
+      teams: []
     }, null, 2));
   }
 }
@@ -32,7 +34,8 @@ export function readDb(): DbData {
   return {
     events: parsed.events || [],
     users: parsed.users || [],
-    announcements: parsed.announcements || []
+    announcements: parsed.announcements || [],
+    teams: parsed.teams || []
   };
 }
 
@@ -69,7 +72,8 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
           registeredCount: row.registered_count,
           description: row.description,
           rules: row.rules || [],
-          price: row.price
+          price: row.price,
+          isLocked: row.is_locked || false
         }));
       }
     } catch (err) {
@@ -129,6 +133,95 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
       }, { onConflict: 'email' });
     } catch (err) {
       console.error('Failed to sync user to Supabase:', err);
+    }
+  }
+}
+
+export async function saveEventToDb(event: EventItem): Promise<void> {
+  const db = readDb();
+  const idx = db.events.findIndex(e => e.id === event.id);
+  if (idx >= 0) {
+    db.events[idx] = event;
+  } else {
+    db.events.push(event);
+  }
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('events').upsert({
+        id: event.id,
+        title: event.title,
+        category: event.category,
+        day: event.day,
+        type: event.type,
+        date: event.date,
+        time: event.time,
+        venue: event.venue,
+        coordinators: event.coordinators,
+        max_participants: event.maxParticipants,
+        registered_count: event.registeredCount,
+        description: event.description,
+        rules: event.rules,
+        price: event.price,
+        is_locked: event.isLocked
+      }, { onConflict: 'id' });
+    } catch (err) {
+      console.error('Failed to sync event to Supabase:', err);
+    }
+  }
+}
+
+export async function getTeamsFromDb(): Promise<TeamItem[]> {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabaseAdmin.from('teams').select('*');
+      if (!error && data) {
+        return data.map((row: any) => ({
+          teamCode: row.team_code,
+          teamName: row.team_name,
+          eventId: row.event_id,
+          leaderEmail: row.leader_email,
+          leaderPhone: row.leader_phone,
+          paymentStatus: row.payment_status,
+          members: row.members || [],
+          substitutes: row.substitutes || [],
+          createdAt: row.created_at
+        }));
+      }
+    } catch (err) {
+      console.warn('Supabase fetch teams failed, falling back to local db:', err);
+    }
+  }
+  return readDb().teams || [];
+}
+
+export async function saveTeamToDb(team: TeamItem): Promise<void> {
+  const db = readDb();
+  if (!db.teams) db.teams = [];
+  const idx = db.teams.findIndex(t => t.teamCode === team.teamCode);
+  if (idx >= 0) {
+    db.teams[idx] = team;
+  } else {
+    db.teams.push(team);
+  }
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('teams').upsert({
+        team_code: team.teamCode,
+        team_name: team.teamName,
+        event_id: team.eventId,
+        leader_email: team.leaderEmail,
+        leader_phone: team.leaderPhone,
+        payment_status: team.paymentStatus,
+        members: team.members,
+        substitutes: team.substitutes,
+        created_at: team.createdAt
+      }, { onConflict: 'team_code' });
+    } catch (err) {
+      console.error('Failed to sync team to Supabase:', err);
     }
   }
 }

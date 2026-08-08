@@ -17,7 +17,8 @@ import {
   FilterIcon, 
   ShieldCheckIcon, 
   XMarkIcon, 
-  ArrowRightIcon 
+  ArrowRightIcon,
+  LockClosedIcon 
 } from './components/Icons';
 
 export default function HomePage() {
@@ -69,6 +70,10 @@ export default function HomePage() {
   };
 
   const handleOpenRegister = (event: EventItem) => {
+    if (event.isLocked) {
+      alert('Registrations for this event are currently locked by festival admins.');
+      return;
+    }
     const activeUser = session || (isPreview ? { fullName: 'Admin Preview', rollNo: 'ADMIN', branch: 'ADMIN', email: 'admin@preview.com', registeredEvents: [] } : null);
     if (!activeUser) {
       // If user is guest, redirect to login page
@@ -371,13 +376,20 @@ export default function HomePage() {
                       {event.type === 'team' && 'Team Event'}
                     </span>
 
-                    <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-brand-gold transition-all duration-300 flex items-center gap-2 group-hover:drop-shadow-[0_0_10px_rgba(233,156,5,0.65)] select-none">
-                      <span className="relative py-0.5">
-                        {isRegistered ? 'REGISTERED' : 'REGISTER NOW'}
-                        <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-brand-gold transition-all duration-300 group-hover:w-full" />
+                    {event.isLocked ? (
+                      <span className="bg-red-950/90 border border-red-800 text-red-400 text-xs font-black uppercase px-3.5 py-1.5 rounded-xl tracking-wider shadow-sm flex items-center gap-1.5 select-none">
+                        <LockClosedIcon className="w-3.5 h-3.5 text-red-400" />
+                        <span>CLOSED</span>
                       </span>
-                      <ArrowRightIcon className="w-4.5 h-4.5 text-brand-gold transition-transform duration-300 group-hover:translate-x-2" />
-                    </span>
+                    ) : (
+                      <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-brand-gold transition-all duration-300 flex items-center gap-2 group-hover:drop-shadow-[0_0_10px_rgba(233,156,5,0.65)] select-none">
+                        <span className="relative py-0.5">
+                          {isRegistered ? 'REGISTERED' : 'REGISTER NOW'}
+                          <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-brand-gold transition-all duration-300 group-hover:w-full" />
+                        </span>
+                        <ArrowRightIcon className="w-4.5 h-4.5 text-brand-gold transition-transform duration-300 group-hover:translate-x-2" />
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>

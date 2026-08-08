@@ -15,6 +15,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const [session, setSession] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [allUsers, setAllUsers] = useState<UserSession[]>([]);
   const [copied, setCopied] = useState(false);
 
   const handleCopyPassword = (pwd: string) => {
@@ -46,15 +47,21 @@ export default function ProfilePage() {
     }
     setSession(activeSession);
 
-    const loadEvents = async () => {
+    const loadData = async () => {
       try {
-        const data = await getEvents();
-        setEvents(data);
+        const [eventsData, usersRes] = await Promise.all([
+          getEvents(),
+          fetch('/api/admin/users').then(r => r.ok ? r.json() : [])
+        ]);
+        setEvents(eventsData || []);
+        if (Array.isArray(usersRes)) {
+          setAllUsers(usersRes);
+        }
       } catch (err) {
         console.error(err);
       }
     };
-    loadEvents();
+    loadData();
   }, [router]);
 
   const handleLogout = () => {
@@ -70,7 +77,10 @@ export default function ProfilePage() {
     );
   }
 
-  const registeredEvents = events.filter(e => session.registeredEvents?.includes(e.id));
+  const registeredEvents = events.filter(e => 
+    session.registeredEvents?.includes(e.id) || 
+    Boolean(session.registrationDetails?.[e.id])
+  );
 
   return (
     <div className="min-h-screen bg-[#07080a] text-white font-sans flex flex-col relative selection:bg-brand-gold selection:text-black">
@@ -179,37 +189,161 @@ export default function ProfilePage() {
         </div>
 
         {/* Registered Events Card List */}
-        <div className="p-5 sm:p-6 bg-[#111217]/25 border border-zinc-900/80 rounded-3xl space-y-4 shadow-xl">
-          <h4 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2 pb-1 border-b border-zinc-900/50">
-            <ShieldCheckIcon className="w-4 h-4 text-brand-gold" />
-            <span>My Registered Events</span>
-          </h4>
+        <div className="p-5 sm:p-6 bg-[#111217]/60 border border-zinc-800 rounded-3xl space-y-4 shadow-2xl backdrop-blur-md">
+          <div className="flex justify-between items-center pb-2 border-b border-zinc-800/80">
+            <h4 className="text-xs font-black text-brand-gold uppercase tracking-widest flex items-center gap-2">
+              <ShieldCheckIcon className="w-4 h-4 text-brand-gold" />
+              <span>My Registered Events & Team Passes</span>
+            </h4>
+            <span className="text-[10px] font-mono font-bold text-zinc-400">
+              {registeredEvents.length} {registeredEvents.length === 1 ? 'Event' : 'Events'}
+            </span>
+          </div>
 
           {registeredEvents.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-3">
-              {registeredEvents.map((event) => (
-                <li
-                  key={event.id}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3 rounded-2xl bg-zinc-950/40 border border-zinc-900/80 hover:bg-zinc-950/60 hover:border-zinc-800 transition-all cursor-default group"
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-black text-white group-hover:text-brand-gold transition-colors">{event.title}</span>
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{event.category} • {event.date}</span>
+            <div className="space-y-4">
+              {registeredEvents.map((event) => {
+                const detail = session.registrationDetails?.[event.id];
+                const teamCode = detail?.teamCode;
+                const reqTeamSize = event.type === 'solo' ? 1 : event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+                const isPaid = detail?.paymentStatus === 'paid' || detail?.status === 'confirmed';
+                const isLeader = (detail as any)?.isLeader !== false;
+
+                // Estimate joined count (1 for leader + teammates count)
+                const joinedCount = detail?.teammates ? detail.teammates.length + 1 : 1;
+                const isTeamFull = event.type === 'solo' ? true : joinedCount >= reqTeamSize;
+
+                return (
+                  <div
+                    key={event.id}
+                    className="p-5 rounded-3xl bg-[#0c0e17] border-2 border-zinc-800/90 hover:border-brand-gold/50 transition-all space-y-3.5 shadow-xl relative overflow-hidden"
+                  >
+                    {/* Event Header */}
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="space-y-1">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                          event.category === 'sports'
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                            : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        }`}>
+                          {event.category} • {event.type === 'solo' ? 'Solo Event' : `${reqTeamSize} Player Team`}
+                        </span>
+                        <h3 className="text-lg font-black text-white uppercase tracking-tight font-outfit mt-1">
+                          {event.title}
+                        </h3>
+                        <p className="text-xs text-zinc-400 font-medium">
+                          {event.venue} • {event.time} • {event.date}
+                        </p>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-base font-black text-brand-gold font-mono">
+                          ₹{event.price || 150}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Team Info & 5-Digit Code Banner */}
+                    {detail?.teamName && (
+                      <div className="bg-[#141724] border border-zinc-800 p-3.5 rounded-2xl space-y-2">
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="text-zinc-400 font-bold uppercase text-[10px] font-mono">Team Name</span>
+                          <span className="text-white font-black uppercase">{detail.teamName}</span>
+                        </div>
+
+                        {teamCode && (
+                          <div className="flex justify-between items-center bg-amber-500/10 border border-brand-gold/40 p-2.5 rounded-xl">
+                            <span className="text-[10px] text-amber-400 font-black uppercase font-mono tracking-widest">
+                              5-Digit Team Code: <strong className="text-white text-sm tracking-widest">{teamCode}</strong>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(teamCode);
+                                alert(`Team Code ${teamCode} copied to clipboard! Share with your teammates.`);
+                              }}
+                              className="px-2.5 py-1 bg-amber-500 text-black font-black text-[10px] uppercase rounded-lg shadow-sm hover:bg-amber-400 transition-colors cursor-pointer"
+                            >
+                              Copy Code
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Roster Progress Bar & Payment Status */}
+                    <div className="pt-2 border-t border-zinc-900 space-y-2">
+                      {event.type !== 'solo' && (
+                        <div className="space-y-1">
+                          <div className="flex justify-between items-center text-xs font-bold font-mono">
+                            <span className="text-zinc-400 uppercase text-[10px]">Team Roster Progress</span>
+                            <span className={joinedCount >= reqTeamSize ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
+                              {joinedCount} / {reqTeamSize} Players Joined
+                            </span>
+                          </div>
+                          <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden border border-zinc-800">
+                            <div
+                              className={`h-full transition-all duration-500 ${joinedCount >= reqTeamSize ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                              style={{ width: `${Math.min(100, (joinedCount / reqTeamSize) * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Status Badges & Payment Action */}
+                      <div className="pt-1">
+                        {isPaid ? (
+                          <div className="w-full py-2.5 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-xs font-black uppercase tracking-widest font-mono">
+                            PAID
+                          </div>
+                        ) : isTeamFull ? (
+                          <div className="space-y-2">
+                            <div className="w-full py-2 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 rounded-xl text-center text-[11px] font-black uppercase tracking-wider font-mono">
+                              TEAM COMPLETE ({joinedCount}/{reqTeamSize}) • READY FOR ONLINE PAYMENT
+                            </div>
+                            {isLeader && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const res = await fetch('/api/events/register', {
+                                      method: 'POST',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        eventId: event.id,
+                                        email: session.email,
+                                        mode: 'pay_online'
+                                      })
+                                    });
+                                    if (!res.ok) throw new Error('Payment failed.');
+                                    const updated = await res.json();
+                                    setSession(updated);
+                                    alert('Online Payment Successful! Your team pass is confirmed.');
+                                  } catch (err: any) {
+                                    alert(err.message || 'Payment failed.');
+                                  }
+                                }}
+                                className="w-full py-3.5 bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-400 hover:from-emerald-500 hover:to-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit"
+                              >
+                                PAY ₹{event.price || 150} ONLINE & FINALIZE PASS
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="w-full py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-400 rounded-xl text-center text-[11px] font-bold uppercase tracking-wider font-mono leading-relaxed px-3">
+                            WAITING FOR TEAM MEMBERS ({joinedCount}/{reqTeamSize} JOINED)
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 text-[9px] font-black uppercase tracking-wider">
-                      {event.type}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-brand-gold/10 border border-brand-gold/20 text-brand-gold text-[9px] font-black uppercase tracking-wider">
-                      Paid
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           ) : (
-            <div className="text-zinc-500 text-xs py-6 text-center font-semibold italic">
-              No registered events yet. Go to the dashboard to sign up!
+            <div className="text-zinc-500 text-xs py-8 text-center font-semibold italic">
+              No registered events yet. Go to the home page to explore and sign up!
             </div>
           )}
         </div>
