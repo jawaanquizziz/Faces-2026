@@ -1,0 +1,62 @@
+import { NextResponse } from 'next/server';
+import { getEventsFromDb, getTeamsFromDb, getUsersFromDb } from '../../../lib/db';
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const code = (searchParams.get('code') || '').trim();
+    const eventId = (searchParams.get('eventId') || '').trim();
+
+    if (!code || code.length !== 5) {
+      return NextResponse.json({ error: 'A valid 5-digit team code is required.' }, { status: 400 });
+    }
+    if (!eventId) {
+      return NextResponse.json({ error: 'Event ID is required.' }, { status: 400 });
+    }
+
+    const [events, teams, users] = await Promise.all([
+      getEventsFromDb(),
+      getTeamsFromDb(),
+      getUsersFromDb()
+    ]);
+
+    const event = events.find((e) => e.id === eventId);
+    if (!event) {
+      return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
+    }
+
+    const maxSize = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+
+    // Prefer the explicit teams table row
+    let team = teams.find((t: any) => t.teamCode === code && t.eventId === eventId);
+    let teamName = team?.teamName;
+    let membersCount = team?.members.length || 0;
+
+    // Fallback: look up leader by code inside user registration details
+    if (!team) {
+      const leader = users.find(
+        (u) => u.registrationDetails?.[eventId]?.teamCode === code
+      );
+      if (leader) {
+        teamName = leader.registrationDetails?.[eventId]?.teamName || `Team-${code}`;
+        const teammates = (leader.registrationDetails?.[eventId]?.teammates as any[]) || [];
+        membersCount = teammates.length + 1;
+      }
+    }
+
+    if (!teamName) {
+      return NextResponse.json({ error: 'No active team found for this code and event.' }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      teamCode: code,
+      teamName,
+      eventId,
+      membersCount,
+      maxSize,
+      isFull: membersCount >= maxSize
+    });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to lookup team.' }, { status: 500 });
+  }
+}

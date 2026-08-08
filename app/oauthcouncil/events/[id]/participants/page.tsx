@@ -115,10 +115,10 @@ export default function DedicatedEventParticipantsPage() {
           <h2 className="text-xl font-black uppercase text-red-400">Event Not Found</h2>
           <p className="text-xs text-zinc-400">{error || 'The requested event ID could not be resolved.'}</p>
           <button
-            onClick={() => router.push('/admin')}
+            onClick={() => router.push('/oauthcouncil')}
             className="px-6 py-2.5 bg-amber-500 text-black font-black text-xs uppercase tracking-wider rounded-xl hover:bg-amber-400 transition-colors"
           >
-            ← Back to Admin Console
+            ← Back to Council Console
           </button>
         </div>
       </div>
@@ -152,10 +152,10 @@ export default function DedicatedEventParticipantsPage() {
           
           <div className="space-y-2">
             <button
-              onClick={() => router.push('/admin')}
+              onClick={() => router.push('/oauthcouncil')}
               className="text-xs font-bold text-amber-400 hover:text-amber-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors admin-focus rounded-lg px-2 py-1 bg-amber-500/10 border border-amber-500/20"
             >
-              <span>← Back to Admin Console</span>
+              <span>← Back to Council Console</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-3">

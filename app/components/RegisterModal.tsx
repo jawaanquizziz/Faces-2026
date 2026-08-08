@@ -48,6 +48,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   // Team registration modes: 'create_team' vs 'join_team'
   const [registrationMode, setRegistrationMode] = useState<'create_team' | 'join_team'>('create_team');
   const [teamCodeToJoin, setTeamCodeToJoin] = useState('');
+  const [joinTeamInfo, setJoinTeamInfo] = useState<{ teamName: string; membersCount: number; maxSize: number; isFull: boolean } | null>(null);
+  const [teamCodeLookupAttempted, setTeamCodeLookupAttempted] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +73,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         setTeamName('');
         setRegistrationMode('create_team');
         setTeamCodeToJoin('');
+        setJoinTeamInfo(null);
+        setTeamCodeLookupAttempted(false);
         setError(null);
         setShowBillReceipt(false);
         setReceiptData(null);
@@ -91,6 +95,46 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       setHasInitialized(false);
     }
   }, [isOpen, user, event, hasInitialized]);
+
+  // Look up team info when a 5-digit code is entered in join mode
+  useEffect(() => {
+    if (!isOpen || !event || registrationMode !== 'join_team') {
+      setJoinTeamInfo(null);
+      setTeamCodeLookupAttempted(false);
+      return;
+    }
+    const code = teamCodeToJoin.trim();
+    if (code.length !== 5) {
+      setJoinTeamInfo(null);
+      setTeamCodeLookupAttempted(false);
+      return;
+    }
+    let cancelled = false;
+    setTeamCodeLookupAttempted(false);
+    (async () => {
+      try {
+        const res = await fetch(`/api/teams/lookup?code=${encodeURIComponent(code)}&eventId=${encodeURIComponent(event.id)}`);
+        if (!res.ok) {
+          if (!cancelled) {
+            setJoinTeamInfo(null);
+            setTeamCodeLookupAttempted(true);
+          }
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) {
+          setJoinTeamInfo(data);
+          setTeamCodeLookupAttempted(true);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setJoinTeamInfo(null);
+          setTeamCodeLookupAttempted(true);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [teamCodeToJoin, registrationMode, event, isOpen]);
 
   if (!isOpen || !event) return null;
 
@@ -345,24 +389,62 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                 
                 {/* IF JOINING A TEAM: SHOW 5-DIGIT TEAM CODE INPUT */}
                 {event.type !== 'solo' && registrationMode === 'join_team' && (
-                  <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 mb-6 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)] animate-scaleUp">
-                    <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-1.5 select-none font-mono">
-                      <KeyIcon className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>Enter 5-Digit Team Code *</span>
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={5}
-                      value={teamCodeToJoin}
-                      onChange={(e) => setTeamCodeToJoin(e.target.value.replace(/\D/g, ''))}
-                      placeholder="e.g. 58392"
-                      className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-550 font-mono tracking-wider"
-                      required
-                    />
-                    {teamCodeToJoin.length > 0 && teamCodeToJoin.length < 5 && (
-                      <span className="text-[10px] text-amber-500/90 font-medium block mt-1.5 font-sans">
-                        Code must be exactly 5 digits. Currently: {teamCodeToJoin.length}/5
-                      </span>
+                  <div className="mb-6 space-y-3">
+                    <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)] animate-scaleUp">
+                      <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-1.5 select-none font-mono">
+                        <KeyIcon className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>Enter 5-Digit Team Code *</span>
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={5}
+                        value={teamCodeToJoin}
+                        onChange={(e) => setTeamCodeToJoin(e.target.value.replace(/\D/g, ''))}
+                        placeholder="e.g. 58392"
+                        className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-550 font-mono tracking-wider"
+                        required
+                      />
+                      {teamCodeToJoin.length > 0 && teamCodeToJoin.length < 5 && (
+                        <span className="text-[10px] text-amber-500/90 font-medium block mt-1.5 font-sans">
+                          Code must be exactly 5 digits. Currently: {teamCodeToJoin.length}/5
+                        </span>
+                      )}
+                    </div>
+
+                    {teamCodeToJoin.length === 5 && joinTeamInfo && (
+                      <div className="bg-[#0f1a14] border border-emerald-700/40 rounded-2xl p-4 space-y-2 animate-fadeIn">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 font-mono">
+                            Team Found
+                          </span>
+                          <span className={`text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded-md ${
+                            joinTeamInfo.isFull
+                              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                              : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                          }`}>
+                            {joinTeamInfo.isFull ? 'Full — Joining will close roster' : `${joinTeamInfo.membersCount} / ${joinTeamInfo.maxSize} joined`}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-zinc-400 font-bold uppercase text-[10px] font-mono">Team Name</span>
+                          <span className="text-white font-black uppercase">{joinTeamInfo.teamName}</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-zinc-400 font-bold uppercase text-[10px] font-mono">Event</span>
+                          <span className="text-white font-semibold">{event.title}</span>
+                        </div>
+                        {joinTeamInfo.isFull && (
+                          <p className="text-[11px] text-amber-300/90 font-medium leading-relaxed pt-1">
+                            This team is full. Once everyone has joined, the team leader will complete the payment on their profile page.
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {teamCodeToJoin.length === 5 && joinTeamInfo === null && teamCodeLookupAttempted && (
+                      <div className="bg-red-950/40 border border-red-900/60 rounded-2xl p-3 text-xs text-red-300 font-semibold text-center">
+                        No active team found with this 5-digit code for {event.title}. Please verify with your team leader.
+                      </div>
                     )}
                   </div>
                 )}
@@ -515,12 +597,13 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                 {/* Submit CTA Button */}
                 <button
                   type="submit"
-                  className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-2"
+                  disabled={registrationMode === 'join_team' && teamCodeToJoin.length === 5 && joinTeamInfo === null && teamCodeLookupAttempted}
+                  className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {event.type === 'solo' 
-                    ? 'CONFIRM REGISTRATION' 
-                    : registrationMode === 'join_team' 
-                      ? 'JOIN TEAM' 
+                  {event.type === 'solo'
+                    ? 'CONFIRM REGISTRATION'
+                    : registrationMode === 'join_team'
+                      ? (joinTeamInfo?.isFull ? 'JOIN & CLOSE TEAM' : 'JOIN TEAM')
                       : 'CREATE TEAM'}
                 </button>
               </form>

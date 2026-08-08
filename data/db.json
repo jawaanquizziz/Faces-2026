@@ -11,7 +11,7 @@
       "venue": "Agnels’s Basketball Court",
       "coordinators": [],
       "maxParticipants": 5,
-      "registeredCount": 3,
+      "registeredCount": 5,
       "description": "",
       "rules": [],
       "price": 1600,
@@ -35,7 +35,71 @@
       "isLocked": false
     }
   ],
-  "users": [],
+  "users": [
+    {
+      "fullName": "Festival Admin",
+      "rollNo": "ADMIN01",
+      "branch": "ADMIN",
+      "email": "admin@faces2026.com",
+      "password": "FACES2026ADMIN!",
+      "registeredEvents": [],
+      "registrationDetails": {},
+      "lastLoginAt": "2026-08-08T18:03:49.990Z"
+    },
+    {
+      "fullName": "test user",
+      "rollNo": "9085679",
+      "branch": "COMPS",
+      "email": "test1@gmail.com",
+      "phoneNo": "",
+      "password": "T679!",
+      "registeredEvents": [
+        "s-basketballboys-9714"
+      ],
+      "registrationDetails": {
+        "s-basketballboys-9714": {
+          "status": "pending_acceptance",
+          "phoneNo": "3030302211",
+          "isLeader": true,
+          "teamCode": "85712",
+          "teamName": "Thunder strikers",
+          "teammates": [
+            {
+              "name": "test 2",
+              "email": "test2@gmail.com",
+              "rollNo": "988343"
+            }
+          ],
+          "substitutes": [],
+          "paymentStatus": "pending_members"
+        }
+      },
+      "lastLoginAt": "2026-08-08T22:12:03.191Z"
+    },
+    {
+      "fullName": "test 2",
+      "rollNo": "988343",
+      "branch": "ELECTRCAL",
+      "email": "test2@gmail.com",
+      "phoneNo": null,
+      "password": "T343!",
+      "registeredEvents": [
+        "s-basketballboys-9714"
+      ],
+      "registrationDetails": {
+        "s-basketballboys-9714": {
+          "phoneNo": "23432435532",
+          "teamName": "Thunder strikers",
+          "teamCode": "85712",
+          "status": "pending_acceptance",
+          "paymentStatus": "ready_for_payment",
+          "teammates": [],
+          "isLeader": false
+        }
+      },
+      "lastLoginAt": "2026-08-08T22:10:21.485+00:00"
+    }
+  ],
   "announcements": [],
   "teams": [
     {
@@ -187,6 +251,28 @@
       ],
       "substitutes": [],
       "createdAt": "2026-08-08T11:02:24.740Z"
+    },
+    {
+      "teamCode": "85712",
+      "teamName": "Thunder strikers",
+      "eventId": "s-basketballboys-9714",
+      "leaderEmail": "test1@gmail.com",
+      "leaderPhone": "3030302211",
+      "paymentStatus": "pending_members",
+      "members": [
+        {
+          "name": "test user",
+          "email": "test1@gmail.com",
+          "rollNo": "9085679"
+        },
+        {
+          "name": "test 2",
+          "rollNo": "988343",
+          "email": "test2@gmail.com"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-08T22:08:41.435+00:00"
     }
   ]
 }

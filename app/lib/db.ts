@@ -67,7 +67,7 @@ export async function syncLocalDbToSupabase(): Promise<void> {
 
     // 1. Sync Users to `profiles` and `login_registrations`
     for (const u of db.users || []) {
-      await supabaseAdmin.from('profiles').upsert({
+      const userPayload: any = {
         full_name: u.fullName,
         roll_no: u.rollNo,
         branch: u.branch,
@@ -77,7 +77,13 @@ export async function syncLocalDbToSupabase(): Promise<void> {
         registered_events: u.registeredEvents || [],
         registration_details: u.registrationDetails || {},
         last_login_at: u.lastLoginAt || new Date().toISOString()
-      }, { onConflict: 'email' });
+      };
+
+      let { error: profileError } = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+      if (profileError && profileError.message?.includes('last_login_at')) {
+        delete userPayload.last_login_at;
+        await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+      }
 
       await supabaseAdmin.from('login_registrations').insert({
         full_name: u.fullName,
@@ -205,7 +211,7 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
 
   if (isSupabaseConfigured) {
     try {
-      await supabaseAdmin.from('events').upsert({
+      const eventPayload: any = {
         id: event.id,
         title: event.title,
         category: event.category,
@@ -221,7 +227,19 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
         rules: event.rules,
         price: event.price,
         is_locked: event.isLocked
-      }, { onConflict: 'id' });
+      };
+
+      let { error } = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
+
+      if (error && error.message?.includes('is_locked')) {
+        delete eventPayload.is_locked;
+        const fallback = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
+        error = fallback.error;
+      }
+
+      if (error) {
+        console.error('Supabase saveEventToDb error:', error);
+      }
     } catch (err) {
       console.error('Failed to sync event to Supabase:', err);
     }
@@ -305,7 +323,7 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
 
   if (isSupabaseConfigured) {
     try {
-      const { error } = await supabaseAdmin.from('profiles').upsert({
+      const userPayload: any = {
         full_name: user.fullName,
         roll_no: user.rollNo,
         branch: user.branch,
@@ -315,7 +333,15 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
         registered_events: user.registeredEvents,
         registration_details: user.registrationDetails,
         last_login_at: user.lastLoginAt || new Date().toISOString()
-      }, { onConflict: 'email' });
+      };
+
+      let { error } = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+
+      if (error && error.message?.includes('last_login_at')) {
+        delete userPayload.last_login_at;
+        const fallback = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+        error = fallback.error;
+      }
 
       if (error) {
         console.error('Supabase profile sync error:', error);

@@ -138,5 +138,7 @@ ALTER TABLE public.login_registrations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow full access to login_registrations" ON public.login_registrations;
 CREATE POLICY "Allow full access to login_registrations" ON public.login_registrations FOR ALL USING (true);
 
-
-
+-- 11. GRANT PERMISSIONS ON ALL TABLES TO PUBLIC & SERVICE ROLES
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;

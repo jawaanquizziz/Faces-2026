@@ -160,7 +160,7 @@ export default function EventsTab({
               onEdit={() => onEditEvent(event)}
               onManageSlots={() => onManageSlots(event)}
               onViewParticipants={() =>
-                router.push(`/admin/events/${event.id}/participants`)
+                router.push(`/oauthcouncil/events/${event.id}/participants`)
               }
               onExportExcel={() => exportSingleEventExcel(event, users)}
               onDelete={() => handleDelete(event)}
@@ -173,7 +173,7 @@ export default function EventsTab({
           onEdit={onEditEvent}
           onToggleLock={handleToggleLock}
           onViewParticipants={event =>
-            router.push(`/admin/events/${event.id}/participants`)
+            router.push(`/oauthcouncil/events/${event.id}/participants`)
           }
         />
       )}

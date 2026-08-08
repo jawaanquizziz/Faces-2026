@@ -121,6 +121,11 @@ export default function ProfilePage() {
         setEvents(eventsData || []);
         if (Array.isArray(usersRes)) {
           setAllUsers(usersRes);
+          const updatedCurrent = usersRes.find((u: any) => u.email.toLowerCase() === activeSession.email.toLowerCase());
+          if (updatedCurrent) {
+            setSession(updatedCurrent);
+            sessionStorage.setItem('faces_session', JSON.stringify(updatedCurrent));
+          }
         }
       } catch (err) {
         console.error(err);
@@ -362,14 +367,14 @@ export default function ProfilePage() {
                       </div>
                     </div>
 
-                    {/* Roster Progress Bar & Payment Status */}
-                    <div className="pt-2 border-t border-zinc-900 space-y-2">
-                      {event.type !== 'solo' && (
+                    {/* Roster Progress Bar & Team Members Breakdown */}
+                    {event.type !== 'solo' && (
+                      <div className="pt-2 border-t border-zinc-900 space-y-2.5">
                         <div className="space-y-1">
                           <div className="flex justify-between items-center text-xs font-bold font-mono">
-                            <span className="text-zinc-400 uppercase text-[10px]">Team Roster Progress</span>
+                            <span className="text-zinc-400 uppercase text-[10px]">Team Roster ({joinedCount}/{reqTeamSize})</span>
                             <span className={joinedCount >= reqTeamSize ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
-                              {joinedCount} / {reqTeamSize} Players Joined
+                              {joinedCount >= reqTeamSize ? 'Roster Ready' : `${reqTeamSize - joinedCount} Slots Available`}
                             </span>
                           </div>
                           <div className="w-full bg-zinc-900 h-2 rounded-full overflow-hidden border border-zinc-800">
@@ -379,72 +384,87 @@ export default function ProfilePage() {
                             />
                           </div>
                         </div>
-                      )}
 
-                      {/* Status Badges & Payment Action */}
-                      <div className="pt-1">
-                        {isPaid ? (
-                          <div className="space-y-2">
-                            <div className="w-full py-2.5 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-xs font-black uppercase tracking-widest font-mono">
-                              PAID
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const memberList = [
-                                  { name: session.fullName, rollNo: session.rollNo, role: 'Leader' }
-                                ];
-                                 if (detail?.teammates) {
-                                   detail.teammates.forEach((tm: any) => {
-                                     memberList.push({
-                                       name: tm.name || tm.email || 'Teammate',
-                                       rollNo: tm.rollNo || 'N/A',
-                                       role: 'Member'
-                                     });
-                                   });
-                                 }
+                        {/* Roster Members List */}
+                        <div className="bg-[#141724]/70 border border-zinc-800/80 p-3 rounded-2xl space-y-1.5">
+                          <div className="flex justify-between items-center text-[11px] bg-zinc-900/80 px-2.5 py-1.5 rounded-xl border border-zinc-800">
+                            <span className="text-white font-bold flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                              {session.fullName}
+                            </span>
+                            <span className="text-amber-400 font-mono text-[10px] uppercase font-black">
+                              {isLeader ? 'Team Leader' : 'Member'} ({session.rollNo})
+                            </span>
+                          </div>
 
-                                setReceiptData({
-                                  userName: session.fullName,
-                                  rollNo: session.rollNo,
-                                  eventName: event.title,
-                                  eventType: event.type === 'solo' ? 'Solo' : event.type === 'duo' ? 'Duo' : 'Team',
-                                  registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`,
-                                  amountPaid: event.price || 150,
-                                  paymentStatus: 'Paid',
-                                  date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-                                  teamName: detail?.teamName || null,
-                                  teamCode: teamCode || null,
-                                  members: event.type !== 'solo' ? memberList : null
-                                });
-                                setShowReceiptModal(true);
-                              }}
-                              className="w-full py-2.5 bg-[#14151b] hover:bg-zinc-800 text-brand-gold hover:text-white border border-brand-gold/35 hover:border-brand-gold/60 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider font-outfit"
-                            >
-                              View Receipt
-                            </button>
-                          </div>
-                        ) : isTeamFull ? (
-                          <div className="space-y-2">
-                            <div className="w-full py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-xl text-center text-[11px] font-semibold uppercase tracking-wider font-mono">
-                              Proceed to Pay
+                          {detail?.teammates && detail.teammates.map((tm: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center text-[11px] bg-zinc-950/60 px-2.5 py-1.5 rounded-xl border border-zinc-900">
+                              <span className="text-zinc-300 font-medium flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                                {tm.name || tm.email}
+                              </span>
+                              <span className="text-zinc-400 font-mono text-[10px] uppercase font-bold">{tm.rollNo || 'Member'}</span>
                             </div>
-                            {isLeader && (
-                              <button
-                                type="button"
-                                onClick={() => handlePayNow(event, detail)}
-                                className="w-full py-3.5 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit"
-                              >
-                                Pay Now
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="w-full py-2.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl text-center text-[11px] font-medium uppercase tracking-wider font-mono leading-relaxed px-3">
-                            Waiting for a friend/team member to join ({joinedCount}/{reqTeamSize})
-                          </div>
-                        )}
+                          ))}
+                        </div>
                       </div>
+                    )}
+
+                    {/* Payment Action */}
+                    <div className="pt-2 border-t border-zinc-900">
+                      {isPaid ? (
+                        <div className="space-y-2">
+                          <div className="w-full py-2.5 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-xs font-black uppercase tracking-widest font-mono">
+                            PAID
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const memberList = [
+                                { name: session.fullName, rollNo: session.rollNo, role: isLeader ? 'Leader' : 'Member' }
+                              ];
+                              if (detail?.teammates) {
+                                detail.teammates.forEach((tm: any) => {
+                                  memberList.push({
+                                    name: tm.name || tm.email || 'Teammate',
+                                    rollNo: tm.rollNo || 'N/A',
+                                    role: 'Member'
+                                  });
+                                });
+                              }
+
+                              setReceiptData({
+                                userName: session.fullName,
+                                rollNo: session.rollNo,
+                                eventName: event.title,
+                                eventType: event.type === 'solo' ? 'Solo' : event.type === 'duo' ? 'Duo' : 'Team',
+                                registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`,
+                                amountPaid: event.price || 150,
+                                paymentStatus: 'Paid',
+                                date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                                teamName: detail?.teamName || null,
+                                teamCode: teamCode || null,
+                                members: event.type !== 'solo' ? memberList : null
+                              });
+                              setShowReceiptModal(true);
+                            }}
+                            className="w-full py-2.5 bg-[#14151b] hover:bg-zinc-800 text-brand-gold hover:text-white border border-brand-gold/35 hover:border-brand-gold/60 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider font-outfit"
+                          >
+                            View Receipt
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => handlePayNow(event, detail)}
+                            className="w-full py-3.5 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-2"
+                          >
+                            <span>Proceed to Payment (₹{event.price || 150})</span>
+                            <ArrowRightIcon className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                   </div>
