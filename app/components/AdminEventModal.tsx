@@ -73,6 +73,16 @@ export default function AdminEventModal({
     setError(null);
   }, [eventToEdit, isOpen]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -86,16 +96,6 @@ export default function AdminEventModal({
 
     try {
       setLoading(true);
-      const coordArray = coordinators
-        .split(',')
-        .map(c => c.trim())
-        .filter(Boolean);
-
-      const rulesArray = rules
-        .split('\n')
-        .map(r => r.trim())
-        .filter(Boolean);
-
       const isEdit = !!eventToEdit;
       const endpoint = '/api/admin/events';
       const method = isEdit ? 'PUT' : 'POST';
@@ -140,45 +140,53 @@ export default function AdminEventModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#121318] border border-zinc-800 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 relative shadow-2xl my-8">
+    <div 
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fadeIn"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-event-modal-title"
+    >
+      <div className="bg-[#101218] border border-zinc-700/80 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 relative shadow-2xl my-8">
         
         {/* Header */}
         <div className="flex justify-between items-center border-b border-zinc-800/80 pb-4">
           <div>
-            <h2 className="text-2xl font-black uppercase text-white tracking-tight">
-              {eventToEdit ? 'Edit Event' : 'Add New Event'}
+            <h2 id="admin-event-modal-title" className="text-xl sm:text-2xl font-black uppercase text-white tracking-tight font-outfit">
+              {eventToEdit ? 'Edit Fest Event' : 'Add New Fest Event'}
             </h2>
-            <p className="text-sm text-zinc-400 mt-1">
-              {eventToEdit ? `Modifying "${eventToEdit.title}"` : 'Create a new sports or cultural event'}
+            <p className="text-xs text-zinc-400 mt-1">
+              {eventToEdit ? `Modifying settings for "${eventToEdit.title}"` : 'Configure event parameters, slots, venue, and pricing'}
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 transition-colors"
+            aria-label="Close modal"
+            className="p-2.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 transition-all hover:scale-105 admin-focus"
           >
             ✕
           </button>
         </div>
 
         {error && (
-          <div className="p-4 bg-red-950/50 border border-red-900 rounded-xl text-red-400 text-sm font-bold">
-            {error}
+          <div className="p-4 bg-rose-950/70 border border-rose-800/80 rounded-2xl text-rose-300 text-xs font-bold flex items-center gap-2" role="alert">
+            <span className="text-base">⚠️</span>
+            <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5 text-sm sm:text-base">
+        <form onSubmit={handleSubmit} className="space-y-5 text-xs sm:text-sm">
           
           {/* Title */}
           <div>
-            <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Event Title *</label>
+            <label htmlFor="event-title-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Title *</label>
             <input
+              id="event-title-input"
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="e.g. 7-a-side Football Championship"
-              className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
               required
             />
           </div>
@@ -186,27 +194,29 @@ export default function AdminEventModal({
           {/* Row 1: Category & Day */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Category *</label>
+              <label htmlFor="event-category-select" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Category *</label>
               <select
+                id="event-category-select"
                 value={category}
                 onChange={e => setCategory(e.target.value as 'sports' | 'cultural')}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white font-bold admin-focus"
               >
-                <option value="sports">Sports</option>
-                <option value="cultural">Cultural</option>
+                <option value="sports">Sports Domain</option>
+                <option value="cultural">Cultural Domain</option>
               </select>
             </div>
 
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Fest Day *</label>
+              <label htmlFor="event-day-select" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Fest Day *</label>
               <select
+                id="event-day-select"
                 value={day}
                 onChange={e => {
                   const d = Number(e.target.value);
                   setDay(d);
                   setDate(`Day ${d} - Aug ${18 + d}`);
                 }}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white font-bold admin-focus"
               >
                 <option value={1}>Day 1 (Aug 19)</option>
                 <option value={2}>Day 2 (Aug 20)</option>
@@ -218,8 +228,9 @@ export default function AdminEventModal({
           {/* Row 2: Event Type, Total Slots, Players Per Team & Price */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Event Type *</label>
+              <label htmlFor="event-type-select" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Format *</label>
               <select
+                id="event-type-select"
                 value={type}
                 onChange={e => {
                   const newType = e.target.value as 'solo' | 'duo' | 'team';
@@ -227,7 +238,7 @@ export default function AdminEventModal({
                   if (newType === 'duo') setMaxTeamSize(2);
                   if (newType === 'team' && maxTeamSize <= 2) setMaxTeamSize(5);
                 }}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-3 py-3 text-sm text-white font-bold admin-focus"
               >
                 <option value="solo">Solo Event</option>
                 <option value="duo">Duo Event</option>
@@ -236,70 +247,74 @@ export default function AdminEventModal({
             </div>
 
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">
-                {type === 'solo' ? 'Total Slots *' : 'Total Teams Allowed *'}
+              <label htmlFor="event-max-participants-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">
+                {type === 'solo' ? 'Total Slots *' : 'Max Teams *'}
               </label>
               <input
+                id="event-max-participants-input"
                 type="number"
                 value={maxParticipants}
                 onChange={e => setMaxParticipants(Number(e.target.value))}
                 min={1}
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-3 py-3 text-sm text-white font-mono font-bold admin-focus"
                 required
               />
             </div>
 
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Price (₹) *</label>
+              <label htmlFor="event-price-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Fee (₹) *</label>
               <input
+                id="event-price-input"
                 type="number"
                 value={price}
                 onChange={e => setPrice(Number(e.target.value))}
                 min={0}
                 placeholder="150"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-3 py-3 text-base text-brand-gold font-bold focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-brand-gold/50 rounded-xl px-3 py-3 text-sm text-brand-gold font-mono font-black admin-focus"
                 required
               />
             </div>
           </div>
 
           {type !== 'solo' && (
-            <div className="bg-[#08090d] border border-zinc-800 rounded-xl p-3.5 space-y-3">
+            <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 space-y-3">
               <div>
-                <label className="text-amber-400 font-bold block text-sm">
-                  {type === 'duo' ? 'Duo Members Count (Fixed at 2)' : 'Main Players Per Team (Team Size)'}
+                <label htmlFor="event-team-size-input" className="text-amber-400 font-bold block text-xs uppercase tracking-wider">
+                  {type === 'duo' ? 'Duo Members (Fixed 2)' : 'Main Players Per Team'}
                 </label>
                 <input
+                  id="event-team-size-input"
                   type="number"
                   value={type === 'duo' ? 2 : maxTeamSize}
                   onChange={e => setMaxTeamSize(Number(e.target.value))}
                   disabled={type === 'duo'}
                   min={2}
                   max={20}
-                  className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-brand-gold transition-colors font-mono font-bold mt-1"
+                  className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white admin-focus font-mono font-bold mt-1"
                 />
                 <p className="text-[11px] text-zinc-400 mt-1">
                   {type === 'duo'
-                    ? 'Duo events automatically require exactly 2 members per entry.'
-                    : `Each registered team requires ${maxTeamSize} main playing members (1 Team Leader + ${maxTeamSize - 1} Teammates).`}
+                    ? 'Duo entries require exactly 2 students.'
+                    : `Each team requires ${maxTeamSize} main roster players (1 Captain + ${maxTeamSize - 1} Teammates).`}
                 </p>
               </div>
 
               {category === 'sports' && (
-                <div className="border-t border-zinc-800/80 pt-2.5">
-                  <label className="text-emerald-400 font-bold block text-sm">
-                    Substitute Players Allowed Per Team (Sports Only)
+                <div className="border-t border-zinc-800/80 pt-3">
+                  <label htmlFor="event-substitutes-input" className="text-emerald-400 font-bold block text-xs uppercase tracking-wider">
+                    Substitute Bench Players (Sports Only)
                   </label>
                   <input
+                    id="event-substitutes-input"
                     type="number"
                     value={maxSubstitutes}
                     onChange={e => setMaxSubstitutes(Number(e.target.value))}
                     min={0}
                     max={10}
-                    className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-brand-gold transition-colors font-mono font-bold mt-1"
+                    className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white admin-focus font-mono font-bold mt-1"
                   />
                   <p className="text-[11px] text-zinc-400 mt-1">
-                    Number of optional bench/substitute players a team leader can add during sports team registration (0 for none).
+                    Number of optional substitute bench players allowed per sports team.
                   </p>
                 </div>
               )}
@@ -309,62 +324,65 @@ export default function AdminEventModal({
           {/* Row 3: Venue & Time */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Venue *</label>
+              <label htmlFor="event-venue-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Venue Location *</label>
               <input
+                id="event-venue-input"
                 type="text"
                 value={venue}
                 onChange={e => setVenue(e.target.value)}
                 placeholder="e.g. AX211 / Main Ground"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
                 required
               />
             </div>
 
             <div>
-              <label className="text-zinc-300 font-semibold block mb-1.5 text-sm">Time Slot *</label>
+              <label htmlFor="event-time-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Time Schedule *</label>
               <input
+                id="event-time-input"
                 type="text"
                 value={time}
                 onChange={e => setTime(e.target.value)}
-                placeholder="e.g. 3:00pm to 5:00pm"
-                className="w-full bg-[#07080a] border border-zinc-800 rounded-xl px-4 py-3 text-base text-white focus:outline-none focus:border-brand-gold transition-colors"
+                placeholder="e.g. 3:00pm - 5:00pm"
+                className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
                 required
               />
             </div>
           </div>
 
           {/* Row 4: Event Lock Control */}
-          <div className="bg-[#07080a] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+          <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
             <div>
-              <label className="text-zinc-200 font-bold text-sm flex items-center gap-2 cursor-pointer">
+              <label htmlFor="event-lock-checkbox" className="text-zinc-200 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer">
                 <span>🔒 Lock Registrations</span>
               </label>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                When enabled, students will not be able to register for this event.
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Locking stops new registrations while preserving current registrants.
               </p>
             </div>
             
             <input
+              id="event-lock-checkbox"
               type="checkbox"
               checked={isLocked}
               onChange={e => setIsLocked(e.target.checked)}
-              className="w-5 h-5 accent-brand-gold cursor-pointer"
+              className="w-5 h-5 accent-brand-gold cursor-pointer rounded admin-focus"
             />
           </div>
 
           {/* Actions */}
-          <div className="flex gap-4 pt-4 border-t border-zinc-800/80">
+          <div className="flex gap-3 pt-4 border-t border-zinc-800/80">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3.5 bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white font-bold rounded-xl text-sm uppercase tracking-wider transition-colors"
+              className="flex-1 py-3.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all admin-focus"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-3.5 bg-brand-gold hover:bg-brand-gold-dark text-black font-black rounded-xl text-sm uppercase tracking-wider shadow-lg transition-all active:scale-[0.98]"
+              className="flex-1 py-3.5 bg-gradient-to-r from-brand-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-black font-black rounded-xl text-xs uppercase tracking-wider shadow-lg transition-all active:scale-[0.98] admin-focus"
             >
               {loading ? 'Saving...' : (eventToEdit ? 'Save Changes' : 'Create Event')}
             </button>

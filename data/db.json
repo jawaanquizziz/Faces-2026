@@ -16,6 +16,23 @@
       "rules": [],
       "price": 1600,
       "isLocked": false
+    },
+    {
+      "id": "s-athletics100mboys-2988",
+      "title": "Athletics 100m (Boys)",
+      "category": "sports",
+      "day": 2,
+      "type": "solo",
+      "date": "Day 2 - Aug 20",
+      "time": "8:30am - 9:00am",
+      "venue": "Agnels Athletic Turf",
+      "coordinators": [],
+      "maxParticipants": 12,
+      "registeredCount": 0,
+      "description": "",
+      "rules": [],
+      "price": 80,
+      "isLocked": false
     }
   ],
   "users": [

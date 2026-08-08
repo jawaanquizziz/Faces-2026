@@ -45,7 +45,10 @@ export async function POST(request: Request) {
       description: description || '',
       rules: Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(Boolean) : []),
       price: body.price !== undefined ? Number(body.price) : 150,
-      isLocked: body.isLocked !== undefined ? Boolean(body.isLocked) : false
+      isLocked: body.isLocked !== undefined ? Boolean(body.isLocked) : false,
+      maxTeamSize: body.maxTeamSize !== undefined ? Number(body.maxTeamSize) : (type === 'duo' ? 2 : type === 'team' ? 5 : 1),
+      maxSubstitutes: body.maxSubstitutes !== undefined ? Number(body.maxSubstitutes) : 0,
+      timeSlots: body.timeSlots || []
     };
 
     await saveEventToDb(newEvent);
