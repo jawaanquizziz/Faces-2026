@@ -59,17 +59,19 @@ export async function POST(request: Request) {
 
       const teamCode = user.registrationDetails[eventId].teamCode;
       if (teamCode) {
-        const teamObj = db.teams.find(t => t.teamCode === teamCode);
+        const teamObj = teams.find((t: any) => t.teamCode === teamCode);
         if (teamObj) {
           teamObj.paymentStatus = 'paid';
+          await saveTeamToDb(teamObj);
         }
         // Mark all members' registrations as paid & confirmed
-        db.users.forEach(u => {
+        for (const u of users) {
           if (u.registrationDetails?.[eventId]?.teamCode === teamCode) {
             u.registrationDetails[eventId].paymentStatus = 'paid';
             u.registrationDetails[eventId].status = 'confirmed';
+            await saveUserToDb(u);
           }
-        });
+        }
       }
     } else if (!isRegistering) {
       // Unregister
