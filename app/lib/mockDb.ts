@@ -64,6 +64,7 @@ export interface UserSession {
   phoneNo?: string;
   registeredEvents: string[];
   registrationDetails?: Record<string, EventRegistrationDetail>; // maps eventId -> registration data
+  lastLoginAt?: string;
 }
 
 export const INITIAL_EVENTS: EventItem[] = [];
@@ -126,9 +127,20 @@ export async function getEvents(): Promise<EventItem[]> {
   return res.json();
 }
 
+export function saveUserSession(user: UserSession): void {
+  if (!isClient) return;
+  const sessionStr = JSON.stringify(user);
+  try {
+    localStorage.setItem('faces_session', sessionStr);
+    sessionStorage.setItem('faces_session', sessionStr);
+  } catch (e) {
+    console.warn('Failed to save session:', e);
+  }
+}
+
 export function getUserSession(): UserSession | null {
   if (!isClient) return null;
-  const data = sessionStorage.getItem('faces_session');
+  const data = localStorage.getItem('faces_session') || sessionStorage.getItem('faces_session');
   return data ? JSON.parse(data) : null;
 }
 
@@ -149,9 +161,7 @@ export async function loginUser(rollNo: string, passwordEntered: string): Promis
   }
   
   const user = await res.json();
-  if (isClient) {
-    sessionStorage.setItem('faces_session', JSON.stringify(user));
-  }
+  saveUserSession(user);
   return user;
 }
 
@@ -175,14 +185,13 @@ export async function registerUser(
   }
   
   const user = await res.json();
-  if (isClient) {
-    sessionStorage.setItem('faces_session', JSON.stringify(user));
-  }
+  saveUserSession(user);
   return user;
 }
 
 export function logoutUser(): void {
   if (!isClient) return;
+  localStorage.removeItem('faces_session');
   sessionStorage.removeItem('faces_session');
 }
 

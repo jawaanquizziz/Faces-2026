@@ -35,71 +35,7 @@
       "isLocked": false
     }
   ],
-  "users": [
-    {
-      "fullName": "Jawaan",
-      "rollNo": "5024125",
-      "branch": "CSE/IT",
-      "email": "jawaan25fcrit@gmail.com",
-      "password": "JAW4125CSE/IT",
-      "registeredEvents": [
-        "s-basketballboys-9714"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "phoneNo": "9004845382",
-          "teamName": "Jawaan's Squad",
-          "teamCode": "88082",
-          "teammates": [],
-          "isLeader": true
-        }
-      }
-    },
-    {
-      "fullName": "Alison Pinto ",
-      "rollNo": "5024148",
-      "branch": "CSE/IT",
-      "email": "alisonpinto955@gmail.com",
-      "password": "ALI4148CSE/IT",
-      "registeredEvents": [
-        "s-basketballboys-9714"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "phoneNo": "9529420048",
-          "teamName": "Alison Team ",
-          "teamCode": "31484",
-          "status": "pending_acceptance",
-          "paymentStatus": "pending_members",
-          "teammates": [],
-          "substitutes": [],
-          "isLeader": true
-        }
-      }
-    },
-    {
-      "fullName": "test_user",
-      "rollNo": "6767609",
-      "branch": "ELECTRCAL",
-      "email": "teststudent@gmail.com",
-      "password": "TES7609ELECTRCAL!",
-      "registeredEvents": [
-        "s-basketballboys-9714"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "phoneNo": "909090976a78",
-          "teamName": "testteam",
-          "teamCode": "44309",
-          "status": "pending_acceptance",
-          "paymentStatus": "pending_members",
-          "teammates": [],
-          "substitutes": [],
-          "isLeader": true
-        }
-      }
-    }
-  ],
+  "users": [],
   "announcements": [],
   "teams": [
     {

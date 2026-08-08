@@ -62,10 +62,11 @@ export default function AuthPage() {
   };
 
   const generatePassword = (name: string, roll: string, br: string) => {
-    const namePart = name.replace(/\s+/g, '').slice(0, 3).toUpperCase();
-    const rollPart = roll.slice(-4).toUpperCase();
-    const branchPart = br.replace(/\s+/g, '').toUpperCase();
-    return `${namePart}${rollPart}${branchPart}!`;
+    const letter = name.replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase() || 'F';
+    const digits = roll.replace(/[^0-9]/g, '').slice(-3) || '123';
+    const paddedDigits = (digits + '123').slice(0, 3);
+    const spec = '!';
+    return `${letter}${paddedDigits}${spec}`;
   };
 
   const validatePassword = (pwd: string) => {

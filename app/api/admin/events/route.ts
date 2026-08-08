@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
-import { readDb, writeDb, saveEventToDb } from '../../../lib/db';
+import { getEventsFromDb, saveEventToDb, deleteEventFromDb } from '../../../lib/db';
 import { EventItem } from '../../../lib/mockDb';
-import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
 
 // POST: Create a new event
 export async function POST(request: Request) {
@@ -25,9 +24,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required event fields.' }, { status: 400 });
     }
 
-    const db = readDb();
-    
-    // Generate unique ID
     const newId = `${category[0]}-${title.toLowerCase().replace(/[^a-z0-9]/g, '')}-${Date.now().toString().slice(-4)}`;
 
     const newEvent: EventItem = {
@@ -68,15 +64,13 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Event ID is required for editing.' }, { status: 400 });
     }
 
-    const db = readDb();
-    const eventIndex = db.events.findIndex(e => e.id === id);
+    const events = await getEventsFromDb();
+    const existing = events.find(e => e.id === id);
 
-    if (eventIndex === -1) {
+    if (!existing) {
       return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
     }
 
-    // Preserve existing registeredCount
-    const existing = db.events[eventIndex];
     const updatedEvent: EventItem = {
       ...existing,
       ...updatedFields,
@@ -105,30 +99,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Event ID is required for deletion.' }, { status: 400 });
     }
 
-    const db = readDb();
-    const initialCount = db.events.length;
-    db.events = db.events.filter(e => e.id !== id);
-
-    if (db.events.length === initialCount) {
-      return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
-    }
-
-    // Also remove from user registered events
-    db.users = db.users.map(user => ({
-      ...user,
-      registeredEvents: user.registeredEvents.filter(eId => eId !== id)
-    }));
-
-    writeDb(db);
-
-    if (isSupabaseConfigured) {
-      try {
-        await supabaseAdmin.from('events').delete().eq('id', id);
-      } catch (err) {
-        console.error('Failed to delete event from Supabase:', err);
-      }
-    }
-
+    await deleteEventFromDb(id);
     return NextResponse.json({ success: true, message: 'Event deleted successfully.' });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to delete event' }, { status: 500 });

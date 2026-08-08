@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { EventItem, UserSession, Announcement, TeamItem } from './mockDb';
 import { supabaseAdmin, isSupabaseConfigured } from './supabase/admin';
+import { getCache, setCache, invalidateCache } from './redis';
 
 const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
 
@@ -29,26 +30,126 @@ function initDb() {
 
 export function readDb(): DbData {
   initDb();
-  const data = fs.readFileSync(DB_PATH, 'utf-8');
-  const parsed = JSON.parse(data);
-  return {
-    events: parsed.events || [],
-    users: parsed.users || [],
-    announcements: parsed.announcements || [],
-    teams: parsed.teams || []
-  };
+  try {
+    const data = fs.readFileSync(DB_PATH, 'utf-8');
+    const parsed = JSON.parse(data);
+    return {
+      events: parsed.events || [],
+      users: parsed.users || [],
+      announcements: parsed.announcements || [],
+      teams: parsed.teams || []
+    };
+  } catch (err) {
+    console.error('Error reading local file db:', err);
+    return { events: [], users: [], announcements: [], teams: [] };
+  }
 }
 
 export function writeDb(data: DbData) {
   initDb();
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+  } catch (err) {
+    console.error('Error writing to local file db:', err);
+  }
+}
+
+/**
+ * Automatically migrates/seeds any existing local db.json data to Supabase tables.
+ */
+let isSynced = false;
+export async function syncLocalDbToSupabase(): Promise<void> {
+  if (!isSupabaseConfigured || isSynced) return;
+  isSynced = true;
+
+  try {
+    const db = readDb();
+
+    // 1. Sync Users to `profiles` and `login_registrations`
+    for (const u of db.users || []) {
+      await supabaseAdmin.from('profiles').upsert({
+        full_name: u.fullName,
+        roll_no: u.rollNo,
+        branch: u.branch,
+        email: u.email,
+        phone_no: u.phoneNo || '',
+        password_hash: u.password || u.rollNo,
+        registered_events: u.registeredEvents || [],
+        registration_details: u.registrationDetails || {},
+        last_login_at: u.lastLoginAt || new Date().toISOString()
+      }, { onConflict: 'email' });
+
+      await supabaseAdmin.from('login_registrations').insert({
+        full_name: u.fullName,
+        roll_no: u.rollNo,
+        branch: u.branch,
+        email: u.email,
+        password: u.password || u.rollNo,
+        phone_no: u.phoneNo || '',
+        action_type: 'registration',
+        created_at: new Date().toISOString()
+      });
+    }
+
+    // 2. Sync Events to `events`
+    for (const e of db.events || []) {
+      await supabaseAdmin.from('events').upsert({
+        id: e.id,
+        title: e.title,
+        category: e.category,
+        day: e.day,
+        type: e.type,
+        date: e.date,
+        time: e.time,
+        venue: e.venue,
+        coordinators: e.coordinators || [],
+        max_participants: e.maxParticipants,
+        registered_count: e.registeredCount,
+        description: e.description || '',
+        rules: e.rules || [],
+        price: e.price || 0,
+        is_locked: e.isLocked || false
+      }, { onConflict: 'id' });
+    }
+
+    // 3. Sync Teams to `teams`
+    for (const t of db.teams || []) {
+      await supabaseAdmin.from('teams').upsert({
+        team_code: t.teamCode,
+        team_name: t.teamName,
+        event_id: t.eventId,
+        leader_email: t.leaderEmail,
+        leader_phone: t.leaderPhone,
+        payment_status: t.paymentStatus || 'pending_members',
+        members: t.members || [],
+        substitutes: t.substitutes || [],
+        created_at: t.createdAt || new Date().toISOString()
+      }, { onConflict: 'team_code' });
+    }
+
+    await invalidateCache('cache:users:all');
+    await invalidateCache('cache:events:all');
+    await invalidateCache('cache:teams:all');
+    console.log('Local db.json successfully synced into Supabase!');
+  } catch (err) {
+    console.error('Failed syncing local db to Supabase:', err);
+  }
 }
 
 // ==========================================================
-// SUPABASE HYBRID ASYNC DB HELPER FUNCTIONS
+// SUPABASE & REDIS HYBRID DB DATA ACCESS LAYER
 // ==========================================================
 
+// ----------------------------------------------------------
+// 1. EVENTS
+// ----------------------------------------------------------
 export async function getEventsFromDb(): Promise<EventItem[]> {
+  const cacheKey = 'cache:events:all';
+  const cachedEvents = await getCache<EventItem[]>(cacheKey);
+  if (cachedEvents) {
+    return cachedEvents;
+  }
+
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabaseAdmin
@@ -57,8 +158,8 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
         .order('category', { ascending: true })
         .order('day', { ascending: true });
 
-      if (!error && data) {
-        return data.map((row: any) => ({
+      if (!error && data && data.length > 0) {
+        const events: EventItem[] = data.map((row: any) => ({
           id: row.id,
           title: row.title,
           category: row.category,
@@ -72,69 +173,24 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
           registeredCount: row.registered_count,
           description: row.description,
           rules: row.rules || [],
-          price: row.price,
+          price: Number(row.price || 0),
           isLocked: row.is_locked || false
         }));
+
+        await setCache(cacheKey, events, 300); // 5 minutes TTL
+        return events;
+      }
+
+      // If Supabase table has 0 events, perform auto-sync from local db.json
+      if (!error && data && data.length === 0) {
+        await syncLocalDbToSupabase();
       }
     } catch (err) {
-      console.warn('Supabase fetch failed, falling back to local db:', err);
+      console.warn('Supabase events query failed, using local DB:', err);
     }
   }
 
   return readDb().events;
-}
-
-export async function getUsersFromDb(): Promise<UserSession[]> {
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabaseAdmin.from('profiles').select('*');
-      if (!error && data) {
-        return data.map((row: any) => ({
-          fullName: row.full_name,
-          rollNo: row.roll_no,
-          branch: row.branch,
-          email: row.email,
-          phoneNo: row.phone_no,
-          password: row.password_hash,
-          registeredEvents: row.registered_events || [],
-          registrationDetails: row.registration_details || {}
-        }));
-      }
-    } catch (err) {
-      console.warn('Supabase fetch users failed, falling back to local db:', err);
-    }
-  }
-
-  return readDb().users;
-}
-
-export async function saveUserToDb(user: UserSession): Promise<void> {
-  // Always update local file db as backup
-  const db = readDb();
-  const existingIdx = db.users.findIndex(u => u.email.toLowerCase() === user.email.toLowerCase());
-  if (existingIdx >= 0) {
-    db.users[existingIdx] = user;
-  } else {
-    db.users.push(user);
-  }
-  writeDb(db);
-
-  if (isSupabaseConfigured) {
-    try {
-      await supabaseAdmin.from('profiles').upsert({
-        full_name: user.fullName,
-        roll_no: user.rollNo,
-        branch: user.branch,
-        email: user.email,
-        phone_no: user.phoneNo,
-        password_hash: user.password,
-        registered_events: user.registeredEvents,
-        registration_details: user.registrationDetails
-      }, { onConflict: 'email' });
-    } catch (err) {
-      console.error('Failed to sync user to Supabase:', err);
-    }
-  }
 }
 
 export async function saveEventToDb(event: EventItem): Promise<void> {
@@ -170,14 +226,165 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
       console.error('Failed to sync event to Supabase:', err);
     }
   }
+
+  await invalidateCache('cache:events:all');
 }
 
+export async function deleteEventFromDb(id: string): Promise<void> {
+  const db = readDb();
+  db.events = db.events.filter(e => e.id !== id);
+  db.users = db.users.map(user => ({
+    ...user,
+    registeredEvents: (user.registeredEvents || []).filter(eId => eId !== id)
+  }));
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('events').delete().eq('id', id);
+    } catch (err) {
+      console.error('Failed to delete event from Supabase:', err);
+    }
+  }
+
+  await invalidateCache('cache:events:all');
+  await invalidateCache('cache:users:all');
+}
+
+// ----------------------------------------------------------
+// 2. USERS / PROFILES
+// ----------------------------------------------------------
+export async function getUsersFromDb(): Promise<UserSession[]> {
+  const cacheKey = 'cache:users:all';
+  const cachedUsers = await getCache<UserSession[]>(cacheKey);
+  if (cachedUsers) {
+    return cachedUsers;
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabaseAdmin.from('profiles').select('*');
+      if (!error && data && data.length > 0) {
+        const users: UserSession[] = data.map((row: any) => ({
+          fullName: row.full_name,
+          rollNo: row.roll_no,
+          branch: row.branch,
+          email: row.email,
+          phoneNo: row.phone_no,
+          password: row.password_hash,
+          registeredEvents: row.registered_events || [],
+          registrationDetails: row.registration_details || {},
+          lastLoginAt: row.last_login_at || null
+        }));
+
+        await setCache(cacheKey, users, 180); // 3 minutes TTL
+        return users;
+      }
+
+      // If Supabase table has 0 users, auto-sync from local db.json
+      if (!error && data && data.length === 0) {
+        await syncLocalDbToSupabase();
+      }
+    } catch (err) {
+      console.warn('Supabase fetch users failed, using local DB:', err);
+    }
+  }
+
+  return readDb().users;
+}
+
+export async function saveUserToDb(user: UserSession): Promise<void> {
+  const db = readDb();
+  const existingIdx = db.users.findIndex(u => u.email.toLowerCase() === user.email.toLowerCase());
+  if (existingIdx >= 0) {
+    db.users[existingIdx] = user;
+  } else {
+    db.users.push(user);
+  }
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      const { error } = await supabaseAdmin.from('profiles').upsert({
+        full_name: user.fullName,
+        roll_no: user.rollNo,
+        branch: user.branch,
+        email: user.email,
+        phone_no: user.phoneNo,
+        password_hash: user.password,
+        registered_events: user.registeredEvents,
+        registration_details: user.registrationDetails,
+        last_login_at: user.lastLoginAt || new Date().toISOString()
+      }, { onConflict: 'email' });
+
+      if (error) {
+        console.error('Supabase profile sync error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to sync user to Supabase:', err);
+    }
+  }
+
+  await invalidateCache('cache:users:all');
+}
+
+export async function deleteUserFromDb(email: string): Promise<void> {
+  const emailLower = email.toLowerCase();
+  const db = readDb();
+  db.users = (db.users || []).filter(u => u.email.toLowerCase() !== emailLower);
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('profiles').delete().eq('email', emailLower);
+      await supabaseAdmin.from('login_registrations').delete().eq('email', emailLower);
+      await supabaseAdmin.from('event_registrations').delete().eq('user_email', emailLower);
+    } catch (err) {
+      console.error('Failed to delete user from Supabase:', err);
+    }
+  }
+
+  await invalidateCache('cache:users:all');
+}
+
+export async function saveToLoginRegistrations(user: UserSession, actionType: 'registration' | 'login' = 'registration'): Promise<void> {
+  if (isSupabaseConfigured) {
+    try {
+      const { error } = await supabaseAdmin.from('login_registrations').insert({
+        full_name: user.fullName,
+        roll_no: user.rollNo,
+        branch: user.branch,
+        email: user.email,
+        password: user.password || user.rollNo,
+        phone_no: user.phoneNo || '',
+        action_type: actionType,
+        created_at: new Date().toISOString()
+      });
+
+      if (error) {
+        console.error('Supabase login_registrations sync error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to sync to login_registrations:', err);
+    }
+  }
+}
+
+// ----------------------------------------------------------
+// 3. TEAMS
+// ----------------------------------------------------------
 export async function getTeamsFromDb(): Promise<TeamItem[]> {
+  const cacheKey = 'cache:teams:all';
+  const cachedTeams = await getCache<TeamItem[]>(cacheKey);
+  if (cachedTeams) {
+    return cachedTeams;
+  }
+
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabaseAdmin.from('teams').select('*');
       if (!error && data) {
-        return data.map((row: any) => ({
+        const teams: TeamItem[] = data.map((row: any) => ({
           teamCode: row.team_code,
           teamName: row.team_name,
           eventId: row.event_id,
@@ -188,11 +395,15 @@ export async function getTeamsFromDb(): Promise<TeamItem[]> {
           substitutes: row.substitutes || [],
           createdAt: row.created_at
         }));
+
+        await setCache(cacheKey, teams, 180);
+        return teams;
       }
     } catch (err) {
-      console.warn('Supabase fetch teams failed, falling back to local db:', err);
+      console.warn('Supabase fetch teams failed, using local DB:', err);
     }
   }
+
   return readDb().teams || [];
 }
 
@@ -224,4 +435,89 @@ export async function saveTeamToDb(team: TeamItem): Promise<void> {
       console.error('Failed to sync team to Supabase:', err);
     }
   }
+
+  await invalidateCache('cache:teams:all');
+}
+
+// ----------------------------------------------------------
+// 4. ANNOUNCEMENTS
+// ----------------------------------------------------------
+export async function getAnnouncementsFromDb(): Promise<Announcement[]> {
+  const cacheKey = 'cache:announcements:all';
+  const cachedAnnouncements = await getCache<Announcement[]>(cacheKey);
+  if (cachedAnnouncements) {
+    return cachedAnnouncements;
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        const announcements: Announcement[] = data.map((a: any) => ({
+          id: a.id,
+          title: a.title,
+          time: a.date || 'Recently',
+          type: a.priority === 'high' ? 'urgent' : (a.priority === 'medium' ? 'highlight' : 'info')
+        }));
+
+        await setCache(cacheKey, announcements, 300);
+        return announcements;
+      }
+    } catch (err) {
+      console.warn('Supabase fetch announcements failed, using local DB:', err);
+    }
+  }
+
+  return readDb().announcements || [];
+}
+
+export async function saveAnnouncementToDb(announcement: Announcement): Promise<void> {
+  const db = readDb();
+  if (!db.announcements) db.announcements = [];
+  const idx = db.announcements.findIndex(a => a.id === announcement.id);
+  if (idx >= 0) {
+    db.announcements[idx] = announcement;
+  } else {
+    db.announcements.unshift(announcement);
+  }
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('announcements').upsert({
+        id: announcement.id,
+        title: announcement.title,
+        content: announcement.title,
+        date: announcement.time || 'Just now',
+        priority: announcement.type === 'urgent' ? 'high' : (announcement.type === 'highlight' ? 'medium' : 'low'),
+        category: announcement.type || 'general'
+      }, { onConflict: 'id' });
+    } catch (err) {
+      console.error('Failed to sync announcement to Supabase:', err);
+    }
+  }
+
+  await invalidateCache('cache:announcements:all');
+}
+
+export async function deleteAnnouncementFromDb(id: string): Promise<void> {
+  const db = readDb();
+  if (db.announcements) {
+    db.announcements = db.announcements.filter(a => a.id !== id);
+    writeDb(db);
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('announcements').delete().eq('id', id);
+    } catch (err) {
+      console.error('Failed to delete announcement from Supabase:', err);
+    }
+  }
+
+  await invalidateCache('cache:announcements:all');
 }

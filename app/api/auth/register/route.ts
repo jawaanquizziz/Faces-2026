@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getUsersFromDb, saveUserToDb } from '../../../lib/db';
+import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 import { UserSession } from '../../../lib/mockDb';
+import { sendWelcomeEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -52,6 +53,16 @@ export async function POST(request: Request) {
     };
 
     await saveUserToDb(newUser);
+    await saveToLoginRegistrations(newUser, 'registration');
+
+    // Trigger sending welcome credentials email
+    sendWelcomeEmail({
+      to: newUser.email,
+      fullName: newUser.fullName,
+      rollNo: newUser.rollNo,
+      branch: newUser.branch,
+      password: newUser.password || password
+    }).catch(err => console.error('Failed sending welcome email in background:', err));
 
     return NextResponse.json(newUser);
   } catch (error: any) {

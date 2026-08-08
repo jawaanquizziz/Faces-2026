@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
-import { readDb } from '../../lib/db';
+import { getUsersFromDb } from '../../lib/db';
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q')?.trim().toLowerCase() || '';
 
-    const db = readDb();
+    const users = await getUsersFromDb();
     
     // Map registered users safely without passwords
-    const students = (db.users || []).map((u) => ({
+    const students = (users || []).map((u) => ({
       fullName: u.fullName,
       rollNo: u.rollNo,
       branch: u.branch,

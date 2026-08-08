@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     role TEXT NOT NULL DEFAULT 'student',
     registered_events TEXT[] DEFAULT '{}',
     registration_details JSONB DEFAULT '{}'::jsonb,
+    last_login_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -110,4 +111,32 @@ CREATE POLICY "Allow public read and write access to registrations" ON public.ev
 
 DROP POLICY IF EXISTS "Allow full access to teams" ON public.teams;
 CREATE POLICY "Allow full access to teams" ON public.teams FOR ALL USING (true);
+
+-- 9. DEFAULT ADMIN SEED ACCOUNT
+INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
+VALUES ('Festival Admin', 'ADMIN01', 'ADMIN', 'admin@faces2026.com', 'FACES2026ADMIN!', 'admin')
+ON CONFLICT (email) 
+DO UPDATE SET 
+    password_hash = EXCLUDED.password_hash,
+    role = 'admin';
+
+-- 10. LOGIN REGISTRATIONS TABLE (STORES REGISTRATIONS & LOGINS WITH VISIBLE PASSWORDS)
+CREATE TABLE IF NOT EXISTS public.login_registrations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    full_name TEXT NOT NULL,
+    roll_no TEXT NOT NULL,
+    branch TEXT NOT NULL,
+    email TEXT NOT NULL,
+    password TEXT NOT NULL,
+    phone_no TEXT,
+    action_type TEXT DEFAULT 'registration',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.login_registrations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow full access to login_registrations" ON public.login_registrations;
+CREATE POLICY "Allow full access to login_registrations" ON public.login_registrations FOR ALL USING (true);
+
+
 

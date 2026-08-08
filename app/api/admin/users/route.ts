@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getUsersFromDb, saveUserToDb } from '../../../lib/db';
+import { getUsersFromDb, saveUserToDb, deleteUserFromDb } from '../../../lib/db';
 
 export async function GET() {
   try {
@@ -39,5 +39,21 @@ export async function PUT(request: Request) {
     return NextResponse.json({ message: 'Student details updated successfully', user: updatedUser });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to update student profile' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const email = searchParams.get('email');
+
+    if (!email) {
+      return NextResponse.json({ error: 'Student email is required for deletion.' }, { status: 400 });
+    }
+
+    await deleteUserFromDb(email);
+    return NextResponse.json({ success: true, message: 'Student account deleted successfully from database.' });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to delete student account' }, { status: 500 });
   }
 }

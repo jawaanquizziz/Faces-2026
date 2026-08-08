@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getUsersFromDb } from '../../../lib/db';
+import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 
 export async function POST(request: Request) {
   try {
@@ -33,6 +33,11 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Invalid credentials. Check your Roll No. and password!' }, { status: 401 });
     }
+
+    // Record login timestamp and persist login event to Supabase & Redis cache
+    user.lastLoginAt = new Date().toISOString();
+    await saveUserToDb(user);
+    await saveToLoginRegistrations(user, 'login');
 
     return NextResponse.json(user);
   } catch (error: any) {
