@@ -1,38 +1,23 @@
 {
   "events": [
     {
-      "id": "s-basketballboys-9714",
+      "id": "s-basketballboys-0000",
       "title": "Basketball (Boys)",
       "category": "sports",
       "day": 1,
       "type": "team",
       "date": "Day 1 - Aug 19",
-      "time": "9:00 a.m.  - 2:00 p.m.",
+      "time": "8:30 am - 02:00 pm",
       "venue": "Agnels’s Basketball Court",
       "coordinators": [],
       "maxParticipants": 5,
-      "registeredCount": 5,
-      "description": "",
-      "rules": [],
-      "price": 1600,
-      "isLocked": false
-    },
-    {
-      "id": "s-athletics100mboys-2988",
-      "title": "Athletics 100m (Boys)",
-      "category": "sports",
-      "day": 2,
-      "type": "solo",
-      "date": "Day 2 - Aug 20",
-      "time": "8:30am - 9:00am",
-      "venue": "Agnels Athletic Turf",
-      "coordinators": [],
-      "maxParticipants": 12,
       "registeredCount": 0,
       "description": "",
       "rules": [],
-      "price": 80,
-      "isLocked": false
+      "price": 1600,
+      "isLocked": false,
+      "maxTeamSize": 5,
+      "maxSubstitutes": 0
     }
   ],
   "users": [
@@ -53,33 +38,8 @@
       "email": "test1@gmail.com",
       "phoneNo": "",
       "password": "T679!",
-      "registeredEvents": [
-        "s-basketballboys-9714",
-        "s-athletics100mboys-2988"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "status": "pending_acceptance",
-          "phoneNo": "3030302211",
-          "isLeader": true,
-          "teamCode": "85712",
-          "teamName": "Thunder strikers",
-          "teammates": [
-            {
-              "name": "test 2",
-              "email": "test2@gmail.com",
-              "rollNo": "988343"
-            }
-          ],
-          "substitutes": [],
-          "paymentStatus": "pending_members"
-        },
-        "s-athletics100mboys-2988": {
-          "phoneNo": "9994218659",
-          "status": "confirmed",
-          "paymentStatus": "paid"
-        }
-      },
+      "registeredEvents": [],
+      "registrationDetails": {},
       "lastLoginAt": "2026-08-08T22:12:03.191+00:00"
     },
     {
@@ -89,20 +49,8 @@
       "email": "test2@gmail.com",
       "phoneNo": null,
       "password": "T343!",
-      "registeredEvents": [
-        "s-basketballboys-9714"
-      ],
-      "registrationDetails": {
-        "s-basketballboys-9714": {
-          "phoneNo": "23432435532",
-          "teamName": "Thunder strikers",
-          "teamCode": "85712",
-          "status": "pending_acceptance",
-          "paymentStatus": "ready_for_payment",
-          "teammates": [],
-          "isLeader": false
-        }
-      },
+      "registeredEvents": [],
+      "registrationDetails": {},
       "lastLoginAt": "2026-08-08T22:10:21.485+00:00"
     },
     {
@@ -116,178 +64,5 @@
     }
   ],
   "announcements": [],
-  "teams": [
-    {
-      "teamCode": "88082",
-      "teamName": "Jawaan's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "jawaan25fcrit@gmail.com",
-      "leaderPhone": "9004845382",
-      "members": [
-        {
-          "name": "Jawaan",
-          "rollNo": "5024125",
-          "email": "jawaan25fcrit@gmail.com"
-        }
-      ],
-      "createdAt": "2026-08-07T17:59:32.187Z"
-    },
-    {
-      "teamCode": "44735",
-      "teamName": "Alison Pinto 's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9529420048",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T08:28:19.070Z"
-    },
-    {
-      "teamCode": "61837",
-      "teamName": "Alison Pinto 's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9004845382",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T08:38:20.976Z"
-    },
-    {
-      "teamCode": "91593",
-      "teamName": "Alison Pinto 's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9004845382",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T08:39:39.374Z"
-    },
-    {
-      "teamCode": "31996",
-      "teamName": "Alison Pinto 's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9004845382",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T08:46:36.931Z"
-    },
-    {
-      "teamCode": "62707",
-      "teamName": "Alison's Super Team",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9529420048",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "createdAt": "2026-08-08T08:48:37.691Z"
-    },
-    {
-      "teamCode": "47308",
-      "teamName": "Alison Pinto 's Squad",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9529420048",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T10:21:58.977Z"
-    },
-    {
-      "teamCode": "31484",
-      "teamName": "Alison Team ",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "alisonpinto955@gmail.com",
-      "leaderPhone": "9529420048",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "Alison Pinto ",
-          "rollNo": "5024148",
-          "email": "alisonpinto955@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T10:28:36.498Z"
-    },
-    {
-      "teamCode": "44309",
-      "teamName": "testteam",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "teststudent@gmail.com",
-      "leaderPhone": "909090976a78",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "test_user",
-          "rollNo": "6767609",
-          "email": "teststudent@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T11:02:24.740Z"
-    },
-    {
-      "teamCode": "85712",
-      "teamName": "Thunder strikers",
-      "eventId": "s-basketballboys-9714",
-      "leaderEmail": "test1@gmail.com",
-      "leaderPhone": "3030302211",
-      "paymentStatus": "pending_members",
-      "members": [
-        {
-          "name": "test user",
-          "email": "test1@gmail.com",
-          "rollNo": "9085679"
-        },
-        {
-          "name": "test 2",
-          "rollNo": "988343",
-          "email": "test2@gmail.com"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-08T22:08:41.435+00:00"
-    }
-  ]
+  "teams": []
 }

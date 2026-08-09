@@ -254,11 +254,17 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(113, 113, 122, 0.35);
 }
 
-/* Print Optimization for Admin Roster Reports */
+/* Print Optimization for Admin Roster Reports & PDF Attendance Sheets */
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
+    font-family: Arial, sans-serif !important;
+    padding: 0 !important;
   }
   .no-print {
     display: none !important;
@@ -266,10 +272,28 @@ h1, h2, h3, h4, h5, h6 {
   .print-only {
     display: block !important;
   }
-  .admin-card {
-    background: #ffffff !important;
-    border: 1px solid #cccccc !important;
+  .admin-card, div {
     box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    font-size: 11px !important;
+  }
+  th, td {
+    border: 1px solid #333333 !important;
+    padding: 6px 8px !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+  th {
+    background-color: #f3f4f6 !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+  }
+  span, p, h1, h2, h3, td {
     color: #000000 !important;
   }
 }

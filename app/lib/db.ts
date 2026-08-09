@@ -164,7 +164,7 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
         .order('category', { ascending: true })
         .order('day', { ascending: true });
 
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         const events: EventItem[] = data.map((row: any) => ({
           id: row.id,
           title: row.title,
@@ -185,11 +185,6 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
 
         await setCache(cacheKey, events, 300); // 5 minutes TTL
         return events;
-      }
-
-      // If Supabase table has 0 events, perform auto-sync from local db.json
-      if (!error && data && data.length === 0) {
-        await syncLocalDbToSupabase();
       }
     } catch (err) {
       console.warn('Supabase events query failed, using local DB:', err);
@@ -250,23 +245,55 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
 
 export async function deleteEventFromDb(id: string): Promise<void> {
   const db = readDb();
-  db.events = db.events.filter(e => e.id !== id);
-  db.users = db.users.map(user => ({
-    ...user,
-    registeredEvents: (user.registeredEvents || []).filter(eId => eId !== id)
-  }));
+  db.events = (db.events || []).filter(e => e.id !== id);
+  db.teams = (db.teams || []).filter(t => t.eventId !== id);
+  db.users = (db.users || []).map(user => {
+    const updatedDetails = { ...(user.registrationDetails || {}) };
+    delete updatedDetails[id];
+    return {
+      ...user,
+      registeredEvents: (user.registeredEvents || []).filter(eId => eId !== id),
+      registrationDetails: updatedDetails
+    };
+  });
   writeDb(db);
 
   if (isSupabaseConfigured) {
     try {
+      // 1. Delete from events table
       await supabaseAdmin.from('events').delete().eq('id', id);
+      
+      // 2. Delete from event_registrations table
+      await supabaseAdmin.from('event_registrations').delete().eq('event_id', id);
+      
+      // 3. Delete from teams table
+      await supabaseAdmin.from('teams').delete().eq('event_id', id);
+
+      // 4. Update profiles in Supabase to remove the event from user profile
+      const { data: profiles } = await supabaseAdmin.from('profiles').select('*');
+      if (profiles && profiles.length > 0) {
+        for (const p of profiles) {
+          const registeredEvents: string[] = p.registered_events || [];
+          const registrationDetails: Record<string, any> = p.registration_details || {};
+          if (registeredEvents.includes(id) || registrationDetails[id]) {
+            const newEvents = registeredEvents.filter(eId => eId !== id);
+            const newDetails = { ...registrationDetails };
+            delete newDetails[id];
+            await supabaseAdmin.from('profiles').update({
+              registered_events: newEvents,
+              registration_details: newDetails
+            }).eq('email', p.email);
+          }
+        }
+      }
     } catch (err) {
-      console.error('Failed to delete event from Supabase:', err);
+      console.error('Failed to delete event and related records from Supabase:', err);
     }
   }
 
   await invalidateCache('cache:events:all');
   await invalidateCache('cache:users:all');
+  await invalidateCache('cache:teams:all');
 }
 
 // ----------------------------------------------------------
@@ -561,6 +588,52 @@ export async function saveTeamToDb(team: TeamItem): Promise<void> {
   }
 
   await invalidateCache('cache:teams:all');
+}
+
+export async function addPlayerToTeamInDb(
+  teamCode: string,
+  player: { name: string; rollNo: string; email?: string },
+  isSubstitute: boolean = false
+): Promise<TeamItem> {
+  const teams = await getTeamsFromDb();
+  const team = teams.find(t => t.teamCode === teamCode);
+  if (!team) {
+    throw new Error(`Team with code "${teamCode}" not found.`);
+  }
+
+  if (isSubstitute) {
+    if (!team.substitutes) team.substitutes = [];
+    if (!team.substitutes.some(s => s.rollNo.toUpperCase() === player.rollNo.toUpperCase())) {
+      team.substitutes.push(player);
+    }
+  } else {
+    if (!team.members.some(m => m.rollNo.toUpperCase() === player.rollNo.toUpperCase())) {
+      team.members.push(player);
+    }
+  }
+
+  await saveTeamToDb(team);
+  return team;
+}
+
+export async function removePlayerFromTeamInDb(
+  teamCode: string,
+  rollNo: string
+): Promise<TeamItem> {
+  const teams = await getTeamsFromDb();
+  const team = teams.find(t => t.teamCode === teamCode);
+  if (!team) {
+    throw new Error(`Team with code "${teamCode}" not found.`);
+  }
+
+  const cleanRoll = rollNo.trim().toUpperCase();
+  team.members = team.members.filter(m => m.rollNo.trim().toUpperCase() !== cleanRoll);
+  if (team.substitutes) {
+    team.substitutes = team.substitutes.filter(s => s.rollNo.trim().toUpperCase() !== cleanRoll);
+  }
+
+  await saveTeamToDb(team);
+  return team;
 }
 
 // ----------------------------------------------------------

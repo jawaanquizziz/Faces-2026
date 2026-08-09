@@ -318,25 +318,23 @@ export default function AdminEventModal({
                 </p>
               </div>
 
-              {category === 'sports' && (
-                <div className="border-t border-zinc-800/80 pt-3">
-                  <label htmlFor="event-substitutes-input" className="text-emerald-400 font-bold block text-xs uppercase tracking-wider">
-                    Substitute Bench Players (Sports Only)
-                  </label>
-                  <input
-                    id="event-substitutes-input"
-                    type="number"
-                    value={maxSubstitutes}
-                    onChange={e => setMaxSubstitutes(Number(e.target.value))}
-                    min={0}
-                    max={10}
-                    className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white admin-focus font-mono font-bold mt-1"
-                  />
-                  <p className="text-[11px] text-zinc-400 mt-1">
-                    Number of optional substitute bench players allowed per sports team.
-                  </p>
-                </div>
-              )}
+              <div className="border-t border-zinc-800/80 pt-3">
+                <label htmlFor="event-substitutes-input" className="text-emerald-400 font-bold block text-xs uppercase tracking-wider">
+                  Substitute Bench Players
+                </label>
+                <input
+                  id="event-substitutes-input"
+                  type="number"
+                  value={maxSubstitutes}
+                  onChange={e => setMaxSubstitutes(Number(e.target.value))}
+                  min={0}
+                  max={10}
+                  className="w-full bg-[#121318] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white admin-focus font-mono font-bold mt-1"
+                />
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  Number of optional substitute bench players allowed per team/duo entry.
+                </p>
+              </div>
             </div>
           )}
 

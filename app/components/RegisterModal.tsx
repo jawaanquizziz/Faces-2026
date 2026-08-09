@@ -43,6 +43,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   
   // Team details for Duo / Team events
   const [teamName, setTeamName] = useState('');
+  const [mainTeammates, setMainTeammates] = useState<{ name: string; rollNo: string }[]>([]);
   const [substitutes, setSubstitutes] = useState<{ name: string; rollNo: string }[]>([]);
 
   // Team registration modes: 'create_team' vs 'join_team'
@@ -53,6 +54,55 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Live Student Search & Autocomplete state
+  const [studentSuggestions, setStudentSuggestions] = useState<Array<{ fullName: string; rollNo: string; branch: string; email: string }>>([]);
+  const [searchTarget, setSearchTarget] = useState<{ type: 'main' | 'sub'; index: number } | null>(null);
+
+  const fetchStudentSuggestions = async (query: string, type: 'main' | 'sub', index: number) => {
+    if (!query || query.trim().length < 2) {
+      setStudentSuggestions([]);
+      setSearchTarget(null);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}`);
+      if (res.ok) {
+        const data = await res.json();
+        setStudentSuggestions(data.slice(0, 5));
+        setSearchTarget({ type, index });
+      }
+    } catch (e) {
+      setStudentSuggestions([]);
+      setSearchTarget(null);
+    }
+  };
+
+  const selectStudentSuggestion = (student: { fullName: string; rollNo: string; branch: string; email: string }) => {
+    if (!searchTarget) return;
+
+    if (event?.category === 'sports' && user?.branch) {
+      if (student.branch.trim().toUpperCase() !== user.branch.trim().toUpperCase()) {
+        setError(`Department Restriction: ${student.fullName} belongs to ${student.branch}. For sports events, only ${user.branch} department players can be added.`);
+        setStudentSuggestions([]);
+        setSearchTarget(null);
+        return;
+      }
+    }
+
+    if (searchTarget.type === 'main') {
+      const updated = [...mainTeammates];
+      updated[searchTarget.index] = { name: student.fullName, rollNo: student.rollNo };
+      setMainTeammates(updated);
+    } else {
+      const updated = [...substitutes];
+      updated[searchTarget.index] = { name: student.fullName, rollNo: student.rollNo };
+      setSubstitutes(updated);
+    }
+
+    setStudentSuggestions([]);
+    setSearchTarget(null);
+  };
 
   // Bill / Receipt Modal states
   const [showBillReceipt, setShowBillReceipt] = useState(false);
@@ -70,7 +120,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         setRollNo(user.rollNo || '');
         setBranch(user.branch || '');
         setPhoneNo(user.phoneNo || '');
-        setTeamName('');
+        setTeamName(event.category === 'sports' ? (user.branch || '') : '');
         setRegistrationMode('create_team');
         setTeamCodeToJoin('');
         setJoinTeamInfo(null);
@@ -82,11 +132,15 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         setRegistrationSuccess(false);
         setCreatedTeamCode(null);
 
-        // Initialize substitutes if sports event with substitutes
-        if (event.category === 'sports' && event.type !== 'solo' && (event.maxSubstitutes || 0) > 0) {
-          const subCount = event.maxSubstitutes || 0;
+        // Initialize main teammates and substitutes
+        if (event.type !== 'solo') {
+          const mainCount = event.type === 'duo' ? 1 : Math.max(1, (event.maxTeamSize || 5) - 1);
+          setMainTeammates(Array.from({ length: mainCount }, () => ({ name: '', rollNo: '' })));
+
+          const subCount = event.maxSubstitutes !== undefined ? event.maxSubstitutes : (event.category === 'sports' ? 3 : 0);
           setSubstitutes(Array.from({ length: subCount }, () => ({ name: '', rollNo: '' })));
         } else {
+          setMainTeammates([]);
           setSubstitutes([]);
         }
         setHasInitialized(true);
@@ -138,6 +192,12 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
   if (!isOpen || !event) return null;
 
+  const handleMainTeammateChange = (index: number, field: 'name' | 'rollNo', value: string) => {
+    const updated = [...mainTeammates];
+    updated[index][field] = value;
+    setMainTeammates(updated);
+  };
+
   const handleSubstituteChange = (index: number, field: 'name' | 'rollNo', value: string) => {
     const updated = [...substitutes];
     updated[index][field] = value;
@@ -172,8 +232,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
           return;
         }
       } else {
-        if (!teamName.trim()) {
-          setError('Please enter a Team Name.');
+        const effectiveTeamName = event.category === 'sports' ? (branch.trim() || teamName.trim()) : teamName.trim();
+        if (!effectiveTeamName) {
+          setError(event.category === 'sports' ? 'Please enter your Branch.' : 'Please enter a Team Name.');
           return;
         }
       }
@@ -183,12 +244,15 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       setLoading(true);
       
       const isSolo = event.type === 'solo';
+      const effectiveTeamName = event.category === 'sports' ? (branch.trim() || teamName.trim()) : teamName.trim();
+      const validMainTeammates = mainTeammates.filter(s => s.name.trim() && s.rollNo.trim());
       const validSubstitutes = substitutes.filter(s => s.name.trim() && s.rollNo.trim());
 
       const registrationDetail: EventRegistrationDetail = {
         phoneNo,
-        teamName: !isSolo ? teamName : undefined,
+        teamName: !isSolo ? effectiveTeamName : undefined,
         status: 'confirmed',
+        teammates: !isSolo && registrationMode === 'create_team' ? validMainTeammates : undefined,
         substitutes: !isSolo && registrationMode === 'create_team' ? validSubstitutes : undefined
       };
 
@@ -409,6 +473,11 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                           Code must be exactly 5 digits. Currently: {teamCodeToJoin.length}/5
                         </span>
                       )}
+                      {event.category === 'sports' && (
+                        <span className="text-[10px] text-amber-400 font-semibold block mt-1 font-sans">
+                          Department Security Rule: You can only join a sports team belonging to your department ({user.branch}).
+                        </span>
+                      )}
                     </div>
 
                     {teamCodeToJoin.length === 5 && joinTeamInfo && (
@@ -454,16 +523,24 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 mb-6 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
                     <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-2 mb-0.5 select-none font-mono">
                       <FlagIcon className="w-4 h-4 text-brand-gold" />
-                      Team Name *
+                      {event.category === 'sports' ? 'Sports Branch (Team Name) *' : 'Team Name *'}
                     </label>
                     <input
                       type="text"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      placeholder="e.g. Thunder Strikers"
+                      value={event.category === 'sports' ? (branch || teamName) : teamName}
+                      onChange={(e) => {
+                        setTeamName(e.target.value);
+                        if (event.category === 'sports') setBranch(e.target.value);
+                      }}
+                      placeholder={event.category === 'sports' ? "e.g. CSE / ECE / MECH" : "e.g. Thunder Strikers"}
                       className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500"
                       required
                     />
+                    {event.category === 'sports' && (
+                      <p className="text-[10px] text-emerald-400 font-medium mt-1">
+                        Note: For sports events, your team represents your Branch.
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -558,36 +635,134 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   </div>
                 </div>
 
-                {/* SUBSTITUTES FOR SPORTS EVENTS */}
-                {event.category === 'sports' && event.type !== 'solo' && registrationMode === 'create_team' && (event.maxSubstitutes || 0) > 0 && (
+                {/* 1. MAIN PLAYING TEAMMATES (Playing Squad) */}
+                {event.type !== 'solo' && registrationMode === 'create_team' && mainTeammates.length > 0 && (
                   <div className="space-y-4 pt-4 border-t border-zinc-900">
-                    <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 font-outfit flex items-center gap-2">
-                      <UsersIcon className="w-4 h-4 text-emerald-400" />
-                      Substitute Players (Optional - Max {event.maxSubstitutes})
-                    </h4>
+                    <div className="flex justify-between items-center">
+                      <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-gold font-outfit flex items-center gap-2">
+                        <UsersIcon className="w-4 h-4 text-brand-gold" />
+                        Main Playing Squad ({mainTeammates.length + 1} Players: You + {mainTeammates.length} Teammates)
+                      </h4>
+                      <span className="text-[10px] font-mono text-zinc-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-lg font-bold">
+                        5 Playing Members
+                      </span>
+                    </div>
 
-                    <div className="space-y-3.5">
-                      {substitutes.map((sub, idx) => (
-                        <div key={idx} className="bg-[#111c17]/60 border border-emerald-950 p-4.5 rounded-2xl space-y-3">
-                          <span className="text-[10px] text-emerald-400 font-bold uppercase font-mono tracking-wider block">
-                            Substitute Player {idx + 1}
+                    <div className="space-y-3">
+                      {mainTeammates.map((tm, idx) => (
+                        <div key={idx} className="bg-zinc-950/60 border border-zinc-900 p-4 rounded-2xl space-y-2.5 relative">
+                          <span className="text-[10px] text-amber-400 font-bold uppercase font-mono tracking-wider block">
+                            Main Playing Player {idx + 2} (Teammate {idx + 1})
                           </span>
-                          <div className="grid grid-cols-2 gap-3.5">
+                          <div className="grid grid-cols-2 gap-3">
+                            <input
+                              type="text"
+                              value={tm.name}
+                              onChange={(e) => {
+                                handleMainTeammateChange(idx, 'name', e.target.value);
+                                fetchStudentSuggestions(e.target.value, 'main', idx);
+                              }}
+                              placeholder="Teammate Full Name"
+                              className="bg-black/50 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-400 font-medium"
+                            />
+                            <input
+                              type="text"
+                              value={tm.rollNo}
+                              onChange={(e) => {
+                                handleMainTeammateChange(idx, 'rollNo', e.target.value);
+                                fetchStudentSuggestions(e.target.value, 'main', idx);
+                              }}
+                              placeholder="Roll Number"
+                              className="bg-black/50 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white uppercase font-mono outline-none focus:border-amber-400"
+                            />
+                          </div>
+
+                          {/* Autocomplete Suggestions */}
+                          {searchTarget?.type === 'main' && searchTarget?.index === idx && studentSuggestions.length > 0 && (
+                            <div className="absolute left-4 right-4 z-20 mt-1 bg-zinc-900 border border-amber-500/40 rounded-xl p-2 shadow-2xl space-y-1">
+                              <span className="text-[9px] font-black uppercase text-amber-400 font-mono px-2 block">
+                                Registered Student Database Match (Click to Auto-fill):
+                              </span>
+                              {studentSuggestions.map((s, sIdx) => (
+                                <button
+                                  type="button"
+                                  key={sIdx}
+                                  onClick={() => selectStudentSuggestion(s)}
+                                  className="w-full text-left p-2 hover:bg-zinc-800 rounded-lg text-xs flex justify-between items-center transition-colors"
+                                >
+                                  <span className="font-bold text-white">{s.fullName}</span>
+                                  <span className="font-mono text-amber-300 text-[11px]">{s.rollNo} ({s.branch})</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. BENCH SUBSTITUTES (Reserve Substitutes Squad) */}
+                {event.type !== 'solo' && registrationMode === 'create_team' && substitutes.length > 0 && (
+                  <div className="space-y-4 pt-4 border-t border-zinc-900">
+                    <div className="flex justify-between items-center">
+                      <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 font-outfit flex items-center gap-2">
+                        <UsersIcon className="w-4 h-4 text-emerald-400" />
+                        Bench Substitutes ({substitutes.length} Reserve Players)
+                      </h4>
+                      <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg font-bold">
+                        3 Bench Substitutes
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {substitutes.map((sub, idx) => (
+                        <div key={idx} className="bg-[#0b1410]/80 border border-emerald-950 p-4 rounded-2xl space-y-2.5 relative">
+                          <span className="text-[10px] text-emerald-400 font-bold uppercase font-mono tracking-wider block">
+                            Bench Substitute {idx + 1}
+                          </span>
+                          <div className="grid grid-cols-2 gap-3">
                             <input
                               type="text"
                               value={sub.name}
-                              onChange={(e) => handleSubstituteChange(idx, 'name', e.target.value)}
+                              onChange={(e) => {
+                                handleSubstituteChange(idx, 'name', e.target.value);
+                                fetchStudentSuggestions(e.target.value, 'sub', idx);
+                              }}
                               placeholder="Substitute Name"
-                              className="bg-[#0a120e] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white outline-none focus:border-emerald-400/80"
+                              className="bg-[#050a07] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-400 font-medium"
                             />
                             <input
                               type="text"
                               value={sub.rollNo}
-                              onChange={(e) => handleSubstituteChange(idx, 'rollNo', e.target.value)}
+                              onChange={(e) => {
+                                handleSubstituteChange(idx, 'rollNo', e.target.value);
+                                fetchStudentSuggestions(e.target.value, 'sub', idx);
+                              }}
                               placeholder="Substitute Roll No"
-                              className="bg-[#0a120e] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white uppercase font-mono outline-none focus:border-emerald-400/80"
+                              className="bg-[#050a07] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white uppercase font-mono outline-none focus:border-emerald-400"
                             />
                           </div>
+
+                          {/* Autocomplete Suggestions */}
+                          {searchTarget?.type === 'sub' && searchTarget?.index === idx && studentSuggestions.length > 0 && (
+                            <div className="absolute left-4 right-4 z-20 mt-1 bg-zinc-900 border border-emerald-500/40 rounded-xl p-2 shadow-2xl space-y-1">
+                              <span className="text-[9px] font-black uppercase text-emerald-400 font-mono px-2 block">
+                                Registered Student Database Match (Click to Auto-fill):
+                              </span>
+                              {studentSuggestions.map((s, sIdx) => (
+                                <button
+                                  type="button"
+                                  key={sIdx}
+                                  onClick={() => selectStudentSuggestion(s)}
+                                  className="w-full text-left p-2 hover:bg-zinc-800 rounded-lg text-xs flex justify-between items-center transition-colors"
+                                >
+                                  <span className="font-bold text-white">{s.fullName}</span>
+                                  <span className="font-mono text-emerald-300 text-[11px]">{s.rollNo} ({s.branch})</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

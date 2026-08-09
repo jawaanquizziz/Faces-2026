@@ -121,7 +121,7 @@ export default function AdminPage() {
             <StudentsTab users={users} onRefresh={() => void refresh()} />
           )}
           {activeTab === 'registrations' && (
-            <RegistrationsTab events={events} users={users} />
+            <RegistrationsTab events={events} users={users} onRefresh={() => void refresh()} />
           )}
         </section>
       </main>

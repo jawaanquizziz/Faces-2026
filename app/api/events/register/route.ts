@@ -142,6 +142,19 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
         }
 
+        // Department Security Check for Sports Domain Team & Duo Events
+        if (event.category === 'sports') {
+          const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
+          const userBranch = user.branch?.trim().toLowerCase();
+          const targetBranch = leaderBranch?.trim().toLowerCase();
+
+          if (targetBranch && userBranch && userBranch !== targetBranch) {
+            return NextResponse.json({
+              error: `Department Security Violation: This sports team belongs to the ${leaderBranch} department. Only ${leaderBranch} students are permitted to join this team/duo entry.`
+            }, { status: 400 });
+          }
+        }
+
         const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
         const currentMemberCount = teamObj?.members.length ?? (leaderUser ? 1 : 0);
         if (currentMemberCount >= maxTeamCapacity) {
@@ -220,7 +233,7 @@ export async function POST(request: Request) {
           }
         }
 
-        const teamName = detail?.teamName || `${user.fullName}'s Team`;
+        const teamName = (event.category === 'sports' ? (user.branch || detail?.teamName) : detail?.teamName) || `${user.fullName}'s Team`;
         const leaderPhone = detail?.phoneNo || user.phoneNo || '';
         const teammates = detail?.teammates || [];
 
@@ -251,6 +264,52 @@ export async function POST(request: Request) {
         };
 
         await saveTeamToDb(newTeamObj);
+
+        // Sync registration to every teammate and substitute's user account in DB & Supabase
+        const allRoster = [...(detail?.teammates || []), ...(detail?.substitutes || [])];
+        for (const tm of allRoster) {
+          const tmRoll = (tm.rollNo || '').trim().toUpperCase();
+          const tmEmail = (tm.email || '').trim().toLowerCase();
+          const tmAccount = users.find(u => 
+            (tmRoll && u.rollNo?.trim().toUpperCase() === tmRoll) ||
+            (tmEmail && u.email?.trim().toLowerCase() === tmEmail)
+          );
+
+          if (tmAccount && tmAccount.email !== user.email) {
+            if (!tmAccount.registeredEvents) tmAccount.registeredEvents = [];
+            if (!tmAccount.registeredEvents.includes(eventId)) {
+              tmAccount.registeredEvents.push(eventId);
+            }
+            if (!tmAccount.registrationDetails) tmAccount.registrationDetails = {};
+            tmAccount.registrationDetails[eventId] = {
+              phoneNo: tmAccount.phoneNo || '',
+              teamName: teamName,
+              teamCode: randomCode,
+              status: 'pending_acceptance',
+              paymentStatus: 'pending_members',
+              teammates: []
+            };
+            (tmAccount.registrationDetails[eventId] as any).isLeader = false;
+            await saveUserToDb(tmAccount);
+
+            if (isSupabaseConfigured) {
+              try {
+                await supabaseAdmin.from('event_registrations').upsert({
+                  user_email: tmAccount.email,
+                  roll_no: tmAccount.rollNo,
+                  event_id: eventId,
+                  phone_no: tmAccount.phoneNo || '',
+                  team_name: teamName,
+                  status: 'pending_acceptance',
+                  teammates: []
+                }, { onConflict: 'user_email,event_id' });
+              } catch (e) {
+                // continue cleanly if upsert handled
+              }
+            }
+          }
+        }
+
         event.registeredCount++;
       } else {
         // Solo event

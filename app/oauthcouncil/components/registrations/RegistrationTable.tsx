@@ -5,6 +5,7 @@ import type { EventItem, UserSession } from '../../lib/adminTypes';
 interface RegistrationTableProps {
   event: EventItem;
   users: UserSession[];
+  onEditStudent?: (student: UserSession) => void;
 }
 
 /** Per-event roster table. The parent picks the event; we just render the
@@ -12,6 +13,7 @@ interface RegistrationTableProps {
 export default function RegistrationTable({
   event,
   users,
+  onEditStudent,
 }: RegistrationTableProps) {
   const registrants = users.filter(u =>
     u.registeredEvents?.includes(event.id),
@@ -44,12 +46,20 @@ export default function RegistrationTable({
             <th className="px-4 py-3 font-semibold">Branch</th>
             <th className="px-4 py-3 font-semibold">Email</th>
             <th className="px-4 py-3 font-semibold">Phone</th>
-            <th className="px-4 py-3 font-semibold">Teammates</th>
+            {event.type !== 'solo' && (
+              <th className="px-4 py-3 font-semibold">
+                {event.category === 'sports' ? 'Branch (Team Name)' : 'Team Name'}
+              </th>
+            )}
+            {event.type !== 'solo' && <th className="px-4 py-3 font-semibold">Teammates & Substitutes</th>}
+            <th className="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-white/[0.04]">
           {registrants.map(u => {
             const detail = u.registrationDetails?.[event.id];
+            const teamNameDisplay = event.category === 'sports' ? (u.branch || detail?.teamName || '—') : (detail?.teamName || '—');
+            const substitutes = detail?.substitutes || [];
             return (
               <tr
                 key={u.email}
@@ -70,20 +80,55 @@ export default function RegistrationTable({
                 <td className="px-4 py-3 font-mono font-bold text-emerald-300">
                   {detail?.phoneNo || u.phoneNo || '—'}
                 </td>
-                <td className="px-4 py-3 text-zinc-300">
-                  {detail?.teammates && detail.teammates.length > 0 ? (
-                    <ul className="list-disc space-y-0.5 pl-4 text-[11px]">
-                      {detail.teammates.map((tm, idx) => (
-                        <li key={idx}>
-                          <span className="font-bold text-white">
-                            {tm.name}
-                          </span>{' '}
-                          <span className="text-zinc-500">({tm.rollNo})</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="italic text-zinc-500">Solo entry</span>
+                {event.type !== 'solo' && (
+                  <td className="px-4 py-3 font-bold text-white">
+                    {teamNameDisplay}
+                    {detail?.teamCode && (
+                      <span className="ml-2 font-mono text-[10px] text-amber-400">({detail.teamCode})</span>
+                    )}
+                  </td>
+                )}
+                {event.type !== 'solo' && (
+                  <td className="px-4 py-3 text-zinc-300 space-y-1">
+                    {detail?.teammates && detail.teammates.length > 0 ? (
+                      <ul className="list-disc space-y-0.5 pl-4 text-[11px]">
+                        {detail.teammates.map((tm, idx) => (
+                          <li key={idx}>
+                            <span className="font-bold text-white">
+                              {tm.name}
+                            </span>{' '}
+                            <span className="text-zinc-500">({tm.rollNo})</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="italic text-zinc-500 text-[11px] block">No Teammates</span>
+                    )}
+
+                    {substitutes.length > 0 && (
+                      <div className="pt-1 text-[11px]">
+                        <span className="text-emerald-400 font-bold block text-[10px]">Subs:</span>
+                        <ul className="list-disc space-y-0.5 pl-4 text-emerald-300">
+                          {substitutes.map((sub, idx) => (
+                            <li key={idx}>
+                              <span>{sub.name}</span>{' '}
+                              <span className="text-emerald-500">({sub.rollNo})</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </td>
+                )}
+                <td className="px-4 py-3 text-right">
+                  {onEditStudent && (
+                    <button
+                      type="button"
+                      onClick={() => onEditStudent(u)}
+                      className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-300 transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+                    >
+                      Edit
+                    </button>
                   )}
                 </td>
               </tr>
@@ -92,7 +137,7 @@ export default function RegistrationTable({
           {registrants.length === 0 && (
             <tr>
               <td
-                colSpan={6}
+                colSpan={event.type === 'solo' ? 5 : 6}
                 className="px-4 py-8 text-center text-zinc-400"
               >
                 No registrations for this event yet.

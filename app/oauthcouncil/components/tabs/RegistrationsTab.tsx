@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import EmptyState from '../shared/EmptyState';
 import RegistrationTable from '../registrations/RegistrationTable';
+import EditStudentModal from '../students/EditStudentModal';
 import { exportEventRegistrationsCSV } from '../../lib/adminCsv';
+import { updateStudent, type StudentUpdatePayload } from '../../lib/adminData';
 import type { EventItem, UserSession } from '../../lib/adminTypes';
 
 interface RegistrationsTabProps {
   events: EventItem[];
   users: UserSession[];
+  onRefresh?: () => void;
 }
 
 /** Event picker + per-event roster. The selected event defaults to the first
@@ -17,8 +20,10 @@ interface RegistrationsTabProps {
 export default function RegistrationsTab({
   events,
   users,
+  onRefresh,
 }: RegistrationsTabProps) {
   const [selectedId, setSelectedId] = useState<string>('');
+  const [editingStudent, setEditingStudent] = useState<UserSession | null>(null);
 
   useEffect(() => {
     if (!selectedId && events.length > 0) {
@@ -27,6 +32,12 @@ export default function RegistrationsTab({
   }, [events, selectedId]);
 
   const selected = events.find(e => e.id === selectedId) ?? null;
+
+  const handleSaveStudent = async (payload: StudentUpdatePayload) => {
+    await updateStudent(payload);
+    setEditingStudent(null);
+    if (onRefresh) onRefresh();
+  };
 
   return (
     <div className="space-y-4">
@@ -71,13 +82,23 @@ export default function RegistrationsTab({
 
       {/* Table */}
       {selected ? (
-        <RegistrationTable event={selected} users={users} />
+        <RegistrationTable
+          event={selected}
+          users={users}
+          onEditStudent={setEditingStudent}
+        />
       ) : (
         <EmptyState
           title="No events to inspect"
           description="Create at least one event in the Events tab before viewing registrations."
         />
       )}
+
+      <EditStudentModal
+        student={editingStudent}
+        onClose={() => setEditingStudent(null)}
+        onSave={handleSaveStudent}
+      />
     </div>
   );
 }

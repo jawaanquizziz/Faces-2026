@@ -69,40 +69,61 @@ export function exportEventRegistrationsCSV(
     u.registeredEvents?.includes(event.id),
   );
 
-  const headers = [
-    'Student Name',
-    'Roll Number',
-    'Branch',
-    'Email',
-    'Phone',
-    'Team Name',
-    'Team Code',
-    'Teammates',
+  const isSolo = event.type === 'solo';
+
+  const titleRows: (string | number)[][] = [
+    [`FACES 2026 — ${event.title} (OFFICIAL ATTENDANCE ROSTER)`],
+    [`Category: ${event.category.toUpperCase()} | Day ${event.day} (${event.date}) | Venue: ${event.venue} | Timing: ${event.time} | Total Attendees: ${registrants.length}`],
+    [],
   ];
 
+  const headers = isSolo
+    ? ['S.No', 'Student Name', 'Roll Number', 'Branch', 'Email', 'Phone', 'Attendance Check']
+    : [
+        'S.No',
+        'Student Name',
+        'Roll Number',
+        'Branch',
+        'Email',
+        'Phone',
+        event.category === 'sports' ? 'Branch (Team Name)' : 'Team Name',
+        'Team Code',
+        'Teammates',
+        'Attendance Check',
+      ];
+
+  let sNo = 1;
   const rows = registrants.map(u => {
     const detail = u.registrationDetails?.[event.id];
+    const phone = detail?.phoneNo || u.phoneNo || '';
+
+    if (isSolo) {
+      return [sNo++, u.fullName, u.rollNo, u.branch, u.email, phone, '[   ] Present'];
+    }
+
     const teammatesStr =
       detail?.teammates && detail.teammates.length > 0
         ? detail.teammates.map(t => `${t.name} (${t.rollNo})`).join('; ')
         : 'None';
-    const teamName = detail?.teamName || 'Solo Registrant';
+    const teamName = event.category === 'sports' ? (u.branch || detail?.teamName || 'N/A') : (detail?.teamName || 'N/A');
     const teamCode = detail?.teamCode || 'N/A';
     return [
+      sNo++,
       u.fullName,
       u.rollNo,
       u.branch,
       u.email,
-      detail?.phoneNo || u.phoneNo || '',
+      phone,
       teamName,
       teamCode,
       teammatesStr,
+      '[   ] Present',
     ];
   });
 
   downloadCsv(
     `${event.title.replace(/[^a-z0-9]/gi, '_')}_Registrations.csv`,
-    [headers, ...rows],
+    [...titleRows, headers, ...rows],
   );
 }
 
@@ -116,23 +137,38 @@ export function exportSingleEventExcel(
     u.registeredEvents?.includes(event.id),
   );
 
-  const headers = [
-    'S.No',
-    'Event Name',
-    'Category',
-    'Fest Day',
-    'Registration Type',
-    'Team / Entry Name',
-    '5-Digit Team Code',
-    'Student Full Name',
-    'Roll Number',
-    'Branch',
-    'Contact Phone',
-    'Google Email',
-    'Role',
-    'Teammates (Name & Roll)',
-    'Bench Substitutes',
+  const isSolo = event.type === 'solo';
+
+  const titleRows: (string | number)[][] = [
+    [`FACES 2026 — ${event.title} (EVENT ATTENDANCE SHEET)`],
+    [`Category: ${event.category.toUpperCase()} | Day ${event.day} (${event.date}) | Venue: ${event.venue} | Timing: ${event.time} | Total Attendees: ${registrants.length}`],
+    [],
   ];
+
+  const headers = isSolo
+    ? [
+        'S.No',
+        'Student Full Name',
+        'Roll Number',
+        'Branch',
+        'Contact Phone',
+        'Google Email',
+        'Attendance / Sign',
+      ]
+    : [
+        'S.No',
+        event.category === 'sports' ? 'Branch (Team Name)' : 'Team / Entry Name',
+        '5-Digit Team Code',
+        'Student Full Name',
+        'Roll Number',
+        'Branch',
+        'Contact Phone',
+        'Google Email',
+        'Role',
+        'Teammates (Name & Roll)',
+        'Bench Substitutes',
+        'Attendance / Sign',
+      ];
 
   let sNo = 1;
   const rows: (string | number)[][] = [];
@@ -140,39 +176,47 @@ export function exportSingleEventExcel(
   registrants.forEach(u => {
     const detail = u.registrationDetails?.[event.id];
     const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-    const teamName =
-      detail?.teamName ||
-      (event.type === 'solo' ? 'Solo Entry' : 'Individual');
-    const teamCode = detail?.teamCode || 'N/A';
-    const teammates = (detail?.teammates || [])
-      .map(t => `${t.name} (${t.rollNo})`)
-      .join('; ');
-    const substitutes = (detail?.substitutes || [])
-      .map(s => `${s.name} (${s.rollNo})`)
-      .join('; ');
-    const isLeader = (detail as { isLeader?: boolean } | undefined)?.isLeader !== false;
 
-    rows.push([
-      sNo++,
-      event.title,
-      event.category.toUpperCase(),
-      `Day ${event.day}`,
-      event.type.toUpperCase(),
-      teamName,
-      teamCode,
-      u.fullName,
-      u.rollNo,
-      u.branch,
-      leaderPhone,
-      u.email,
-      isLeader && event.type !== 'solo' ? 'Captain' : 'Member',
-      teammates,
-      substitutes,
-    ]);
+    if (isSolo) {
+      rows.push([
+        sNo++,
+        u.fullName,
+        u.rollNo,
+        u.branch,
+        leaderPhone,
+        u.email,
+        '[   ] Present',
+      ]);
+    } else {
+      const teamName = event.category === 'sports' ? (u.branch || detail?.teamName || 'Individual') : (detail?.teamName || 'Individual');
+      const teamCode = detail?.teamCode || 'N/A';
+      const teammates = (detail?.teammates || [])
+        .map(t => `${t.name} (${t.rollNo})`)
+        .join('; ');
+      const substitutes = (detail?.substitutes || [])
+        .map(s => `${s.name} (${s.rollNo})`)
+        .join('; ');
+      const isLeader = (detail as { isLeader?: boolean } | undefined)?.isLeader !== false;
+
+      rows.push([
+        sNo++,
+        teamName,
+        teamCode,
+        u.fullName,
+        u.rollNo,
+        u.branch,
+        leaderPhone,
+        u.email,
+        isLeader ? 'Captain' : 'Member',
+        teammates,
+        substitutes,
+        '[   ] Present',
+      ]);
+    }
   });
 
   downloadCsv(
     `${event.title.replace(/[^a-zA-Z0-9]/g, '_')}_Registered_Participants_Excel.csv`,
-    [headers, ...rows],
+    [...titleRows, headers, ...rows],
   );
 }
