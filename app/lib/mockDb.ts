@@ -1,6 +1,8 @@
 export interface Teammate {
   name: string;
   rollNo: string;
+  branch?: string;
+  email?: string;
   inviteStatus?: 'pending' | 'accepted' | 'declined';
 }
 
@@ -8,6 +10,7 @@ export interface EventRegistrationDetail {
   phoneNo: string;
   teamName?: string;
   teamCode?: string;
+  isLeader?: boolean;
   status?: 'pending_acceptance' | 'confirmed';
   paymentStatus?: 'pending_members' | 'ready_for_payment' | 'paid';
   teammates?: Teammate[];

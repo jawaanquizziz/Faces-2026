@@ -5,6 +5,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q')?.trim().toLowerCase() || '';
+    const branch = searchParams.get('branch')?.trim().toLowerCase() || '';
 
     const users = await getUsersFromDb();
     
@@ -17,17 +18,23 @@ export async function GET(request: Request) {
       phoneNo: u.phoneNo || ''
     }));
 
-    if (!q) {
-      return NextResponse.json(students);
+    let filtered = students;
+
+    if (q) {
+      filtered = filtered.filter(
+        (s) =>
+          s.fullName.toLowerCase().includes(q) ||
+          s.rollNo.toLowerCase().includes(q) ||
+          s.branch.toLowerCase().includes(q) ||
+          s.email.toLowerCase().includes(q)
+      );
     }
 
-    const filtered = students.filter(
-      (s) =>
-        s.fullName.toLowerCase().includes(q) ||
-        s.rollNo.toLowerCase().includes(q) ||
-        s.branch.toLowerCase().includes(q) ||
-        s.email.toLowerCase().includes(q)
-    );
+    if (branch) {
+      filtered = filtered.filter(
+        (s) => s.branch.trim().toLowerCase() === branch
+      );
+    }
 
     return NextResponse.json(filtered);
   } catch (error: any) {

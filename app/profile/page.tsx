@@ -228,21 +228,34 @@ export default function ProfilePage() {
       />
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-md px-4 py-3 sm:px-6 border-b border-zinc-900/40">
+      <header className="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-md px-4 py-3 sm:px-6 border-b border-zinc-900/40 relative">
         <div className="max-w-md sm:max-w-xl lg:max-w-6xl mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.push('/')}
-            className="flex items-center gap-2 text-zinc-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors group cursor-pointer"
-          >
-            <ArrowRightIcon className="w-4 h-4 rotate-180 transition-transform group-hover:-translate-x-0.5" />
-            <span>Home</span>
-          </button>
-          
-          <h2 className="text-sm font-black text-zinc-400 uppercase tracking-widest">
-            Student Profile
-          </h2>
-          
-          <div className="w-12" /> {/* spacer to balance back button */}
+          <div className="flex items-center gap-2.5">
+            {/* Back Button Arrow */}
+            <button
+              onClick={() => router.push('/')}
+              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 hover:border-brand-gold flex items-center justify-center text-zinc-400 hover:text-white transition-all hover:scale-105 cursor-pointer focus:outline-none shrink-0"
+              aria-label="Back to Events"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+            </button>
+
+            {/* Profile Avatar & Name */}
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-zinc-800 shadow-md shrink-0">
+                <img 
+                  src={avatarUrl || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                  alt="Student Avatar"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="text-[11px] font-black text-zinc-300 uppercase tracking-widest select-none truncate max-w-[110px] sm:max-w-[150px]">
+                {session.fullName}
+              </span>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -521,50 +534,79 @@ export default function ProfilePage() {
 
                           {/* Roster Progress Bar & Team Members Breakdown */}
                           {event.type !== 'solo' && (
-                            <div className="pt-2 border-t border-zinc-900 space-y-2">
-                              <div className="space-y-1">
-                                <div className="flex justify-between items-center text-[10px] font-bold font-mono">
-                                  <span className="text-zinc-400 uppercase">Team Roster ({joinedCount}/{reqTeamSize})</span>
-                                  <span className={joinedCount >= reqTeamSize ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
-                                    {joinedCount >= reqTeamSize ? 'Ready' : `${reqTeamSize - joinedCount} Slots`}
-                                  </span>
-                                </div>
-                                <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden border border-zinc-800">
-                                  <div
-                                    className={`h-full transition-all duration-500 ${joinedCount >= reqTeamSize ? 'bg-emerald-400' : 'bg-amber-400'}`}
-                                    style={{ width: `${Math.min(100, (joinedCount / reqTeamSize) * 100)}%` }}
-                                  />
-                                </div>
-                              </div>
+                            (() => {
+                              const teamMembers = allUsers.filter(u => 
+                                u.registrationDetails?.[event.id]?.teamCode === teamCode
+                              );
+                              const leader = teamMembers.find(u => 
+                                u.registrationDetails?.[event.id]?.isLeader === true
+                              );
+                              const totalJoined = teamMembers.length || joinedCount;
 
-                              {/* Roster Members List */}
-                              <div className="bg-[#141724]/70 border border-zinc-800/80 p-2 rounded-2xl space-y-1">
-                                <div className="flex justify-between items-center text-[10px] bg-zinc-900/80 px-2 py-1 rounded-xl border border-zinc-800">
-                                  <span className="text-white font-bold flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
-                                    {session.fullName}
-                                  </span>
-                                  <span className="text-amber-400 font-mono text-[9px] uppercase font-black">
-                                    {isLeader ? 'Leader' : 'Member'}
-                                  </span>
-                                </div>
+                              return (
+                                <div className="pt-2 border-t border-zinc-900 space-y-2 relative z-10">
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between items-center text-[10px] font-bold font-mono">
+                                      <span className="text-zinc-400 uppercase">Team Roster ({totalJoined}/{reqTeamSize})</span>
+                                      <span className={totalJoined >= reqTeamSize ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
+                                        {totalJoined >= reqTeamSize ? 'Ready' : `${reqTeamSize - totalJoined} Slots`}
+                                      </span>
+                                    </div>
+                                    <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden border border-zinc-800">
+                                      <div
+                                        className={`h-full transition-all duration-500 ${totalJoined >= reqTeamSize ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                                        style={{ width: `${Math.min(100, (totalJoined / reqTeamSize) * 100)}%` }}
+                                      />
+                                    </div>
+                                  </div>
 
-                                {detail?.teammates && detail.teammates.slice(0, 3).map((tm: any, idx: number) => (
-                                  <div key={idx} className="flex justify-between items-center text-[10px] bg-zinc-950/60 px-2 py-1 rounded-xl border border-zinc-900">
-                                    <span className="text-zinc-300 font-medium flex items-center gap-1 truncate max-w-[100px]">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-                                      {tm.name || tm.email}
-                                    </span>
-                                    <span className="text-zinc-400 font-mono text-[9px] uppercase font-bold">{tm.rollNo || 'Member'}</span>
+                                  {/* Roster Members List */}
+                                  <div className="bg-[#141724]/70 border border-zinc-800/80 p-2 rounded-2xl space-y-1">
+                                    {teamMembers.map((tm: any, idx: number) => {
+                                      const isLeaderMember = leader ? tm.email.toLowerCase() === leader.email.toLowerCase() : tm.email.toLowerCase() === session.email.toLowerCase() && isLeader;
+                                      return (
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                          <div className="flex items-center gap-1.5 truncate">
+                                            <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeaderMember ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                            <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                              {tm.fullName}
+                                            </span>
+                                          </div>
+                                          <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                            <span>{tm.rollNo}</span>
+                                            <span>•</span>
+                                            <span className="uppercase text-brand-gold font-bold">{tm.branch}</span>
+                                            <span>•</span>
+                                            <span className={`font-black uppercase tracking-wider ${isLeaderMember ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                              {isLeaderMember ? 'Leader' : 'Member'}
+                                            </span>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                    {teamMembers.length === 0 && (
+                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                        <div className="flex items-center gap-1.5 truncate">
+                                          <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeader ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                          <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                            {session.fullName}
+                                          </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                          <span>{session.rollNo}</span>
+                                          <span>•</span>
+                                          <span className="uppercase text-brand-gold font-bold">{session.branch}</span>
+                                          <span>•</span>
+                                          <span className={`font-black uppercase tracking-wider ${isLeader ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                            {isLeader ? 'Leader' : 'Member'}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
-                                ))}
-                                {detail?.teammates && detail.teammates.length > 3 && (
-                                  <div className="text-center text-[9px] text-zinc-500 font-bold uppercase tracking-wider pt-0.5">
-                                    + {detail.teammates.length - 3} more teammates
-                                  </div>
-                                )}
-                              </div>
-                            </div>
+                                </div>
+                              );
+                            })()
                           )}
                         </div>
                       </div>

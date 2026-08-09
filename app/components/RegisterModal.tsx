@@ -43,8 +43,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   
   // Team details for Duo / Team events
   const [teamName, setTeamName] = useState('');
-  const [mainTeammates, setMainTeammates] = useState<{ name: string; rollNo: string }[]>([]);
-  const [substitutes, setSubstitutes] = useState<{ name: string; rollNo: string }[]>([]);
+  const [mainTeammates, setMainTeammates] = useState<{ name: string; rollNo: string; branch?: string; email?: string }[]>([]);
+  const [substitutes, setSubstitutes] = useState<{ name: string; rollNo: string; branch?: string; email?: string }[]>([]);
 
   // Team registration modes: 'create_team' vs 'join_team'
   const [registrationMode, setRegistrationMode] = useState<'create_team' | 'join_team'>('create_team');
@@ -66,7 +66,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       return;
     }
     try {
-      const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}`);
+      const branchParam = user?.branch ? `&branch=${encodeURIComponent(user.branch.trim())}` : '';
+      const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}${branchParam}`);
       if (res.ok) {
         const data = await res.json();
         setStudentSuggestions(data.slice(0, 5));
@@ -81,9 +82,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const selectStudentSuggestion = (student: { fullName: string; rollNo: string; branch: string; email: string }) => {
     if (!searchTarget) return;
 
-    if (event?.category === 'sports' && user?.branch) {
+    if (user?.branch) {
       if (student.branch.trim().toUpperCase() !== user.branch.trim().toUpperCase()) {
-        setError(`Department Restriction: ${student.fullName} belongs to ${student.branch}. For sports events, only ${user.branch} department players can be added.`);
+        setError(`Department Restriction: ${student.fullName} belongs to ${student.branch}. For team events, only ${user.branch} department players can be added.`);
         setStudentSuggestions([]);
         setSearchTarget(null);
         return;
@@ -92,11 +93,21 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
     if (searchTarget.type === 'main') {
       const updated = [...mainTeammates];
-      updated[searchTarget.index] = { name: student.fullName, rollNo: student.rollNo };
+      updated[searchTarget.index] = { 
+        name: student.fullName, 
+        rollNo: student.rollNo,
+        branch: student.branch,
+        email: student.email
+      };
       setMainTeammates(updated);
     } else {
       const updated = [...substitutes];
-      updated[searchTarget.index] = { name: student.fullName, rollNo: student.rollNo };
+      updated[searchTarget.index] = { 
+        name: student.fullName, 
+        rollNo: student.rollNo,
+        branch: student.branch,
+        email: student.email
+      };
       setSubstitutes(updated);
     }
 

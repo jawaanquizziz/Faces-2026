@@ -142,17 +142,15 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
         }
 
-        // Department Security Check for Sports Domain Team & Duo Events
-        if (event.category === 'sports') {
-          const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
-          const userBranch = user.branch?.trim().toLowerCase();
-          const targetBranch = leaderBranch?.trim().toLowerCase();
+        // Department Security Check for Team & Duo Events
+        const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
+        const userBranch = user.branch?.trim().toLowerCase();
+        const targetBranch = leaderBranch?.trim().toLowerCase();
 
-          if (targetBranch && userBranch && userBranch !== targetBranch) {
-            return NextResponse.json({
-              error: `Department Security Violation: This sports team belongs to the ${leaderBranch} department. Only ${leaderBranch} students are permitted to join this team/duo entry.`
-            }, { status: 400 });
-          }
+        if (targetBranch && userBranch && userBranch !== targetBranch) {
+          return NextResponse.json({
+            error: `Department Security Violation: This team belongs to the ${leaderBranch} department. Only ${leaderBranch} students are permitted to join this team/duo entry.`
+          }, { status: 400 });
         }
 
         const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
@@ -236,6 +234,55 @@ export async function POST(request: Request) {
         const teamName = (event.category === 'sports' ? (user.branch || detail?.teamName) : detail?.teamName) || `${user.fullName}'s Team`;
         const leaderPhone = detail?.phoneNo || user.phoneNo || '';
         const teammates = detail?.teammates || [];
+        const substitutes = detail?.substitutes || [];
+        const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+
+        // 1. Check team size limits
+        if (teammates.length + 1 > maxTeamCapacity) {
+          return NextResponse.json({
+            error: `Team size exceeds event limit of ${maxTeamCapacity} players.`
+          }, { status: 400 });
+        }
+
+        const leaderBranch = user.branch?.trim().toLowerCase() || '';
+
+        // 2. Validate teammates and substitutes
+        const uniqueMembers = new Set<string>();
+        uniqueMembers.add(user.rollNo.trim().toUpperCase());
+        uniqueMembers.add(user.email.trim().toLowerCase());
+
+        for (const tm of [...teammates, ...substitutes]) {
+          const name = tm.name?.trim();
+          const roll = tm.rollNo?.trim().toUpperCase();
+          
+          if (!name || !roll) continue;
+
+          // Check if adding self
+          if (roll === user.rollNo.trim().toUpperCase()) {
+            return NextResponse.json({
+              error: `You cannot add yourself (${user.fullName}) as a teammate or substitute.`
+            }, { status: 400 });
+          }
+
+          // Check for duplicate members
+          if (uniqueMembers.has(roll)) {
+            return NextResponse.json({
+              error: `Duplicate team member detected: Roll No ${roll}.`
+            }, { status: 400 });
+          }
+          uniqueMembers.add(roll);
+
+          // Find student account to verify branch
+          const tmAccount = users.find(u => u.rollNo?.trim().toUpperCase() === roll);
+          if (tmAccount) {
+            const tmBranch = tmAccount.branch?.trim().toLowerCase() || '';
+            if (tmBranch && leaderBranch && tmBranch !== leaderBranch) {
+              return NextResponse.json({
+                error: `Department Security Violation: ${tmAccount.fullName} (${tmAccount.branch}) belongs to a different department than you (${user.branch}). Team members must belong to the same department.`
+              }, { status: 400 });
+            }
+          }
+        }
 
         user.registrationDetails[eventId] = {
           phoneNo: leaderPhone,
@@ -244,7 +291,7 @@ export async function POST(request: Request) {
           status: 'pending_acceptance',
           paymentStatus: 'pending_members',
           teammates: teammates,
-          substitutes: detail?.substitutes
+          substitutes: substitutes
         };
         (user.registrationDetails[eventId] as any).isLeader = true;
 

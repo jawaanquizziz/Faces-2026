@@ -18,6 +18,83 @@
       "isLocked": false,
       "maxTeamSize": 5,
       "maxSubstitutes": 0
+    },
+    {
+      "id": "c-solosingingshowdown-4600",
+      "title": "Solo Singing Showdown",
+      "category": "cultural",
+      "day": 1,
+      "type": "solo",
+      "date": "Day 1 - Aug 19",
+      "time": "10:00 AM - 12:30 PM",
+      "venue": "Seminar Hall AX302",
+      "coordinators": [
+        "Aarav Mehta, Sneha Kapoor"
+      ],
+      "maxParticipants": 20,
+      "registeredCount": 0,
+      "description": "Showcase your vocal talent in this solo singing competition.",
+      "rules": [
+        "Time limit: 4 minutes",
+        "Backing track must be submitted in MP3 format",
+        "Decisions of the judges are final"
+      ],
+      "price": 100,
+      "isLocked": false,
+      "maxTeamSize": 1,
+      "maxSubstitutes": 0,
+      "timeSlots": []
+    },
+    {
+      "id": "s-tabletennisduoclash-5071",
+      "title": "Table Tennis Duo Clash",
+      "category": "sports",
+      "day": 2,
+      "type": "duo",
+      "date": "Day 2 - Aug 20",
+      "time": "11:00 AM - 03:00 PM",
+      "venue": "Table Tennis Room",
+      "coordinators": [
+        "Rohan Das, Priya Sen"
+      ],
+      "maxParticipants": 8,
+      "registeredCount": 0,
+      "description": "Standard table tennis doubles tournament.",
+      "rules": [
+        "Matches will be best of 3 games",
+        "Standard ITTF rules apply"
+      ],
+      "price": 300,
+      "isLocked": false,
+      "maxTeamSize": 2,
+      "maxSubstitutes": 0,
+      "timeSlots": []
+    },
+    {
+      "id": "s-5asidefutsalcup-5128",
+      "title": "5-a-Side Futsal Cup",
+      "category": "sports",
+      "day": 3,
+      "type": "team",
+      "date": "Day 3 - Aug 21",
+      "time": "09:00 AM - 04:00 PM",
+      "venue": "Futsal Turf Ground",
+      "coordinators": [
+        "Kabir Singh, Tanya Malhotra"
+      ],
+      "maxParticipants": 16,
+      "registeredCount": 0,
+      "description": "Speed, agility, and teamwork in the annual futsal tournament.",
+      "rules": [
+        "5 players on turf, 2 substitutes allowed",
+        "Rolling substitutions permitted",
+        "10-minute halves"
+      ],
+      "price": 800,
+      "isLocked": false,
+      "maxTeamSize": 5,
+      "maxSubstitutes": 2,
+      "timeSlots": []
     }
   ],
   "users": [
@@ -58,9 +135,11 @@
       "rollNo": "5024148",
       "branch": "CSE/IT",
       "email": "alisonpinto955@gmail.com",
+      "phoneNo": "",
       "password": "A148!",
       "registeredEvents": [],
-      "registrationDetails": {}
+      "registrationDetails": {},
+      "lastLoginAt": "2026-08-09T15:16:33.017Z"
     }
   ],
   "announcements": [],
