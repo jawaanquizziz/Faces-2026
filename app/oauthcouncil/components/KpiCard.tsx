@@ -28,13 +28,13 @@ export default function KpiCard({
   };
 
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#11131a]/80 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_8px_24px_-12px_rgba(0,0,0,0.5)]">
+    <div className="rounded-2xl border border-zinc-900 bg-[#111217]/40 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-md p-5 hover:border-brand-gold/25 transition-all duration-300 relative overflow-hidden group">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">
           {label}
         </p>
         {icon && (
-          <span className={`grid h-7 w-7 place-items-center rounded-lg border border-white/[0.06] bg-white/[0.04] ${accentText[accent]}`}>
+          <span className={`grid h-7 w-7 place-items-center rounded-lg border border-zinc-800 bg-zinc-950/60 ${accentText[accent]} group-hover:scale-105 transition-transform`}>
             {icon}
           </span>
         )}
@@ -45,7 +45,7 @@ export default function KpiCard({
         {value}
       </p>
       {caption && (
-        <p className="mt-1 text-[11px] text-zinc-400">{caption}</p>
+        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">{caption}</p>
       )}
     </div>
   );

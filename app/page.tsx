@@ -27,6 +27,16 @@ export default function HomePage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string>('');
+
+  useEffect(() => {
+    if (session?.email) {
+      const saved = localStorage.getItem(`faces_avatar_${session.email}`);
+      setAvatarUrl(saved || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`);
+    } else {
+      setAvatarUrl('');
+    }
+  }, [session]);
 
   // Tabs & Filter states
   const [categoryTab, setCategoryTab] = useState<'sports' | 'cultural'>('sports');
@@ -137,7 +147,7 @@ export default function HomePage() {
             >
               {session ? (
                 <img 
-                  src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                  src={avatarUrl || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
                   alt="Student Avatar"
                   className="w-full h-full object-cover"
                 />
@@ -341,19 +351,6 @@ export default function HomePage() {
                             <ShieldCheckIcon className="w-3.5 h-3.5" />
                             Registered
                           </span>
-                          {session?.registrationDetails?.[event.id]?.teamCode && (
-                            <span 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigator.clipboard.writeText(session.registrationDetails![event.id].teamCode!);
-                                // Visual copy feedback using custom element can be added or alert kept simple.
-                              }}
-                              className="inline-flex text-[9px] font-black uppercase tracking-widest bg-brand-gold/20 text-brand-gold px-2.5 py-1 rounded-md border border-brand-gold/30 items-center gap-1.5 shadow-sm font-mono cursor-pointer hover:bg-brand-gold/30 transition-all select-all"
-                              title="Click to copy team code"
-                            >
-                              Code: {session.registrationDetails[event.id].teamCode}
-                            </span>
-                          )}
                         </div>
                       )}
                     </div>

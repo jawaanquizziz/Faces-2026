@@ -80,14 +80,23 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0a0b10] font-sans text-white">
+    <div className="flex min-h-screen flex-col bg-[#07080a] font-sans text-white relative selection:bg-brand-gold selection:text-black">
+      
+      {/* Top Ambient Glow Gradient background - Reduced opacity */}
+      <div 
+        className="fixed top-0 left-0 right-0 h-[380px] pointer-events-none z-0 opacity-40"
+        style={{
+          background: 'radial-gradient(circle at 50% -10%, rgba(233, 156, 5, 0.3) 0%, rgba(200, 130, 0, 0.1) 45%, transparent 75%)'
+        }}
+      />
+
       <AdminHeader
         loading={loading}
         onRefresh={() => void refresh()}
         onLogout={handleLogout}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 relative z-10">
         <KpiGrid events={events} users={users} />
 
         <AdminTabs

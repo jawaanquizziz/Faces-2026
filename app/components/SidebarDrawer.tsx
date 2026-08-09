@@ -14,6 +14,16 @@ interface SidebarDrawerProps {
 
 export default function SidebarDrawer({ isOpen, onClose, session, registeredEvents }: SidebarDrawerProps) {
   const router = useRouter();
+  const [avatarUrl, setAvatarUrl] = React.useState<string>('');
+
+  React.useEffect(() => {
+    if (session?.email) {
+      const saved = localStorage.getItem(`faces_avatar_${session.email}`);
+      setAvatarUrl(saved || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`);
+    } else {
+      setAvatarUrl('');
+    }
+  }, [session, isOpen]);
 
   const handleLogout = () => {
     logoutUser();
@@ -64,7 +74,7 @@ export default function SidebarDrawer({ isOpen, onClose, session, registeredEven
               <div className="w-12 h-12 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border-2 border-zinc-800 shadow-inner text-brand-gold relative">
                 {session ? (
                   <img 
-                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
+                    src={avatarUrl || `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(session.email)}`}
                     alt="Student Avatar"
                     className="w-full h-full object-cover"
                   />

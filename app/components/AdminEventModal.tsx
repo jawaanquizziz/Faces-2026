@@ -29,6 +29,7 @@ export default function AdminEventModal({
   const [maxSubstitutes, setMaxSubstitutes] = useState<number>(0);
   const [price, setPrice] = useState<number>(150);
   const [description, setDescription] = useState('');
+  const [posterUrl, setPosterUrl] = useState('');
   const [rules, setRules] = useState('');
   const [isLocked, setIsLocked] = useState(false);
 
@@ -44,13 +45,26 @@ export default function AdminEventModal({
       setDate(eventToEdit.date);
       setTime(eventToEdit.time);
       setVenue(eventToEdit.venue);
-      setCoordinators(eventToEdit.coordinators.join(', '));
+      setCoordinators(eventToEdit.coordinators?.join(', ') || '');
       setMaxParticipants(eventToEdit.maxParticipants);
       setMaxTeamSize(eventToEdit.maxTeamSize ?? (eventToEdit.type === 'duo' ? 2 : 5));
       setMaxSubstitutes(eventToEdit.maxSubstitutes ?? 0);
       setPrice(eventToEdit.price ?? 150);
-      setDescription(eventToEdit.description);
-      setRules(eventToEdit.rules.join('\n'));
+      
+      // Parse description and optional posterUrl
+      let rawDesc = eventToEdit.description || '';
+      let extractedPoster = '';
+      if (rawDesc.startsWith('[POSTER_URL:')) {
+        const endIdx = rawDesc.indexOf(']');
+        if (endIdx !== -1) {
+          extractedPoster = rawDesc.substring(12, endIdx);
+          rawDesc = rawDesc.substring(endIdx + 1).trim();
+        }
+      }
+      setPosterUrl(extractedPoster);
+      setDescription(rawDesc);
+      
+      setRules(eventToEdit.rules?.join('\n') || '');
       setIsLocked(eventToEdit.isLocked ?? false);
     } else {
       // Reset defaults for creation
@@ -67,6 +81,7 @@ export default function AdminEventModal({
       setMaxSubstitutes(0);
       setPrice(150);
       setDescription('');
+      setPosterUrl('');
       setRules('');
       setIsLocked(false);
     }
@@ -100,6 +115,10 @@ export default function AdminEventModal({
       const endpoint = '/api/admin/events';
       const method = isEdit ? 'PUT' : 'POST';
 
+      const serializedDescription = posterUrl.trim() 
+        ? `[POSTER_URL:${posterUrl.trim()}] ${description.trim()}` 
+        : description.trim();
+
       const payload = {
         ...(isEdit ? { id: eventToEdit.id } : {}),
         title,
@@ -109,13 +128,13 @@ export default function AdminEventModal({
         date: date || `Day ${day} - Aug ${18 + Number(day)}`,
         time,
         venue,
-        coordinators: [],
+        coordinators: coordinators.split(',').map(c => c.trim()).filter(Boolean),
         maxParticipants: Number(maxParticipants),
         maxTeamSize: type === 'solo' ? 1 : type === 'duo' ? 2 : Number(maxTeamSize),
         maxSubstitutes: category === 'sports' && type !== 'solo' ? Number(maxSubstitutes) : 0,
         price: Number(price),
-        description: '',
-        rules: [],
+        description: serializedDescription,
+        rules: rules.split('\n').map(r => r.trim()).filter(Boolean),
         isLocked
       };
 
@@ -348,6 +367,45 @@ export default function AdminEventModal({
                 required
               />
             </div>
+          </div>
+
+          {/* Custom Poster Image URL */}
+          <div>
+            <label htmlFor="event-poster-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Poster/Image URL (Optional)</label>
+            <input
+              id="event-poster-input"
+              type="url"
+              value={posterUrl}
+              onChange={e => setPosterUrl(e.target.value)}
+              placeholder="e.g. https://images.unsplash.com/... or leave blank for dynamic poster"
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label htmlFor="event-description-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Description</label>
+            <textarea
+              id="event-description-input"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder="Provide a detailed description of the event..."
+              rows={3}
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
+            />
+          </div>
+
+          {/* Rules */}
+          <div>
+            <label htmlFor="event-rules-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Rules & Regulations (One per line)</label>
+            <textarea
+              id="event-rules-input"
+              value={rules}
+              onChange={e => setRules(e.target.value)}
+              placeholder="e.g. Standard tournament rules apply.&#10;Match officials' decision is final."
+              rows={3}
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus font-mono"
+            />
           </div>
 
           {/* Row 4: Event Lock Control */}

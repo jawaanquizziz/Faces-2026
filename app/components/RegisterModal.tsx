@@ -235,7 +235,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       {isOpen && event && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/90 backdrop-blur-2xl animate-fadeIn selection:bg-brand-gold selection:text-black">
           {registrationSuccess ? (
-            <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-7 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp space-y-6 animate-scaleUp">
+            <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-5 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp space-y-6 animate-scaleUp">
               <div className="space-y-2">
                 <div className="w-16 h-16 bg-brand-gold/10 border border-brand-gold/20 rounded-full flex items-center justify-center mx-auto text-brand-gold shadow-[0_0_20px_rgba(233,156,5,0.15)]">
                   <SparklesIcon className="w-8 h-8 text-brand-gold animate-bounce" />
@@ -321,7 +321,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               </button>
             </div>
           ) : (
-            <div className="w-full max-w-[520px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-7 sm:p-10 relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp">
+            <div className="w-full max-w-[520px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-5 sm:p-10 relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp">
               
               <div className="flex justify-between items-center mb-6 relative z-10">
                 <div className="space-y-1">

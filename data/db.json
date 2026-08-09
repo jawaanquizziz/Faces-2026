@@ -104,6 +104,15 @@
         }
       },
       "lastLoginAt": "2026-08-08T22:10:21.485+00:00"
+    },
+    {
+      "fullName": "Alison Pinto",
+      "rollNo": "5024148",
+      "branch": "CSE/IT",
+      "email": "alisonpinto955@gmail.com",
+      "password": "A148!",
+      "registeredEvents": [],
+      "registrationDetails": {}
     }
   ],
   "announcements": [],
