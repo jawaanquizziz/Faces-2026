@@ -8,13 +8,16 @@ ARG UID=1000
 ARG GID=1000
 RUN addgroup --gid $GID appgroup && \
     adduser --uid $UID --gid $GID --disabled-password --gecos "" appuser
-USER appuser
-
 WORKDIR /app
+
+# Install graphify (the CLI wrapper) and its dependencies as root for global path availability
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir graphifyy
 
 # Copy the project source (excluding heavy dirs via .dockerignore)
 COPY . /app
 
-# Install graphify (the CLI wrapper) and its dependencies
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir graphifyy
+USER appuser
+
+ENTRYPOINT ["graphify"]
+CMD ["."]
