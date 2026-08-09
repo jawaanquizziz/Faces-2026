@@ -36,7 +36,7 @@ export default function EventActions({
         icon={<Pencil className="h-3.5 w-3.5" />}
         label="Edit"
         onClick={onEdit}
-        tone="zinc"
+        tone="amber"
         ariaLabel={`Edit ${event.title}`}
       />
       <IconButton

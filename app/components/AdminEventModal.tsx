@@ -367,44 +367,7 @@ export default function AdminEventModal({
             </div>
           </div>
 
-          {/* Custom Poster Image URL */}
-          <div>
-            <label htmlFor="event-poster-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Poster/Image URL (Optional)</label>
-            <input
-              id="event-poster-input"
-              type="url"
-              value={posterUrl}
-              onChange={e => setPosterUrl(e.target.value)}
-              placeholder="e.g. https://images.unsplash.com/... or leave blank for dynamic poster"
-              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
-            />
-          </div>
 
-          {/* Description */}
-          <div>
-            <label htmlFor="event-description-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Event Description</label>
-            <textarea
-              id="event-description-input"
-              value={description}
-              onChange={e => setDescription(e.target.value)}
-              placeholder="Provide a detailed description of the event..."
-              rows={3}
-              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
-            />
-          </div>
-
-          {/* Rules */}
-          <div>
-            <label htmlFor="event-rules-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Rules & Regulations (One per line)</label>
-            <textarea
-              id="event-rules-input"
-              value={rules}
-              onChange={e => setRules(e.target.value)}
-              placeholder="e.g. Standard tournament rules apply.&#10;Match officials' decision is final."
-              rows={3}
-              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus font-mono"
-            />
-          </div>
 
           {/* Row 4: Event Lock Control */}
           <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">

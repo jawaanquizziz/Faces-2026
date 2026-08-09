@@ -109,9 +109,9 @@ export default function EventTable({
                     <button
                       type="button"
                       onClick={() => onEdit(event)}
-                      className="rounded border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99C05]/60"
+                      className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-black uppercase text-amber-300 transition-colors hover:bg-amber-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
                     >
-                      Edit
+                      Edit Event
                     </button>
                   </div>
                 </td>
