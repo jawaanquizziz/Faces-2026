@@ -187,12 +187,6 @@ export default function HomePage() {
           <h1 className="text-[44px] sm:text-[54px] font-black tracking-tight leading-none text-white font-sans">
             Events
           </h1>
-          <button
-            onClick={() => router.push('/guide')}
-            className="text-[10px] font-black uppercase tracking-widest border border-brand-gold/30 bg-brand-gold/10 text-brand-gold px-3.5 py-1.5 rounded-full hover:bg-brand-gold hover:text-black transition-all duration-200 cursor-pointer shadow-sm hover:shadow-[0_0_12px_rgba(233,156,5,0.25)] flex items-center gap-1 mb-2"
-          >
-            <span>❓ User Guide</span>
-          </button>
         </div>
 
         {/* Section Toggle Pill (SPORTS vs CULTURAL) */}
