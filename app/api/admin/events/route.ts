@@ -1,6 +1,21 @@
 import { NextResponse } from 'next/server';
-import { getEventsFromDb, saveEventToDb, deleteEventFromDb } from '../../../lib/db';
+import { getEventsFromDb, getUsersFromDb, getTeamsFromDb, saveEventToDb, deleteEventFromDb } from '../../../lib/db';
 import { EventItem } from '../../../lib/mockDb';
+
+// GET: Fetch all events, users, and teams for admin control panel & participant pages
+export async function GET() {
+  try {
+    const [events, users, teams] = await Promise.all([
+      getEventsFromDb(),
+      getUsersFromDb(),
+      getTeamsFromDb()
+    ]);
+    return NextResponse.json({ events, users, teams });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to fetch admin events data' }, { status: 500 });
+  }
+}
+
 
 // POST: Create a new event
 export async function POST(request: Request) {

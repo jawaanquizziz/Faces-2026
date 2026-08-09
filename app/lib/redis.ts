@@ -18,17 +18,24 @@ export const redis = isRedisConfigured
     })
   : null;
 
-/**
- * Helper to fetch cached data from Redis.
- * Returns null if Redis is not configured or on failure.
- */
 export async function getCache<T>(key: string): Promise<T | null> {
   if (!redis) return null;
   try {
     const cached = await redis.get<T>(key);
-    return cached ?? null;
+    if (!cached) return null;
+
+    if (typeof cached === 'string') {
+      try {
+        return JSON.parse(cached) as T;
+      } catch {
+        return cached as unknown as T;
+      }
+    }
+    return cached;
   } catch (error) {
-    console.warn(`Redis getCache failed for key [${key}]:`, error);
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`Redis getCache fallback for key [${key}]:`, error);
+    }
     return null;
   }
 }
@@ -41,7 +48,9 @@ export async function setCache<T>(key: string, value: T, ttlSeconds: number = 30
   try {
     await redis.set(key, value, { ex: ttlSeconds });
   } catch (error) {
-    console.warn(`Redis setCache failed for key [${key}]:`, error);
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`Redis setCache fallback for key [${key}]:`, error);
+    }
   }
 }
 
@@ -53,6 +62,8 @@ export async function invalidateCache(key: string): Promise<void> {
   try {
     await redis.del(key);
   } catch (error) {
-    console.warn(`Redis invalidateCache failed for key [${key}]:`, error);
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`Redis invalidateCache fallback for key [${key}]:`, error);
+    }
   }
 }

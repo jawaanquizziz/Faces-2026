@@ -152,7 +152,7 @@ export async function syncLocalDbToSupabase(): Promise<void> {
 export async function getEventsFromDb(): Promise<EventItem[]> {
   const cacheKey = 'cache:events:all';
   const cachedEvents = await getCache<EventItem[]>(cacheKey);
-  if (cachedEvents) {
+  if (Array.isArray(cachedEvents)) {
     return cachedEvents;
   }
 
@@ -279,36 +279,134 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
     return cachedUsers;
   }
 
+  const localUsers = readDb().users || [];
+  const userMap = new Map<string, UserSession>();
+
+  const addOrMergeUser = (u: UserSession) => {
+    if (!u.email) return;
+    const emailLower = u.email.toLowerCase();
+    const existing = userMap.get(emailLower);
+    if (!existing) {
+      userMap.set(emailLower, {
+        fullName: u.fullName || 'Student',
+        rollNo: u.rollNo || '',
+        branch: u.branch || '',
+        email: u.email,
+        phoneNo: u.phoneNo || '',
+        password: u.password || '',
+        registeredEvents: [...(u.registeredEvents || [])],
+        registrationDetails: { ...(u.registrationDetails || {}) },
+        lastLoginAt: u.lastLoginAt || undefined
+      });
+    } else {
+      if (u.fullName && (!existing.fullName || existing.fullName === 'Student')) existing.fullName = u.fullName;
+      if (u.rollNo && (!existing.rollNo || existing.rollNo === 'N/A')) existing.rollNo = u.rollNo;
+      if (u.branch && (!existing.branch || existing.branch === 'N/A')) existing.branch = u.branch;
+      if (u.phoneNo && !existing.phoneNo) existing.phoneNo = u.phoneNo;
+      if (u.password && !existing.password) existing.password = u.password;
+      if (u.registeredEvents && u.registeredEvents.length > 0) {
+        const mergedSet = new Set([...(existing.registeredEvents || []), ...u.registeredEvents]);
+        existing.registeredEvents = Array.from(mergedSet);
+      }
+      if (u.registrationDetails) {
+        existing.registrationDetails = {
+          ...(existing.registrationDetails || {}),
+          ...u.registrationDetails
+        };
+      }
+    }
+  };
+
+  // Populate map with local users first
+  localUsers.forEach(addOrMergeUser);
+
   if (isSupabaseConfigured) {
     try {
-      const { data, error } = await supabaseAdmin.from('profiles').select('*');
-      if (!error && data && data.length > 0) {
-        const users: UserSession[] = data.map((row: any) => ({
-          fullName: row.full_name,
-          rollNo: row.roll_no,
-          branch: row.branch,
-          email: row.email,
-          phoneNo: row.phone_no,
-          password: row.password_hash,
-          registeredEvents: row.registered_events || [],
-          registrationDetails: row.registration_details || {},
-          lastLoginAt: row.last_login_at || null
-        }));
-
-        await setCache(cacheKey, users, 180); // 3 minutes TTL
-        return users;
+      // 1. Fetch profiles
+      const { data: profilesData } = await supabaseAdmin.from('profiles').select('*');
+      if (profilesData && Array.isArray(profilesData)) {
+        profilesData.forEach((row: any) => {
+          addOrMergeUser({
+            fullName: row.full_name,
+            rollNo: row.roll_no,
+            branch: row.branch,
+            email: row.email,
+            phoneNo: row.phone_no,
+            password: row.password_hash,
+            registeredEvents: row.registered_events || [],
+            registrationDetails: row.registration_details || {},
+            lastLoginAt: row.last_login_at || undefined
+          });
+        });
       }
 
-      // If Supabase table has 0 users, auto-sync from local db.json
-      if (!error && data && data.length === 0) {
+      // 2. Fetch login_registrations to ensure all registered user credentials are loaded
+      const { data: loginRegsData } = await supabaseAdmin.from('login_registrations').select('*');
+      if (loginRegsData && Array.isArray(loginRegsData)) {
+        loginRegsData.forEach((row: any) => {
+          addOrMergeUser({
+            fullName: row.full_name,
+            rollNo: row.roll_no,
+            branch: row.branch,
+            email: row.email,
+            phoneNo: row.phone_no,
+            password: row.password,
+            registeredEvents: [],
+            registrationDetails: {}
+          });
+        });
+      }
+
+      // 3. Fetch event_registrations to ensure event registrations are linked to student profiles
+      const { data: eventRegsData } = await supabaseAdmin.from('event_registrations').select('*');
+      if (eventRegsData && Array.isArray(eventRegsData)) {
+        eventRegsData.forEach((row: any) => {
+          if (!row.user_email || !row.event_id) return;
+          const emailLower = row.user_email.toLowerCase();
+          let user = userMap.get(emailLower);
+          if (!user) {
+            user = {
+              fullName: row.user_email.split('@')[0],
+              rollNo: row.roll_no || 'N/A',
+              branch: 'N/A',
+              email: row.user_email,
+              phoneNo: row.phone_no || '',
+              password: '',
+              registeredEvents: [],
+              registrationDetails: {}
+            };
+            userMap.set(emailLower, user);
+          }
+          if (!user.registeredEvents.includes(row.event_id)) {
+            user.registeredEvents.push(row.event_id);
+          }
+          if (!user.registrationDetails) {
+            user.registrationDetails = {};
+          }
+          if (!user.registrationDetails[row.event_id]) {
+            user.registrationDetails[row.event_id] = {
+              phoneNo: row.phone_no || user.phoneNo || '',
+              teamName: row.team_name || undefined,
+              status: row.status || 'confirmed',
+              teammates: row.teammates || []
+            };
+          }
+        });
+      }
+
+      if ((!profilesData || profilesData.length === 0) && localUsers.length > 0) {
         await syncLocalDbToSupabase();
       }
     } catch (err) {
-      console.warn('Supabase fetch users failed, using local DB:', err);
+      console.warn('Supabase fetch users failed, using merged local DB:', err);
     }
   }
 
-  return readDb().users;
+  const finalUsers = Array.from(userMap.values());
+  if (finalUsers.length > 0) {
+    await setCache(cacheKey, finalUsers, 180);
+  }
+  return finalUsers;
 }
 
 export async function saveUserToDb(user: UserSession): Promise<void> {
@@ -402,7 +500,7 @@ export async function saveToLoginRegistrations(user: UserSession, actionType: 'r
 export async function getTeamsFromDb(): Promise<TeamItem[]> {
   const cacheKey = 'cache:teams:all';
   const cachedTeams = await getCache<TeamItem[]>(cacheKey);
-  if (cachedTeams) {
+  if (Array.isArray(cachedTeams)) {
     return cachedTeams;
   }
 
@@ -471,7 +569,7 @@ export async function saveTeamToDb(team: TeamItem): Promise<void> {
 export async function getAnnouncementsFromDb(): Promise<Announcement[]> {
   const cacheKey = 'cache:announcements:all';
   const cachedAnnouncements = await getCache<Announcement[]>(cacheKey);
-  if (cachedAnnouncements) {
+  if (Array.isArray(cachedAnnouncements)) {
     return cachedAnnouncements;
   }
 

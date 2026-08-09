@@ -54,7 +54,8 @@
       "phoneNo": "",
       "password": "T679!",
       "registeredEvents": [
-        "s-basketballboys-9714"
+        "s-basketballboys-9714",
+        "s-athletics100mboys-2988"
       ],
       "registrationDetails": {
         "s-basketballboys-9714": {
@@ -72,9 +73,14 @@
           ],
           "substitutes": [],
           "paymentStatus": "pending_members"
+        },
+        "s-athletics100mboys-2988": {
+          "phoneNo": "9994218659",
+          "status": "confirmed",
+          "paymentStatus": "paid"
         }
       },
-      "lastLoginAt": "2026-08-08T22:12:03.191Z"
+      "lastLoginAt": "2026-08-08T22:12:03.191+00:00"
     },
     {
       "fullName": "test 2",

@@ -13,7 +13,12 @@ import { UserIcon, LogOutIcon, ArrowRightIcon, ShieldCheckIcon } from '../compon
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [session, setSession] = useState<UserSession | null>(null);
+  const [session, setSession] = useState<UserSession | null>(() => {
+    if (typeof window !== 'undefined') {
+      return getUserSession();
+    }
+    return null;
+  });
   const [events, setEvents] = useState<EventItem[]>([]);
   const [allUsers, setAllUsers] = useState<UserSession[]>([]);
   const [copied, setCopied] = useState(false);
@@ -110,7 +115,6 @@ export default function ProfilePage() {
       router.push('/auth');
       return;
     }
-    setSession(activeSession);
 
     const loadData = async () => {
       try {
