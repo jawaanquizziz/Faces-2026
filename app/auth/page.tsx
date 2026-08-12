@@ -20,6 +20,7 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const [branch, setBranch] = useState('');
+  const [phoneNo, setPhoneNo] = useState('');
 
   // Confirmation Card state
   const [showConfirmCard, setShowConfirmCard] = useState(false);
@@ -86,6 +87,11 @@ export default function AuthPage() {
       return;
     }
 
+    if (rollNo.length !== 7) {
+      setError('Roll number must be exactly 7 digits (no letters or special characters allowed).');
+      return;
+    }
+
     if (!validatePassword(password)) {
       setError('Password must be at least 5 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.');
       return;
@@ -109,8 +115,18 @@ export default function AuthPage() {
     e.preventDefault();
     setError(null);
 
-    if (!fullName || !rollNo || !branch || !email) {
+    if (!fullName || !rollNo || !branch || !email || !phoneNo) {
       setError('All fields are required.');
+      return;
+    }
+
+    if (rollNo.length !== 7) {
+      setError('Roll number must be exactly 7 digits (no letters or special characters allowed).');
+      return;
+    }
+
+    if (phoneNo.length !== 10) {
+      setError('Phone number must be exactly 10 digits.');
       return;
     }
 
@@ -130,7 +146,7 @@ export default function AuthPage() {
       setLoaderMessage('Creating student profile...');
       setLoading(true);
       await Promise.all([
-        registerUser(fullName, rollNo, branch, email, generatedPassword),
+        registerUser(fullName, rollNo, branch, email, generatedPassword, `+91${phoneNo}`),
         new Promise((resolve) => setTimeout(resolve, 2500)),
       ]);
       router.push('/'); // redirect to the index page as requested
@@ -349,21 +365,27 @@ export default function AuthPage() {
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Roll number
+                  Roll number (7 Digits) *
                 </label>
                 <input
                   type="text"
+                  maxLength={7}
                   value={rollNo}
-                  onChange={(e) => setRollNo(e.target.value)}
-                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
-                  placeholder="eg. 5024134"
+                  onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase font-mono tracking-wider"
+                  placeholder="5024134"
                   required
                 />
+                {rollNo.length > 0 && rollNo.length !== 7 && (
+                  <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
+                    ⚠️ Roll number must be exactly 7 digits ({rollNo.length}/7)
+                  </span>
+                )}
               </div>
 
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200 relative">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Password
+                  Password *
                 </label>
                 <input
                   type="password"
@@ -387,61 +409,92 @@ export default function AuthPage() {
             <form onSubmit={handleRegisterSubmit} className="space-y-4">
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Full Name
+                  Full Name <span className="text-red-500 font-bold ml-0.5">*</span>
                 </label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="your name"
+                  placeholder="Your Full Name"
                   required
                 />
               </div>
 
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Roll number
+                  Roll number (7 Digits) <span className="text-red-500 font-bold ml-0.5">*</span>
                 </label>
                 <input
                   type="text"
+                  maxLength={7}
                   value={rollNo}
-                  onChange={(e) => setRollNo(e.target.value)}
-                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase"
-                  placeholder="eg. 5024134"
+                  onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase font-mono tracking-wider"
+                  placeholder="5024134"
                   required
                 />
+                {rollNo.length > 0 && rollNo.length !== 7 && (
+                  <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
+                    ⚠️ Roll number must be exactly 7 digits ({rollNo.length}/7)
+                  </span>
+                )}
               </div>
 
-              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2 transition-all duration-200 flex justify-between items-center">
-                <div className="flex-1 min-w-0">
-                  <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                    Branch
-                  </label>
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                  Phone Number (10 Digits) <span className="text-red-500 font-bold ml-0.5">*</span>
+                </label>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="bg-zinc-900 text-[#E99C05] border border-zinc-800 text-xs font-mono font-black px-2.5 py-1 rounded-xl select-none shrink-0">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={phoneNo}
+                    onChange={(e) => setPhoneNo(e.target.value.replace(/\D/g, ''))}
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 font-mono tracking-wider"
+                    placeholder="XXXXXXXXXX"
+                    required
+                  />
+                </div>
+                {phoneNo.length > 0 && phoneNo.length !== 10 && (
+                  <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
+                    ⚠️ Phone number must be 10 digits ({phoneNo.length}/10)
+                  </span>
+                )}
+              </div>
+
+              <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2 transition-all duration-200 cursor-pointer">
+                <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
+                  Branch <span className="text-red-500 font-bold ml-0.5">*</span>
+                </label>
+                <div className="relative flex items-center">
                   <select
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 cursor-pointer appearance-none"
+                    className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 cursor-pointer appearance-none pr-8"
                     required
                   >
                     <option value="" disabled className="bg-zinc-950 text-zinc-500">Select Branch</option>
                     <option value="CSE/IT" className="bg-zinc-950 text-white">CSE/IT</option>
                     <option value="COMPS" className="bg-zinc-950 text-white">COMPS</option>
                     <option value="EXTC" className="bg-zinc-950 text-white">EXTC</option>
-                    <option value="ELECTRCAL" className="bg-zinc-950 text-white">ELECTRCAL</option>
+                    <option value="ELEC" className="bg-zinc-950 text-white">ELEC</option>
                     <option value="MECH" className="bg-zinc-950 text-white">MECH</option>
                   </select>
-                </div>
-                <div className="pointer-events-none text-zinc-500 ml-2">
-                  <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  <div className="pointer-events-none text-[#E99C05] absolute right-0 top-1/2 -translate-y-1/2 flex items-center pr-1">
+                    <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
                 </div>
               </div>
 
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Email
+                  Email <span className="text-red-500 font-bold ml-0.5">*</span>
                 </label>
                 <input
                   type="email"

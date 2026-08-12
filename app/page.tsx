@@ -9,6 +9,7 @@ import {
   EventItem
 } from './lib/mockDb';
 import RegisterModal from './components/RegisterModal';
+import GuideModal from './components/GuideModal';
 import { SoccerBallIcon } from './components/SoccerLoader';
 import SplashScreen from './components/SplashScreen';
 import { 
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [session, setSession] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string>('');
 
@@ -38,7 +40,7 @@ export default function HomePage() {
     }
   }, [session]);
 
-  // Tabs & Filter states
+  // Tabs & Filter states with persistence across page refreshes
   const [categoryTab, setCategoryTab] = useState<'sports' | 'cultural'>('sports');
   const [activeDay, setActiveDay] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,6 +48,34 @@ export default function HomePage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const [isPreview, setIsPreview] = useState(false);
+
+  // Restore category tab & active day from sessionStorage on page load / refresh
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedCategory = sessionStorage.getItem('faces_category');
+      if (savedCategory === 'sports' || savedCategory === 'cultural') {
+        setCategoryTab(savedCategory);
+      }
+      const savedDay = sessionStorage.getItem('faces_day');
+      if (savedDay && !isNaN(Number(savedDay))) {
+        setActiveDay(Number(savedDay));
+      }
+    }
+  }, []);
+
+  const handleCategoryChange = (cat: 'sports' | 'cultural') => {
+    setCategoryTab(cat);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('faces_category', cat);
+    }
+  };
+
+  const handleDayChange = (day: number) => {
+    setActiveDay(day);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('faces_day', day.toString());
+    }
+  };
 
   useEffect(() => {
     const loadEvents = async () => {
@@ -122,7 +152,11 @@ export default function HomePage() {
         }}
       />
 
-
+      {/* Guide Interactive Walkthrough Modal */}
+      <GuideModal 
+        isOpen={isGuideOpen} 
+        onClose={() => setIsGuideOpen(false)} 
+      />
 
       {/* Register Modal Form popup */}
       {session && (
@@ -135,11 +169,11 @@ export default function HomePage() {
         />
       )}
 
-      {/* Top Bar Header with Profile Avatar */}
+      {/* Top Bar Header with Profile Avatar & Guide Button */}
       <header className="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-md px-4 py-3 sm:px-6 border-b border-zinc-900/40">
         <div className="max-w-md sm:max-w-xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            {/* Profile Avatar Button instead of Hamburger */}
+            {/* Profile Avatar Button */}
             <button
               onClick={() => router.push('/profile')}
               className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center border border-zinc-800 hover:border-brand-gold shadow-md hover:scale-105 transition-all cursor-pointer focus:outline-none shrink-0"
@@ -167,6 +201,12 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsGuideOpen(true)}
+              className="text-[11px] font-black uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 text-brand-gold border border-brand-gold/30 px-3 py-1.5 rounded-full transition-all duration-200 shadow-md hover:scale-105 cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Guide 💡</span>
+            </button>
             {!session && (
               <button
                 onClick={() => router.push('/auth')}
@@ -192,7 +232,7 @@ export default function HomePage() {
         {/* Section Toggle Pill (SPORTS vs CULTURAL) */}
         <div className="grid grid-cols-2 bg-[#121318] border border-zinc-800 rounded-full p-1 shadow-lg select-none">
           <button
-            onClick={() => setCategoryTab('sports')}
+            onClick={() => handleCategoryChange('sports')}
             className={`py-3 text-[12px] font-black uppercase tracking-wider rounded-full transition-all duration-300 flex items-center justify-center gap-2 ${
               categoryTab === 'sports'
                 ? 'bg-[#EAEAEA] text-black shadow-md scale-[1.02] border border-zinc-300'
@@ -204,7 +244,7 @@ export default function HomePage() {
           </button>
 
           <button
-            onClick={() => setCategoryTab('cultural')}
+            onClick={() => handleCategoryChange('cultural')}
             className={`py-3 text-[12px] font-black uppercase tracking-wider rounded-full transition-all duration-300 flex items-center justify-center gap-2 ${
               categoryTab === 'cultural'
                 ? 'bg-[#EAEAEA] text-black shadow-md scale-[1.02] border border-zinc-300'
@@ -233,7 +273,7 @@ export default function HomePage() {
             {[1, 2, 3].map((d) => (
               <button
                 key={d}
-                onClick={() => setActiveDay(d)}
+                onClick={() => handleDayChange(d)}
                 className={`flex-1 py-1.5 text-sm sm:text-base font-black italic rounded-full transition-all duration-200 text-center ${
                   activeDay === d
                     ? 'bg-black text-[#E99C05] shadow-inner scale-105 border border-amber-500/20'

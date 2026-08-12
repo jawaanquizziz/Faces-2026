@@ -11,6 +11,12 @@ export interface DbData {
   users: UserSession[];
   announcements?: Announcement[];
   teams?: TeamItem[];
+  settings?: {
+    offlinePassword?: string;
+    enableOnlinePayment?: boolean;
+    razorpayKeyId?: string;
+    razorpayKeySecret?: string;
+  };
 }
 
 function initDb() {
@@ -23,7 +29,8 @@ function initDb() {
       events: [],
       users: [],
       announcements: [],
-      teams: []
+      teams: [],
+      settings: {}
     }, null, 2));
   }
 }
@@ -37,11 +44,12 @@ export function readDb(): DbData {
       events: parsed.events || [],
       users: parsed.users || [],
       announcements: parsed.announcements || [],
-      teams: parsed.teams || []
+      teams: parsed.teams || [],
+      settings: parsed.settings || {}
     };
   } catch (err) {
     console.error('Error reading local file db:', err);
-    return { events: [], users: [], announcements: [], teams: [] };
+    return { events: [], users: [], announcements: [], teams: [], settings: {} };
   }
 }
 
@@ -718,3 +726,118 @@ export async function deleteAnnouncementFromDb(id: string): Promise<void> {
 
   await invalidateCache('cache:announcements:all');
 }
+
+// ----------------------------------------------------------
+// 5. SETTINGS / OFFLINE DESK PASSWORD
+// ----------------------------------------------------------
+export async function getOfflineDeskPasswordFromDb(): Promise<string> {
+  const cacheKey = 'cache:settings:offline_password';
+  const cached = await getCache<string>(cacheKey);
+  if (cached && typeof cached === 'string') {
+    return cached;
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('settings')
+        .select('value')
+        .eq('key', 'offline_password')
+        .single();
+
+      if (!error && data?.value) {
+        await setCache(cacheKey, data.value);
+        return data.value;
+      }
+    } catch (err) {
+      console.error('Error fetching offline password from Supabase settings table:', err);
+    }
+  }
+
+  const db = readDb();
+  if (db.settings?.offlinePassword) {
+    await setCache(cacheKey, db.settings.offlinePassword);
+    return db.settings.offlinePassword;
+  }
+
+  const defaultPassword = process.env.OFFLINE_DESK_PASSWORD || 'OFFLINE2026';
+  await setCache(cacheKey, defaultPassword);
+  return defaultPassword;
+}
+
+export async function setOfflineDeskPasswordInDb(newPassword: string): Promise<void> {
+  const db = readDb();
+  db.settings = {
+    ...db.settings,
+    offlinePassword: newPassword,
+  };
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('settings').upsert(
+        { key: 'offline_password', value: newPassword, updated_at: new Date().toISOString() },
+        { onConflict: 'key' }
+      );
+    } catch (err) {
+      console.error('Failed to sync offline password to Supabase settings:', err);
+    }
+  }
+
+  const cacheKey = 'cache:settings:offline_password';
+  await setCache(cacheKey, newPassword);
+}
+
+export async function getPaymentSettingsFromDb(): Promise<{
+  enableOnlinePayment: boolean;
+  razorpayKeyId: string;
+  razorpayKeySecret: string;
+}> {
+  const cacheKey = 'cache:settings:payment_settings';
+  const cached = await getCache<any>(cacheKey);
+  if (cached) return cached;
+
+  const db = readDb();
+  const settings = {
+    enableOnlinePayment: db.settings?.enableOnlinePayment ?? false,
+    razorpayKeyId: db.settings?.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
+    razorpayKeySecret: db.settings?.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '',
+  };
+
+  await setCache(cacheKey, settings);
+  return settings;
+}
+
+export async function savePaymentSettingsToDb(newSettings: {
+  enableOnlinePayment: boolean;
+  razorpayKeyId?: string;
+  razorpayKeySecret?: string;
+}): Promise<void> {
+  const db = readDb();
+  db.settings = {
+    ...db.settings,
+    enableOnlinePayment: newSettings.enableOnlinePayment,
+    ...(newSettings.razorpayKeyId !== undefined && { razorpayKeyId: newSettings.razorpayKeyId }),
+    ...(newSettings.razorpayKeySecret !== undefined && { razorpayKeySecret: newSettings.razorpayKeySecret }),
+  };
+  writeDb(db);
+
+  if (isSupabaseConfigured) {
+    try {
+      await supabaseAdmin.from('settings').upsert(
+        [
+          { key: 'enable_online_payment', value: String(newSettings.enableOnlinePayment), updated_at: new Date().toISOString() },
+          ...(newSettings.razorpayKeyId !== undefined ? [{ key: 'razorpay_key_id', value: newSettings.razorpayKeyId, updated_at: new Date().toISOString() }] : []),
+          ...(newSettings.razorpayKeySecret !== undefined ? [{ key: 'razorpay_key_secret', value: newSettings.razorpayKeySecret, updated_at: new Date().toISOString() }] : []),
+        ],
+        { onConflict: 'key' }
+      );
+    } catch (err) {
+      console.error('Failed to sync payment settings to Supabase:', err);
+    }
+  }
+
+  const cacheKey = 'cache:settings:payment_settings';
+  await invalidateCache(cacheKey);
+}
+

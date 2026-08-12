@@ -80,15 +80,6 @@ export default function EventCard({
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-white/[0.06] bg-[#11131a]/85 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_8px_24px_-12px_rgba(0,0,0,0.5)] transition-all hover:border-[#E99C05]/40 hover:shadow-[0_12px_30px_-10px_rgba(233,156,5,0.15)] overflow-hidden group">
       <div>
-        {/* Event Poster Banner */}
-        <div className="relative h-32 w-full overflow-hidden">
-          <img 
-            src={posterUrl}
-            alt={event.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#11131a] via-[#11131a]/30 to-transparent" />
-        </div>
 
         {/* Content Body */}
         <div className="p-5 space-y-3">
