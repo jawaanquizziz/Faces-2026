@@ -8,9 +8,9 @@ const ADMIN_SECRET   = requireEnv('ADMIN_SECRET',   'dev_admin_secret_change_me_
 const OFFLINE_SECRET = requireEnv('OFFLINE_SECRET', 'dev_offline_secret_change_me_in_env_local');
 
 // Token lifetime constants
-const USER_TOKEN_TTL_SECONDS  = 60 * 60 * 24 * 7;  // 7 days
-const ADMIN_TOKEN_TTL_SECONDS = 60 * 60 * 8;         // 8 hours
-const DESK_TOKEN_TTL_SECONDS  = 60 * 60 * 24 * 3;    // 3 days
+const USER_TOKEN_TTL_SECONDS  = 60 * 60 * 24 * 365 * 10; // 10 years (Permanent Student Login)
+const ADMIN_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 365 * 10; // 10 years
+const DESK_TOKEN_TTL_SECONDS  = 60 * 60 * 24 * 365 * 10; // 10 years
 
 /**
  * Hashes a plaintext password using Node.js scrypt algorithm with a 16-byte random salt.

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
 
 export default function GlobalError({
   error,
@@ -13,6 +12,14 @@ export default function GlobalError({
   useEffect(() => {
     console.error('Unhandled app boundary error:', error);
   }, [error]);
+
+  const handleTryAgain = () => {
+    try {
+      reset();
+    } catch {
+      window.location.reload();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#07080a] text-white flex items-center justify-center p-6 selection:bg-amber-400 selection:text-black">
@@ -39,17 +46,18 @@ export default function GlobalError({
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
-            onClick={() => reset()}
-            className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg text-center"
+            type="button"
+            onClick={handleTryAgain}
+            className="flex-1 py-3 px-4 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg text-center cursor-pointer active:scale-95"
           >
             Try Again
           </button>
-          <Link
+          <a
             href="/"
-            className="flex-1 py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors text-center"
+            className="flex-1 py-3 px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs uppercase tracking-wider rounded-xl transition-colors text-center cursor-pointer active:scale-95"
           >
             Go Home
-          </Link>
+          </a>
         </div>
 
       </div>

@@ -149,8 +149,8 @@ export default function AdminPasswordResetModal({
               className="w-full bg-black/60 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white font-mono placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
               required
             />
-            <p className="text-[10px] text-zinc-400">
-              Password must be at least 5 chars with 1 uppercase letter, 1 number, and 1 special symbol.
+            <p className="text-[10px] text-amber-400 font-medium">
+              ⚡ Admin custom password: Any password length or format is allowed.
             </p>
           </div>
 

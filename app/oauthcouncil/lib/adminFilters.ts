@@ -15,8 +15,9 @@ export function filterEvents(
   events: EventItem[],
   filters: EventFilters,
 ): EventItem[] {
-  const q = filters.search.trim().toLowerCase();
-  return events.filter(e => {
+  const q = (filters?.search || '').trim().toLowerCase();
+  return (events || []).filter(e => {
+    if (!e) return false;
     if (filters.category !== 'all' && e.category !== filters.category) {
       return false;
     }
@@ -25,8 +26,8 @@ export function filterEvents(
     }
     if (q.length === 0) return true;
     return (
-      e.title.toLowerCase().includes(q) ||
-      e.venue.toLowerCase().includes(q)
+      (e.title || '').toLowerCase().includes(q) ||
+      (e.venue || '').toLowerCase().includes(q)
     );
   });
 }
@@ -37,14 +38,16 @@ export function filterStudents(
   users: UserSession[],
   filters: StudentFilters,
 ): UserSession[] {
-  const q = filters.search.trim().toLowerCase();
-  if (q.length === 0) return users;
-  return users.filter(
+  const q = (filters?.search || '').trim().toLowerCase();
+  if (q.length === 0) return users || [];
+  return (users || []).filter(
     u =>
-      u.fullName.toLowerCase().includes(q) ||
-      u.rollNo.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      u.branch.toLowerCase().includes(q),
+      Boolean(u) && (
+        (u.fullName || '').toLowerCase().includes(q) ||
+        (u.rollNo || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        (u.branch || '').toLowerCase().includes(q)
+      ),
   );
 }
 
@@ -56,16 +59,16 @@ export function formatINR(value: number): string {
 
 /** Sum revenue across an array of events. */
 export function totalRevenue(events: EventItem[]): number {
-  return events.reduce(
-    (sum, e) => sum + (e.price || 0) * (e.registeredCount || 0),
+  return (events || []).reduce(
+    (sum, e) => sum + (e?.price || 0) * (e?.registeredCount || 0),
     0,
   );
 }
 
 /** Sum every seat a user has reserved across all events. */
 export function totalRegistrations(users: UserSession[]): number {
-  return users.reduce(
-    (acc, u) => acc + (u.registeredEvents?.length || 0),
+  return (users || []).reduce(
+    (acc, u) => acc + (u?.registeredEvents?.length || 0),
     0,
   );
 }
@@ -75,7 +78,7 @@ export function totalRegistrations(users: UserSession[]): number {
  *  cleanly to an admin. */
 export function computeClubStats(events: EventItem[]): ClubSummary[] {
   const includesAny = (title: string, words: string[]) =>
-    words.some(w => title.toLowerCase().includes(w));
+    words.some(w => (title || '').toLowerCase().includes(w));
 
   const defs: {
     id: string;

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 import { UserSession } from '../../../lib/mockDb';
 import { sendWelcomeEmail } from '../../../lib/email';
-import { hashPassword } from '../../../lib/auth';
+import { hashPassword, signToken, JWT_SECRET, USER_TOKEN_TTL_SECONDS } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -78,8 +78,24 @@ export async function POST(request: Request) {
       password: password
     }).catch(err => console.error('Failed sending welcome email in background:', err));
 
+    const token = signToken(
+      { rollNo: newUser.rollNo, email: newUser.email },
+      JWT_SECRET,
+      USER_TOKEN_TTL_SECONDS
+    );
+
     const { password: _, ...safeUser } = newUser;
-    return NextResponse.json(safeUser);
+    const response = NextResponse.json(safeUser);
+
+    response.cookies.set('faces_user_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: USER_TOKEN_TTL_SECONDS,
+      path: '/',
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Registration failed' }, { status: 500 });
   }
