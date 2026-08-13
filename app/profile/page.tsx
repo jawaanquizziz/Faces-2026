@@ -296,7 +296,7 @@ export default function ProfilePage() {
               {/* Avatar and FACES ID row */}
               <div className="flex items-center gap-4">
                 <div className="relative group">
-                  <div className="w-16 h-16 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border-2 border-zinc-800 shadow-inner text-brand-gold relative">
+                  <div className="w-16 h-16 bg-zinc-900 rounded-full overflow-hidden flex items-center justify-center border-2 border-brand-gold shadow-inner text-brand-gold relative">
                     {avatarUrl ? (
                       <img 
                         src={avatarUrl}
@@ -483,10 +483,10 @@ export default function ProfilePage() {
                               {event.title}
                             </h3>
                             <p className="text-[11px] text-zinc-400 font-medium truncate">
-                              📍 {event.venue} • 🕒 {event.time}
+                              {event.venue} • {event.time}
                             </p>
                             <p className="text-[11px] text-zinc-500 font-medium">
-                              📅 {event.date}
+                              {event.date}
                             </p>
                           </div>
 
@@ -658,7 +658,7 @@ export default function ProfilePage() {
                           ) : !isTeamComplete ? (
                             <div className="bg-[#141724] border border-amber-500/30 p-3 rounded-2xl space-y-1 text-center">
                               <div className="text-[11px] font-black text-amber-400 uppercase tracking-wide flex items-center justify-center gap-1.5 font-mono">
-                                <span>⏳ Waiting for Teammates ({totalJoined}/{reqTeamSize})</span>
+                                <span>Waiting for Teammates ({totalJoined}/{reqTeamSize})</span>
                               </div>
                               <p className="text-[10px] text-zinc-400 leading-normal">
                                 Payment options unlock once all <strong className="text-white">{reqTeamSize}</strong> members join using Team Code <strong className="text-amber-300 font-mono select-all">{teamCode}</strong>.
@@ -667,7 +667,7 @@ export default function ProfilePage() {
                           ) : (
                             <div className="space-y-2">
                               <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider font-mono">
-                                <span className="text-emerald-400">✅ Team Complete</span>
+                                <span className="text-emerald-400">Team Complete</span>
                                 <span className="text-zinc-400">Select Payment Mode</span>
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -676,7 +676,7 @@ export default function ProfilePage() {
                                   onClick={() => handlePayNow(event, detail)}
                                   className="py-2.5 px-3 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-black text-[10px] uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
                                 >
-                                  <span>💳 Online (Razorpay)</span>
+                                  <span>Online (Razorpay)</span>
                                 </button>
                                 <button
                                   type="button"
@@ -693,7 +693,7 @@ export default function ProfilePage() {
                                   }}
                                   className="py-2.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-cyan-400 hover:text-white border border-cyan-500/40 hover:border-cyan-400/80 font-black text-[10px] uppercase tracking-wider rounded-xl shadow-md active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
                                 >
-                                  <span>🏢 Offline (Campus Desk)</span>
+                                  <span>Offline (Campus Desk)</span>
                                 </button>
                               </div>
                             </div>
@@ -723,8 +723,8 @@ export default function ProfilePage() {
             {/* Top Paper Header Bar */}
             <div className="pb-4 mb-3 border-b-2 border-zinc-900 flex justify-between items-start">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-amber-400 border-2 border-zinc-900 flex items-center justify-center text-2xl font-bold shadow-md shrink-0">
-                  📄
+                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-amber-400 border-2 border-zinc-900 flex items-center justify-center text-[10px] font-black tracking-wider shadow-md shrink-0">
+                  PASS
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -804,7 +804,7 @@ export default function ProfilePage() {
                     {receiptData.members.map((m: any, idx: number) => (
                       <div key={idx} className="flex justify-between text-xs sm:text-sm items-center">
                         <span className="text-black font-black">
-                          ⚽ Player {idx + 1}: {m.name} <span className="text-zinc-600 text-xs font-medium">({m.role})</span>
+                          Player {idx + 1}: {m.name} <span className="text-zinc-600 text-xs font-medium">({m.role})</span>
                         </span>
                         <span className="text-zinc-900 font-mono font-bold text-xs">{m.rollNo}</span>
                       </div>
@@ -848,7 +848,7 @@ export default function ProfilePage() {
                 }}
                 className="flex-1 py-3.5 bg-zinc-900 hover:bg-black text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95 border-2 border-zinc-900"
               >
-                <span>🖨️ PRINT / DOWNLOAD RECEIPT</span>
+                <span>PRINT / DOWNLOAD RECEIPT</span>
               </button>
               <button
                 type="button"
@@ -869,8 +869,8 @@ export default function ProfilePage() {
             {/* Modal Header */}
             <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold text-sm">
-                  🏢
+                <div className="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold text-[10px] uppercase font-mono shrink-0">
+                  Desk
                 </div>
                 <div>
                   <h3 className="text-base font-black text-cyan-400 uppercase tracking-wider font-outfit">
@@ -895,7 +895,7 @@ export default function ProfilePage() {
             {/* Info Card Body */}
             <div className="bg-[#141724] border border-zinc-800 rounded-2xl p-4 space-y-3">
               <div className="p-3 bg-cyan-950/40 border border-cyan-500/30 rounded-xl text-[11px] text-cyan-200 leading-relaxed font-medium">
-                💡 <strong className="text-white">Head to the Campus Registration Desk</strong> to pay cash and finalize your registration confirmation.
+                <strong className="text-white">Head to the Campus Registration Desk</strong> to pay cash and finalize your registration confirmation.
               </div>
 
               <div className="space-y-2 text-xs font-mono text-zinc-300">

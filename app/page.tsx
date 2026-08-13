@@ -205,7 +205,7 @@ export default function HomePage() {
               onClick={() => setIsGuideOpen(true)}
               className="text-[11px] font-black uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 text-brand-gold border border-brand-gold/30 px-3 py-1.5 rounded-full transition-all duration-200 shadow-md hover:scale-105 cursor-pointer flex items-center gap-1.5"
             >
-              <span>Guide 💡</span>
+              <span>Guide</span>
             </button>
             {!session && (
               <button

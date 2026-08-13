@@ -422,7 +422,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               {selectedPaymentMethod === 'offline' ? (
                 <div className="p-5 bg-amber-500/15 border-2 border-amber-500/40 rounded-2xl text-left space-y-2 shadow-lg">
                   <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase font-mono tracking-wider">
-                    <span>💵 Proceed to Offline Registration Desk</span>
+                    <span>Proceed to Offline Registration Desk</span>
                   </div>
                   <p className="text-xs text-amber-200/90 leading-relaxed font-medium">
                     Please visit the <strong className="text-white underline">Offline Registration Desk (Degree Foyer, Ground Floor)</strong> to pay <strong className="text-amber-300">₹{event.price}</strong> in cash. Give your Roll Number: <strong className="font-mono text-white bg-black/40 px-2 py-0.5 rounded">{rollNo}</strong> at the counter.
@@ -431,7 +431,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               ) : (
                 <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-left space-y-2">
                   <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase font-mono tracking-wider">
-                    <span>📌 Next Step: Complete Online Payment</span>
+                    <span>Next Step: Complete Online Payment</span>
                   </div>
                   <p className="text-xs text-amber-200/90 leading-relaxed font-medium">
                     Complete your payment online or visit your <strong className="text-white underline">Account / Profile page</strong> to view and download your official pass.
