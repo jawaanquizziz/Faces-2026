@@ -133,7 +133,12 @@ export async function getEvents(): Promise<EventItem[]> {
 
 export function saveUserSession(user: UserSession): void {
   if (!isClient) return;
-  const sessionStr = JSON.stringify(user);
+  const safeUser: UserSession = {
+    ...user,
+    registeredEvents: user.registeredEvents || [],
+    registrationDetails: user.registrationDetails || {},
+  };
+  const sessionStr = JSON.stringify(safeUser);
   try {
     localStorage.setItem('faces_session', sessionStr);
     sessionStorage.setItem('faces_session', sessionStr);
@@ -145,7 +150,17 @@ export function saveUserSession(user: UserSession): void {
 export function getUserSession(): UserSession | null {
   if (!isClient) return null;
   const data = localStorage.getItem('faces_session') || sessionStorage.getItem('faces_session');
-  return data ? JSON.parse(data) : null;
+  if (!data) return null;
+  try {
+    const parsed = JSON.parse(data);
+    return {
+      ...parsed,
+      registeredEvents: parsed.registeredEvents || [],
+      registrationDetails: parsed.registrationDetails || {},
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function getAnnouncements(): Announcement[] {

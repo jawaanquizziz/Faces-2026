@@ -226,7 +226,7 @@ export default function ProfilePage() {
   }
 
   const registeredEvents = events.filter(e => 
-    session.registeredEvents?.includes(e.id) || 
+    (session.registeredEvents || []).includes(e.id) || 
     Boolean(session.registrationDetails?.[e.id])
   );
 

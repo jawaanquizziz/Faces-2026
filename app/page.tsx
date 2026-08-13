@@ -348,7 +348,7 @@ export default function HomePage() {
 
           {/* Event Cards Loop */}
           {filteredEvents.map((event) => {
-            const isRegistered = session?.registeredEvents.includes(event.id);
+            const isRegistered = (session?.registeredEvents || []).includes(event.id);
 
             return (
               <div key={event.id} className="relative mb-7 last:mb-2 group">
