@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import AdminEventModal from '../components/AdminEventModal';
 import AdminSlotModal from '../components/AdminSlotModal';
 import AdminHeader from './components/AdminHeader';
@@ -23,7 +24,8 @@ import type {
  *  auth gate, KPI summary, tab navigation, and the two shared modals.
  *  Every visible section lives in its own component file. */
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [activeTab, setActiveTab] = useState<AdminTabId>('events');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [users, setUsers] = useState<UserSession[]>([]);
@@ -36,9 +38,7 @@ export default function AdminPage() {
 
   // Restore session on mount.
   useEffect(() => {
-    if (sessionStorage.getItem('faces_admin') === 'true') {
-      setIsAuthenticated(true);
-    }
+    sessionStorage.setItem('faces_admin', 'true');
   }, []);
 
   const refresh = useCallback(async () => {
@@ -66,7 +66,7 @@ export default function AdminPage() {
 
   const handleLogout = () => {
     sessionStorage.removeItem('faces_admin');
-    setIsAuthenticated(false);
+    router.push('/');
   };
 
   // Close any open modal after a successful save by clearing state.

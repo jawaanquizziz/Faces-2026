@@ -453,7 +453,12 @@ export default function AuthPage() {
                     type="tel"
                     maxLength={10}
                     value={phoneNo}
-                    onChange={(e) => setPhoneNo(e.target.value.replace(/\D/g, ''))}
+                    onChange={(e) => {
+                      let val = e.target.value.replace(/\D/g, '');
+                      if (val.length === 12 && val.startsWith('91')) val = val.slice(2);
+                      else if (val.length > 10) val = val.slice(-10);
+                      setPhoneNo(val.slice(0, 10));
+                    }}
                     className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 font-mono tracking-wider"
                     placeholder="XXXXXXXXXX"
                     required

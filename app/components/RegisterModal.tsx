@@ -36,6 +36,17 @@ interface RegisterModalProps {
   onSuccess: (updatedUser: UserSession) => void;
 }
 
+const sanitizePhone = (val: string): string => {
+  if (!val) return '';
+  let cleaned = val.replace(/\D/g, '');
+  if (cleaned.length === 12 && cleaned.startsWith('91')) {
+    cleaned = cleaned.slice(2);
+  } else if (cleaned.length > 10) {
+    cleaned = cleaned.slice(-10);
+  }
+  return cleaned.slice(0, 10);
+};
+
 export default function RegisterModal({ isOpen, event, user, onClose, onSuccess }: RegisterModalProps) {
   const router = useRouter();
   // Primary Student Details (Pre-filled from session, fully editable)
@@ -151,7 +162,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         setFullName(user.fullName || '');
         setRollNo(user.rollNo || '');
         setBranch(user.branch || '');
-        setPhoneNo(user.phoneNo || '');
+        setPhoneNo(sanitizePhone(user.phoneNo || ''));
         setTeamName(event.category === 'sports' ? (user.branch || '') : '');
         setRegistrationMode('create_team');
         setTeamCodeToJoin('');
@@ -564,8 +575,20 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
               {/* Error Message */}
               {error && (
-                <div className="mb-6 p-4 bg-red-950/80 border border-red-900 rounded-2xl text-red-300 text-xs sm:text-sm font-semibold text-center shadow-lg relative z-10">
-                  {error}
+                <div className="mb-6 p-4 bg-red-950/90 border-2 border-red-800 rounded-2xl text-red-200 text-xs sm:text-sm font-semibold text-center shadow-lg relative z-10 space-y-3">
+                  <div>{error}</div>
+                  {(error.includes('Unauthorized') || error.includes('log in')) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        router.push('/auth');
+                      }}
+                      className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-[0_0_15px_rgba(233,156,5,0.4)] transition-all cursor-pointer inline-flex items-center justify-center gap-2 active:scale-95 font-outfit"
+                    >
+                      <span>🔑 Log In Again</span>
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -772,7 +795,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                           type="tel"
                           maxLength={10}
                           value={phoneNo}
-                          onChange={(e) => setPhoneNo(e.target.value.replace(/\D/g, ''))}
+                          onChange={(e) => setPhoneNo(sanitizePhone(e.target.value))}
                           placeholder="XXXXXXXXXX"
                           className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 font-mono tracking-wider"
                           required
