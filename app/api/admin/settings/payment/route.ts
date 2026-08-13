@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getPaymentSettingsFromDb, savePaymentSettingsToDb } from '../../../../lib/db';
+import { verifyAdminAuth } from '../../../../lib/auth';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    verifyAdminAuth(request);
     const settings = await getPaymentSettingsFromDb();
     return NextResponse.json({
       success: true,
@@ -11,12 +13,16 @@ export async function GET() {
       hasKeySecret: Boolean(settings.razorpayKeySecret),
     });
   } catch (err: any) {
+    if (err.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: err.message || 'Failed to fetch admin payment settings' }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
+    verifyAdminAuth(request);
     const body = await request.json();
     const { enableOnlinePayment, razorpayKeyId, razorpayKeySecret } = body;
 
@@ -36,6 +42,9 @@ export async function POST(request: Request) {
       enableOnlinePayment,
     });
   } catch (err: any) {
+    if (err.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: err.message || 'Failed to save payment settings' }, { status: 500 });
   }
 }

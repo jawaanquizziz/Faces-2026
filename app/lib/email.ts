@@ -12,11 +12,16 @@ export interface WelcomeEmailParams {
  * Returns a nodemailer transporter using current environment variables.
  * Creates transporter dynamically to support runtime env changes.
  */
-function getTransporter() {
-  const host = process.env.SMTP_HOST || '';
-  const port = Number(process.env.SMTP_PORT || 587);
-  const user = process.env.SMTP_USER || '';
-  const pass = process.env.SMTP_PASS || '';
+export function getTransporter(overrideSettings?: {
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpUser?: string;
+  smtpPass?: string;
+}) {
+  const host = overrideSettings?.smtpHost || process.env.SMTP_HOST || '';
+  const port = Number(overrideSettings?.smtpPort || process.env.SMTP_PORT || 587);
+  const user = overrideSettings?.smtpUser || process.env.SMTP_USER || '';
+  const pass = overrideSettings?.smtpPass || process.env.SMTP_PASS || '';
 
   if (!host || !user || !pass) {
     return null;

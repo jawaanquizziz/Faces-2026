@@ -1,11 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import EmptyState from '../shared/EmptyState';
 import RegistrationTable from '../registrations/RegistrationTable';
 import EditStudentModal from '../students/EditStudentModal';
-import { exportEventRegistrationsCSV } from '../../lib/adminCsv';
+import {
+  exportSingleEventExcel,
+  exportSingleEventPDF,
+  exportAllEventsExcel,
+  exportAllEventsPDF,
+} from '../../lib/adminCsv';
 import { updateStudent, type StudentUpdatePayload } from '../../lib/adminData';
 import type { EventItem, UserSession } from '../../lib/adminTypes';
 
@@ -69,15 +74,47 @@ export default function RegistrationsTab({
           </select>
         </div>
 
-        {selected && (
-          <button
-            type="button"
-            onClick={() => exportEventRegistrationsCSV(selected, users)}
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#E99C05] to-amber-500 px-4 py-2 text-xs font-black uppercase tracking-wider text-black shadow-[0_8px_20px_-10px_rgba(233,156,5,0.5)] transition-colors hover:from-amber-400 hover:to-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99C05]/60"
-          >
-            <Download className="h-4 w-4" /> Export event CSV
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {events.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={() => exportAllEventsExcel(events, users)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-black uppercase tracking-wider text-emerald-400 transition-colors hover:bg-emerald-500/20"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" /> All Events Excel
+              </button>
+
+              <button
+                type="button"
+                onClick={() => exportAllEventsPDF(events, users)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs font-black uppercase tracking-wider text-sky-400 transition-colors hover:bg-sky-500/20"
+              >
+                <FileText className="h-3.5 w-3.5" /> All Events PDF
+              </button>
+            </>
+          )}
+
+          {selected && (
+            <>
+              <button
+                type="button"
+                onClick={() => exportSingleEventExcel(selected, users)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-black uppercase tracking-wider text-black shadow-md transition-colors hover:bg-emerald-400"
+              >
+                <Download className="h-3.5 w-3.5" /> Event Excel
+              </button>
+
+              <button
+                type="button"
+                onClick={() => exportSingleEventPDF(selected, users)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2 text-xs font-black uppercase tracking-wider text-black shadow-md transition-colors hover:bg-sky-400"
+              >
+                <Download className="h-3.5 w-3.5" /> Event PDF
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Table */}

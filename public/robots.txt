@@ -1,0 +1,28 @@
+# FACES 2026 — Optimized Robots.txt
+# https://faces2026.com
+
+User-agent: *
+Allow: /
+Allow: /guide
+Allow: /auth
+
+# Disallow admin control panel & management routes
+Disallow: /oauthcouncil
+Disallow: /oauthcouncil/
+
+# Disallow offline registration desk portal
+Disallow: /offline
+Disallow: /offline/
+
+# Disallow private student profiles
+Disallow: /profile
+Disallow: /profile/
+
+# Disallow backend API endpoints
+Disallow: /api/
+
+# Block crawling of URL query parameters to avoid duplicate content indexing
+Disallow: /*?*
+
+# Host & Sitemap specification
+Sitemap: https://faces2026.com/sitemap.xml

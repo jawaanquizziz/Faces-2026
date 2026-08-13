@@ -1,17 +1,24 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb, deleteUserFromDb } from '../../../lib/db';
+import { verifyAdminAuth, hashPassword } from '../../../lib/auth';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    verifyAdminAuth(request);
     const users = await getUsersFromDb();
-    return NextResponse.json(users);
+    const safeUsers = users.map(({ password, ...u }) => u);
+    return NextResponse.json(safeUsers);
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to fetch registered users' }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request) {
   try {
+    verifyAdminAuth(request);
     const body = await request.json();
     const { email, fullName, rollNo, branch, phoneNo, password } = body;
 
@@ -32,18 +39,23 @@ export async function PUT(request: Request) {
       rollNo: rollNo ?? existingUser.rollNo,
       branch: branch ?? existingUser.branch,
       phoneNo: phoneNo ?? existingUser.phoneNo,
-      password: password ?? existingUser.password
+      password: password ? hashPassword(password) : existingUser.password
     };
 
     await saveUserToDb(updatedUser);
-    return NextResponse.json({ message: 'Student details updated successfully', user: updatedUser });
+    const { password: _, ...safeUser } = updatedUser;
+    return NextResponse.json({ message: 'Student details updated successfully', user: safeUser });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to update student profile' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
   try {
+    verifyAdminAuth(request);
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email');
 
@@ -54,6 +66,9 @@ export async function DELETE(request: Request) {
     await deleteUserFromDb(email);
     return NextResponse.json({ success: true, message: 'Student account deleted successfully from database.' });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to delete student account' }, { status: 500 });
   }
 }

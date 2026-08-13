@@ -18,6 +18,201 @@ services:
       - public_net
       - internal_net
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+        reservations:
+          memory: 128M
+
   app:
     build:
       context: .
@@ -29,6 +224,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
       - REDIS_URL=redis://redis:6379
+      - NODE_OPTIONS=--max-old-space-size=3072
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,15 +234,32 @@ services:
       - internal_net
     expose:
       - "3000"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.50'
+          memory: 3500M
+        reservations:
+          memory: 1024M
 
   postgres:
     image: postgres:16-alpine
     container_name: faces_postgres
     restart: unless-stopped
+    command: >
+      postgres
+      -c shared_buffers=1536MB
+      -c effective_cache_size=4096MB
+      -c work_mem=32MB
+      -c maintenance_work_mem=256MB
+      -c max_connections=200
+      -c random_page_cost=1.1
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./supabase/migrations:/docker-entrypoint-initdb.d
@@ -57,15 +270,30 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2500M
+        reservations:
+          memory: 512M
 
   redis:
     image: redis:7-alpine
     container_name: faces_redis
     restart: unless-stopped
+    command: redis-server --maxmemory 768mb --maxmemory-policy allkeys-lru --save ""
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     networks:
       - internal_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 1024M
+        reservations:
+          memory: 256M
 
 volumes:
   pg_data:

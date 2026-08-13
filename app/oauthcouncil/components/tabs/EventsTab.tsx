@@ -2,13 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, LayoutGrid, List } from 'lucide-react';
+import { Plus, LayoutGrid, List, FileSpreadsheet, FileText } from 'lucide-react';
 import EventCard from '../events/EventCard';
 import EventTable from '../events/EventTable';
 import EventFiltersBar from '../events/EventFilters';
 import EmptyState from '../shared/EmptyState';
 import {
   exportSingleEventExcel,
+  exportAllEventsExcel,
+  exportAllEventsPDF,
   exportStudentsCSV,
 } from '../../lib/adminCsv';
 import {
@@ -99,8 +101,24 @@ export default function EventsTab({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => exportAllEventsExcel(events, users)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-black uppercase tracking-wider text-emerald-400 transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 shadow-sm"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" /> All Events Excel
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportAllEventsPDF(events, users)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs font-black uppercase tracking-wider text-sky-400 transition-colors hover:bg-sky-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 shadow-sm"
+          >
+            <FileText className="h-3.5 w-3.5" /> All Events PDF
+          </button>
+
+          <button
+            type="button"
             onClick={() => exportStudentsCSV(users)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-300 transition-colors hover:bg-sky-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-white/[0.04] px-3 py-2 text-xs font-bold text-zinc-300 transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/60"
           >
             <LayoutGrid className="h-3.5 w-3.5" /> Students report
           </button>

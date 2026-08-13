@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAnnouncementsFromDb, saveAnnouncementToDb, deleteAnnouncementFromDb } from '../../../lib/db';
 import { Announcement } from '../../../lib/mockDb';
+import { verifyAdminAuth } from '../../../lib/auth';
 
 export async function GET() {
   try {
@@ -13,6 +14,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    verifyAdminAuth(request);
     const body = await request.json();
     const { title, type } = body;
 
@@ -30,12 +32,16 @@ export async function POST(request: Request) {
     await saveAnnouncementToDb(newAnnouncement);
     return NextResponse.json(newAnnouncement, { status: 201 });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to post announcement' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
   try {
+    verifyAdminAuth(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
@@ -46,6 +52,9 @@ export async function DELETE(request: Request) {
     await deleteAnnouncementFromDb(id);
     return NextResponse.json({ success: true });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to delete announcement' }, { status: 500 });
   }
 }

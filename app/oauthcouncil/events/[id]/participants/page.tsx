@@ -20,6 +20,7 @@ import {
 } from '../../../../components/Icons';
 import AdminEventModal from '../../../../components/AdminEventModal';
 import AdminTeamRosterModal from '../../../../components/AdminTeamRosterModal';
+import { exportSingleEventExcel, exportSingleEventPDF } from '../../../lib/adminCsv';
 
 /** A row in the sports team/duo collapsed view: one row per team.
  *  - `leader` is the user who created the team registration.
@@ -381,11 +382,19 @@ export default function DedicatedEventParticipantsPage() {
               </button>
 
               <button
-                onClick={exportCSV}
+                onClick={() => exportSingleEventExcel(event, users)}
                 className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2 admin-focus"
               >
                 <DownloadIcon className="w-4 h-4" />
-                <span>Export Participants (Excel)</span>
+                <span>Export Excel (.xlsx)</span>
+              </button>
+
+              <button
+                onClick={() => exportSingleEventPDF(event, users)}
+                className="px-5 py-3 bg-sky-500 hover:bg-sky-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2 admin-focus"
+              >
+                <DownloadIcon className="w-4 h-4" />
+                <span>Download PDF</span>
               </button>
 
               <button

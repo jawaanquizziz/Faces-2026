@@ -1,8 +1,19 @@
 import { NextResponse } from 'next/server';
 import { getOfflineDeskPasswordFromDb } from '../../../lib/db';
+import { signToken, OFFLINE_SECRET } from '../../../lib/auth';
+import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = await checkRateLimit(ip, 'offline_login', 5, 60);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Too many login attempts. Please try again in ${rl.resetSeconds} seconds.` },
+        { status: 429 }
+      );
+    }
+
     const { password } = await request.json();
 
     if (!password || typeof password !== 'string') {
@@ -15,7 +26,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid offline desk password.' }, { status: 401 });
     }
 
-    return NextResponse.json({ success: true, message: 'Offline desk access granted.' });
+    const token = signToken({ role: 'offline_desk' }, OFFLINE_SECRET);
+
+    const response = NextResponse.json({ success: true, message: 'Offline desk access granted.', token });
+    response.cookies.set('faces_offline_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 3 // 3 days
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Login failed.' }, { status: 500 });
   }

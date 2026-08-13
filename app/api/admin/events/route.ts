@@ -1,25 +1,32 @@
 import { NextResponse } from 'next/server';
 import { getEventsFromDb, getUsersFromDb, getTeamsFromDb, saveEventToDb, deleteEventFromDb } from '../../../lib/db';
 import { EventItem } from '../../../lib/mockDb';
+import { verifyAdminAuth } from '../../../lib/auth';
 
 // GET: Fetch all events, users, and teams for admin control panel & participant pages
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    verifyAdminAuth(request);
     const [events, users, teams] = await Promise.all([
       getEventsFromDb(),
       getUsersFromDb(),
       getTeamsFromDb()
     ]);
-    return NextResponse.json({ events, users, teams });
+    // Sanitize user passwords before sending
+    const safeUsers = users.map(({ password, ...u }) => u);
+    return NextResponse.json({ events, users: safeUsers, teams });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to fetch admin events data' }, { status: 500 });
   }
 }
 
-
 // POST: Create a new event
 export async function POST(request: Request) {
   try {
+    verifyAdminAuth(request);
     const body = await request.json();
     const { 
       title, 
@@ -65,6 +72,9 @@ export async function POST(request: Request) {
     await saveEventToDb(newEvent);
     return NextResponse.json(newEvent, { status: 201 });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to create event' }, { status: 500 });
   }
 }
@@ -72,6 +82,7 @@ export async function POST(request: Request) {
 // PUT: Edit an existing event
 export async function PUT(request: Request) {
   try {
+    verifyAdminAuth(request);
     const body = await request.json();
     const { id, ...updatedFields } = body;
 
@@ -100,6 +111,9 @@ export async function PUT(request: Request) {
     await saveEventToDb(updatedEvent);
     return NextResponse.json(updatedEvent);
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to edit event' }, { status: 500 });
   }
 }
@@ -107,6 +121,7 @@ export async function PUT(request: Request) {
 // DELETE: Delete an event
 export async function DELETE(request: Request) {
   try {
+    verifyAdminAuth(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
@@ -117,6 +132,9 @@ export async function DELETE(request: Request) {
     await deleteEventFromDb(id);
     return NextResponse.json({ success: true, message: 'Event deleted successfully.' });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to delete event' }, { status: 500 });
   }
 }

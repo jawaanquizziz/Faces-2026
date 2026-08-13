@@ -1,170 +1,432 @@
-# Graph Report - .  (2026-08-13)
+# Graph Report - C:\Users\Jawaan Santh\Desktop\faces-2026  (2026-08-13)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 97 files · ~122,710 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 451 nodes · 945 edges · 32 communities (25 shown, 7 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
+- 583 nodes · 724 edges · 55 communities detected
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 77 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
-## Graph Freshness
-- Built from commit: `222d197b`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
-
 ## Community Hubs (Navigation)
-- db.ts
-- dependencies
-- Icons.tsx
-- compilerOptions
-- oauthcouncil/page.tsx
-- adminTypes.ts
-- offline/page.tsx
-- ClubsTab.tsx
-- mockDb.ts
-- EventsTab.tsx
-- participants/page.tsx
-- EventItem
-- StudentsTab.tsx
-- EventCard.tsx
-- app/page.tsx
-- SoccerLoader.tsx
-- profile/page.tsx
-- deploy.sh
-- vercel.json
-- Modal.tsx
-- FootballKicker.tsx
-- LiveMobilePreview.tsx
-- client.ts
-- eslint.config.mjs
-- next.config.ts
-- postcss.config.mjs
+- [[_COMMUNITY_Community 0|Community 0]]
+- [[_COMMUNITY_Community 1|Community 1]]
+- [[_COMMUNITY_Community 2|Community 2]]
+- [[_COMMUNITY_Community 3|Community 3]]
+- [[_COMMUNITY_Community 4|Community 4]]
+- [[_COMMUNITY_Community 5|Community 5]]
+- [[_COMMUNITY_Community 6|Community 6]]
+- [[_COMMUNITY_Community 7|Community 7]]
+- [[_COMMUNITY_Community 8|Community 8]]
+- [[_COMMUNITY_Community 9|Community 9]]
+- [[_COMMUNITY_Community 10|Community 10]]
+- [[_COMMUNITY_Community 11|Community 11]]
+- [[_COMMUNITY_Community 12|Community 12]]
+- [[_COMMUNITY_Community 13|Community 13]]
+- [[_COMMUNITY_Community 14|Community 14]]
+- [[_COMMUNITY_Community 15|Community 15]]
+- [[_COMMUNITY_Community 16|Community 16]]
+- [[_COMMUNITY_Community 17|Community 17]]
+- [[_COMMUNITY_Community 18|Community 18]]
+- [[_COMMUNITY_Community 19|Community 19]]
+- [[_COMMUNITY_Community 20|Community 20]]
+- [[_COMMUNITY_Community 21|Community 21]]
+- [[_COMMUNITY_Community 22|Community 22]]
+- [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_Community 24|Community 24]]
+- [[_COMMUNITY_Community 25|Community 25]]
+- [[_COMMUNITY_Community 26|Community 26]]
+- [[_COMMUNITY_Community 27|Community 27]]
+- [[_COMMUNITY_Community 28|Community 28]]
+- [[_COMMUNITY_Community 29|Community 29]]
+- [[_COMMUNITY_Community 30|Community 30]]
+- [[_COMMUNITY_Community 31|Community 31]]
+- [[_COMMUNITY_Community 32|Community 32]]
+- [[_COMMUNITY_Community 33|Community 33]]
+- [[_COMMUNITY_Community 34|Community 34]]
+- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_Community 36|Community 36]]
+- [[_COMMUNITY_Community 37|Community 37]]
+- [[_COMMUNITY_Community 38|Community 38]]
+- [[_COMMUNITY_Community 39|Community 39]]
+- [[_COMMUNITY_Community 40|Community 40]]
+- [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 42|Community 42]]
+- [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 44|Community 44]]
+- [[_COMMUNITY_Community 45|Community 45]]
+- [[_COMMUNITY_Community 46|Community 46]]
+- [[_COMMUNITY_Community 47|Community 47]]
+- [[_COMMUNITY_Community 48|Community 48]]
+- [[_COMMUNITY_Community 49|Community 49]]
+- [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Community 51|Community 51]]
+- [[_COMMUNITY_Community 52|Community 52]]
+- [[_COMMUNITY_Community 53|Community 53]]
+- [[_COMMUNITY_Community 54|Community 54]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `EventItem` - 39 edges
-2. `UserSession` - 34 edges
-3. `getUsersFromDb()` - 30 edges
-4. `readDb()` - 18 edges
-5. `getEventsFromDb()` - 18 edges
-6. `getTeamsFromDb()` - 17 edges
-7. `compilerOptions` - 16 edges
-8. `saveUserToDb()` - 16 edges
-9. `invalidateCache()` - 11 edges
-10. `writeDb()` - 11 edges
+1. `POST()` - 38 edges
+2. `GET()` - 28 edges
+3. `readDb()` - 22 edges
+4. `lucide-react` - 20 edges
+5. `writeDb()` - 13 edges
+6. `invalidateCache()` - 10 edges
+7. `setCache()` - 9 edges
+8. `DELETE()` - 8 edges
+9. `PUT()` - 8 edges
+10. `getUsersFromDb()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `AdminEventModalProps` --references--> `EventItem`  [EXTRACTED]
-  app/components/AdminEventModal.tsx → app/lib/mockDb.ts
-- `AdminSlotModalProps` --references--> `EventItem`  [EXTRACTED]
-  app/components/AdminSlotModal.tsx → app/lib/mockDb.ts
-- `EventActionsProps` --references--> `EventItem`  [EXTRACTED]
-  app/oauthcouncil/components/events/EventActions.tsx → app/lib/mockDb.ts
-- `StudentRowProps` --references--> `UserSession`  [EXTRACTED]
-  app/oauthcouncil/components/students/StudentRow.tsx → app/lib/mockDb.ts
-- `ClubsTabProps` --references--> `EventItem`  [EXTRACTED]
-  app/oauthcouncil/components/tabs/ClubsTab.tsx → app/lib/mockDb.ts
+- `GET()` --calls--> `getClientIp()`  [INFERRED]
+  C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\teams\lookup\route.ts → C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\rateLimit.ts
+- `GET()` --calls--> `verifyAdminAuth()`  [INFERRED]
+  C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\teams\lookup\route.ts → C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\auth.ts
+- `GET()` --calls--> `extractToken()`  [INFERRED]
+  C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\teams\lookup\route.ts → C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\auth.ts
+- `POST()` --calls--> `now`  [INFERRED]
+  C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\offline\razorpay\verify\route.ts → C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\rateLimit.ts
+- `POST()` --calls--> `verifyAdminAuth()`  [INFERRED]
+  C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\offline\razorpay\verify\route.ts → C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\auth.ts
 
-## Import Cycles
-- None detected.
+## Communities
 
-## Communities (32 total, 7 thin omitted)
+### Community 0 - "Community 0"
 
-### Community 0 - "db.ts"
-Cohesion: 0.06
-Nodes (66): DELETE(), GET(), POST(), DELETE(), GET(), POST(), PUT(), POST() (+58 more)
+Cohesion: 0.03
+Nodes (72): getEvents(), [activeDay, setActiveDay], activeSession, [allUsers, setAllUsers], [avatarUrl, setAvatarUrl], buildCollapsedTeams(), [categoryTab, setCategoryTab], collapsedTeams (+64 more)
 
-### Community 1 - "dependencies"
-Cohesion: 0.04
-Nodes (44): eslint, eslint-config-next, lucide-react, next, nodemailer, dependencies, lucide-react, next (+36 more)
+### Community 1 - "Community 1"
 
-### Community 2 - "Icons.tsx"
-Cohesion: 0.10
-Nodes (18): AdminSlotModalProps, CheckCircleIcon(), ClockIcon(), CopyIcon(), CreditCardIcon(), CrownIcon(), FlagIcon(), IconProps (+10 more)
-
-### Community 3 - "compilerOptions"
 Cohesion: 0.07
-Nodes (28): dom, dom.iterable, esnext, **/*.mts, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules (+20 more)
+Nodes (42): addPlayerToTeamInDb(), DB_PATH, deleteAnnouncementFromDb(), deleteEventFromDb(), deleteUserFromDb(), getAnnouncementsFromDb(), getAuditLogsFromDb(), getEventsFromDb() (+34 more)
 
-### Community 4 - "oauthcouncil/page.tsx"
+### Community 2 - "Community 2"
+
+Cohesion: 0.04
+Nodes (32): computeClubStats(), filterEvents(), inr, totalRegistrations(), totalRevenue(), ICONS, ClubsTab(), EventCard() (+24 more)
+
+### Community 3 - "Community 3"
+
+Cohesion: 0.05
+Nodes (43): ANNOUNCEMENTS, FOOTBALL_BRACKET, getUserSession(), INITIAL_EVENTS, isClient, loginUser(), logoutUser(), registerUser() (+35 more)
+
+### Community 4 - "Community 4"
+
+Cohesion: 0.04
+Nodes (19): badge, isActive, TABS, [currentStep, setCurrentStep], router, totalSteps, TONE, animationFrameId (+11 more)
+
+### Community 5 - "Community 5"
+
+Cohesion: 0.05
+Nodes (33): [branch, setBranch], cancelled, code, [copiedCode, setCopiedCode], [createdTeamCode, setCreatedTeamCode], data, [enableOnlinePayment, setEnableOnlinePayment], [error, setError] (+25 more)
+
+### Community 6 - "Community 6"
+
+Cohesion: 0.08
+Nodes (21): [category, setCategory], [coordinators, setCoordinators], [date, setDate], [day, setDay], [description, setDescription], endIdx, [error, setError], extractedPoster (+13 more)
+
+### Community 7 - "Community 7"
+
+Cohesion: 0.1
+Nodes (16): downloadCsv(), exportEventRegistrationsCSV(), exportStudentsCSV(), [error, setError], handleAddSlot(), [isLocked, setIsLocked], [loading, setLoading], [newSlotCapacity, setNewSlotCapacity] (+8 more)
+
+### Community 8 - "Community 8"
+
+Cohesion: 0.11
+Nodes (11): deleteStudent(), updateStudent(), [editingStudent, setEditingStudent], handleSaveStudent(), selected, [selectedId, setSelectedId], [editing, setEditing], [filters, setFilters] (+3 more)
+
+### Community 9 - "Community 9"
+
+Cohesion: 0.13
+Nodes (12): detail, [error, setError], [isSubstitute, setIsSubstitute], [loading, setLoading], mainMembers, [newBranch, setNewBranch], [newEmail, setNewEmail], [newName, setNewName] (+4 more)
+
+### Community 10 - "Community 10"
+
+Cohesion: 0.13
+Nodes (11): [enableOnlinePayment, setEnableOnlinePayment], [loading, setLoading], [message, setMessage], [newPassword, setNewPassword], [offlinePassword, setOfflinePassword], [razorpayKeyId, setRazorpayKeyId], [razorpayKeySecret, setRazorpayKeySecret], [saving, setSaving] (+3 more)
+
+### Community 11 - "Community 11"
+
 Cohesion: 0.14
-Nodes (14): AdminHeaderProps, AdminLoginGate(), AdminLoginGateProps, AdminTabs(), AdminTabsProps, TABS, TabSpec, SettingsTab() (+6 more)
+Nodes (11): adminCount, authCount, badgeStyle, [categoryFilter, setCategoryFilter], [error, setError], filteredLogs, [loading, setLoading], [logs, setLogs] (+3 more)
 
-### Community 5 - "adminTypes.ts"
-Cohesion: 0.18
-Nodes (14): ClubGridProps, ClubIcon(), ClubIconProps, ICONS, FinancialSummaryTableProps, EventTable(), StatusPill(), StatusPillProps (+6 more)
+### Community 12 - "Community 12"
 
-### Community 6 - "offline/page.tsx"
-Cohesion: 0.15
-Nodes (14): EventPaymentCard(), EventPaymentCardProps, OfflineLoginGate(), OfflineLoginGateProps, RazorpayModal(), RazorpayModalProps, RazorpayOptions, Window (+6 more)
-
-### Community 7 - "ClubsTab.tsx"
-Cohesion: 0.18
-Nodes (15): ClubGrid(), FinancialSummaryTable(), KpiCard(), KpiCardProps, KpiGrid(), KpiGridProps, SectionCard(), SectionCardProps (+7 more)
-
-### Community 8 - "mockDb.ts"
 Cohesion: 0.17
-Nodes (11): AuthPage(), ANNOUNCEMENTS, EventRegistrationDetail, FOOTBALL_BRACKET, getUserSession(), INITIAL_EVENTS, loginUser(), MatchBracket (+3 more)
+Nodes (9): [error, setError], handleFormSubmit(), inputRef, [loading, setLoading], [query, setQuery], [selectedIndex, setSelectedIndex], selectStudentByRollNo(), [suggestions, setSuggestions] (+1 more)
 
-### Community 9 - "EventsTab.tsx"
-Cohesion: 0.22
-Nodes (14): EventFiltersBar(), EventFiltersProps, EventsTab(), ViewMode, csv(), downloadCsv(), exportEventRegistrationsCSV(), exportSingleEventExcel() (+6 more)
+### Community 13 - "Community 13"
 
-### Community 10 - "participants/page.tsx"
-Cohesion: 0.15
-Nodes (14): AdminEventModal(), AdminEventModalProps, AdminTeamRosterModal(), BuildingLibraryIcon(), CalendarIcon(), DownloadIcon(), MapPinIcon(), PencilIcon() (+6 more)
-
-### Community 11 - "EventItem"
-Cohesion: 0.21
-Nodes (14): AdminTeamRosterModalProps, RegisterModalProps, SidebarDrawerProps, DbData, EventItem, TeamItem, Teammate, UserSession (+6 more)
-
-### Community 12 - "StudentsTab.tsx"
-Cohesion: 0.25
-Nodes (11): EmptyState(), EmptyStateProps, EditStudentModal(), EditStudentModalProps, RegistrationsTab(), RegistrationsTabProps, StudentsTab(), deleteStudent() (+3 more)
-
-### Community 13 - "EventCard.tsx"
-Cohesion: 0.18
-Nodes (9): EventActionsProps, EventCard(), EventCardProps, getEventPoster(), IconButton(), IconButtonProps, Tone, StudentRow() (+1 more)
-
-### Community 14 - "app/page.tsx"
-Cohesion: 0.20
-Nodes (8): GuideModal(), GuideModalProps, DramaMasksIcon(), FilterIcon(), SearchIcon(), RegisterModal(), getEvents(), HomePage()
-
-### Community 15 - "SoccerLoader.tsx"
-Cohesion: 0.20
-Nodes (7): NetworkLossModal(), SoccerBallIcon(), SoccerLoaderProps, geistMono, geistSans, metadata, viewport
-
-### Community 16 - "profile/page.tsx"
 Cohesion: 0.29
-Nodes (9): ArrowRightIcon(), LogOutIcon(), ShieldCheckIcon(), UserIcon(), XMarkIcon(), SidebarDrawer(), logoutUser(), getEventPoster() (+1 more)
+Nodes (8): ADMIN_SECRET, extractToken(), JWT_SECRET, OFFLINE_SECRET, verifyAdminAuth(), verifyOfflineDeskAuth(), verifyToken(), verifyUserAuth()
 
-### Community 17 - "deploy.sh"
-Cohesion: 0.60
-Nodes (5): error(), info(), deploy.sh script, success(), warn()
+### Community 14 - "Community 14"
 
-### Community 18 - "vercel.json"
+Cohesion: 0.22
+Nodes (6): geistMono, geistSans, metadata, viewport, next, nextConfig
+
+### Community 15 - "Community 15"
+
+Cohesion: 0.22
+Nodes (7): [branch, setBranch], [error, setError], [fullName, setFullName], [password, setPassword], [phoneNo, setPhoneNo], [rollNo, setRollNo], [saving, setSaving]
+
+### Community 16 - "Community 16"
+_Unable to determine domain due to missing code entities._
+Cohesion: 0.25
+Nodes (0): 
+
+### Community 17 - "Community 17"
+
+Cohesion: 0.25
+Nodes (6): fallbackTimer, handleTransitionToAuth, holdTimerRef, [isSkipping, setIsSkipping], router, videoRef
+
+### Community 18 - "Community 18"
+
 Cohesion: 0.33
-Nodes (5): buildCommand, cleanUrls, framework, headers, $schema
+Nodes (4): isRedisConfigured, redis, redisToken, redisUrl
+
+### Community 19 - "Community 19"
+
+Cohesion: 0.4
+Nodes (4): isSupabaseConfigured, serviceRoleKey, supabaseAdmin, supabaseUrl
+
+### Community 20 - "Community 20"
+
+Cohesion: 0.4
+Nodes (4): isSupabaseConfigured, supabase, supabaseAnonKey, supabaseUrl
+
+### Community 21 - "Community 21"
+
+Cohesion: 0.4
+Nodes (4): detail, registrants, substitutes, teamNameDisplay
+
+### Community 22 - "Community 22"
+
+Cohesion: 0.5
+Nodes (2): exportSingleEventExcel(), sanitizeSheetName()
+
+### Community 23 - "Community 23"
+_Unable to determine domain due to missing code entities._
+Cohesion: 0.5
+Nodes (0): 
+
+### Community 24 - "Community 24"
+
+Cohesion: 0.67
+Nodes (2): eslintConfig, typescript
+
+### Community 25 - "Community 25"
+_Handles application settings, deployment parameters, and environment-specific configurations._
+Cohesion: 1.0
+Nodes (1): config
+
+### Community 26 - "Community 26"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 27 - "Community 27"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 28 - "Community 28"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 29 - "Community 29"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 30 - "Community 30"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 31 - "Community 31"
+_Unable to determine domain due to missing code entities._
+Cohesion: 1.0
+Nodes (0): 
+
+### Community 32 - "Community 32"
+_Handles reading and writing comma-separated value files per the RFC‑4180 standard._
+Cohesion: 1.0
+Nodes (1): RFC-4180
+
+### Community 33 - "Community 33"
+_Represents a document’s structure as a tree of nodes, allowing programmatic manipulation of elements, attributes, and events._
+Cohesion: 1.0
+Nodes (1): dom
+
+### Community 34 - "Community 34"
+_Enables iteration over native DOM collections, allowing usage of for‑of loops and array methods._
+Cohesion: 1.0
+Nodes (1): dom.iterable
+
+### Community 35 - "Community 35"
+_The ESNext domain provides infrastructure for utilizing cutting‑edge JavaScript language features, enabling developers to write modern, future‑proof code._
+Cohesion: 1.0
+Nodes (1): esnext
+
+### Community 36 - "Community 36"
+_It declares type definitions for Next.js, enabling TypeScript compilation with framework-specific types._
+Cohesion: 1.0
+Nodes (1): next-env.d.ts
+
+### Community 37 - "Community 37"
+_The domain could not be identified without inspecting the TypeScript files._
+Cohesion: 1.0
+Nodes (1): **/*.ts
+
+### Community 38 - "Community 38"
+_Handles rendering and user interactions for the web application's front-end interface._
+Cohesion: 1.0
+Nodes (1): **/*.tsx
+
+### Community 39 - "Community 39"
+_Generate TypeScript declarations for pages, API routes, and server components during the Next.js build, enabling type-safe development across the application._
+Cohesion: 1.0
+Nodes (1): .next/types/**/*.ts
+
+### Community 40 - "Community 40"
+_Provides TypeScript type definitions for Next.js pages and API routes during development, enabling type checking and editor tooling._
+Cohesion: 1.0
+Nodes (1): .next/dev/types/**/*.ts
+
+### Community 41 - "Community 41"
+_Defines and organizes reusable TypeScript modules across the application._
+Cohesion: 1.0
+Nodes (1): **/*.mts
+
+### Community 42 - "Community 42"
+_The node_modules directory stores third‑party libraries and modules that provide runtime functionality for the application._
+Cohesion: 1.0
+Nodes (1): node_modules
+
+### Community 43 - "Community 43"
+
+Cohesion: 1.0
+Nodes (1): @supabase/ssr
+
+### Community 44 - "Community 44"
+
+Cohesion: 1.0
+Nodes (1): @supabase/supabase-js
+
+### Community 45 - "Community 45"
+_Provides TypeScript definitions for Nodemailer, enabling typed email sending functionality in Node.js projects._
+Cohesion: 1.0
+Nodes (1): @types/nodemailer
+
+### Community 46 - "Community 46"
+
+Cohesion: 1.0
+Nodes (1): @upstash/redis
+
+### Community 47 - "Community 47"
+_Provides the interface for rendering React components to the browser's DOM, handling mounting, updating, and unmounting logic._
+Cohesion: 1.0
+Nodes (1): react-dom
+
+### Community 48 - "Community 48"
+_Enables utility‑first CSS styling in projects by integrating Tailwind with PostCSS._
+Cohesion: 1.0
+Nodes (1): @tailwindcss/postcss
+
+### Community 49 - "Community 49"
+_Provides type declarations for Node.js core modules, enabling TypeScript to type-check Node runtime APIs._
+Cohesion: 1.0
+Nodes (1): @types/node
+
+### Community 50 - "Community 50"
+_Provides TypeScript type definitions for the React library, enabling static type checking and IntelliSense for React components._
+Cohesion: 1.0
+Nodes (1): @types/react
+
+### Community 51 - "Community 51"
+_Provides TypeScript type definitions for React's DOM rendering API, enabling type safety and editor IntelliSense in React applications._
+Cohesion: 1.0
+Nodes (1): @types/react-dom
+
+### Community 52 - "Community 52"
+_It analyzes source code to enforce coding standards and detect potential errors._
+Cohesion: 1.0
+Nodes (1): eslint
+
+### Community 53 - "Community 53"
+_Provides ESLint rules and settings tailored for Next.js projects to enforce coding standards and best practices._
+Cohesion: 1.0
+Nodes (1): eslint-config-next
+
+### Community 54 - "Community 54"
+_Provides low-level utility classes for styling UI elements in web applications._
+Cohesion: 1.0
+Nodes (1): tailwindcss
 
 ## Knowledge Gaps
-- **99 isolated node(s):** `FootballKickerProps`, `IconProps`, `LiveMobilePreviewProps`, `SoccerLoaderProps`, `geistSans` (+94 more)
+- **291 isolated node(s):** `eslintConfig`, `nextConfig`, `config`, `geistSans`, `geistMono` (+286 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
-
-## Suggested Questions
-_Questions this graph is uniquely positioned to answer:_
-
-- **Why does `EventItem` connect `EventItem` to `db.ts`, `Icons.tsx`, `oauthcouncil/page.tsx`, `adminTypes.ts`, `ClubsTab.tsx`, `mockDb.ts`, `EventsTab.tsx`, `participants/page.tsx`, `StudentsTab.tsx`, `EventCard.tsx`, `app/page.tsx`, `profile/page.tsx`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
-- **Why does `UserSession` connect `EventItem` to `db.ts`, `Icons.tsx`, `oauthcouncil/page.tsx`, `adminTypes.ts`, `ClubsTab.tsx`, `mockDb.ts`, `EventsTab.tsx`, `participants/page.tsx`, `StudentsTab.tsx`, `EventCard.tsx`, `app/page.tsx`, `profile/page.tsx`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
-- **Why does `RazorpayModal()` connect `offline/page.tsx` to `Icons.tsx`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **What connects `FootballKickerProps`, `IconProps`, `LiveMobilePreviewProps` to the rest of the system?**
-  _99 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `db.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06491885143570537 - nodes in this community are weakly interconnected._
-- **Should `dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
-- **Should `Icons.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
+- **Thin community `Community 25`** (2 nodes): `postcss.config.mjs`, `config`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 26`** (2 nodes): `server.ts`, `createClient()`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 27`** (2 nodes): `EventFilters.tsx`, `EventFiltersBar()`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 28`** (1 nodes): `next-env.d.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 29`** (1 nodes): `ClubGrid.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 30`** (1 nodes): `FinancialSummaryTable.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 31`** (1 nodes): `adminTypes.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 32`** (1 nodes): `RFC-4180`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 33`** (1 nodes): `dom`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 34`** (1 nodes): `dom.iterable`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 35`** (1 nodes): `esnext`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 36`** (1 nodes): `next-env.d.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 37`** (1 nodes): `**/*.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 38`** (1 nodes): `**/*.tsx`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 39`** (1 nodes): `.next/types/**/*.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 40`** (1 nodes): `.next/dev/types/**/*.ts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 41`** (1 nodes): `**/*.mts`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 42`** (1 nodes): `node_modules`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 43`** (1 nodes): `@supabase/ssr`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 44`** (1 nodes): `@supabase/supabase-js`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 45`** (1 nodes): `@types/nodemailer`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 46`** (1 nodes): `@upstash/redis`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 47`** (1 nodes): `react-dom`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 48`** (1 nodes): `@tailwindcss/postcss`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 49`** (1 nodes): `@types/node`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 50`** (1 nodes): `@types/react`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 51`** (1 nodes): `@types/react-dom`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 52`** (1 nodes): `eslint`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 53`** (1 nodes): `eslint-config-next`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **Thin community `Community 54`** (1 nodes): `tailwindcss`
+  Too small to be a meaningful cluster - may be noise or needs more connections extracted.

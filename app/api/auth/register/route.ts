@@ -2,9 +2,20 @@ import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 import { UserSession } from '../../../lib/mockDb';
 import { sendWelcomeEmail } from '../../../lib/email';
+import { hashPassword } from '../../../lib/auth';
+import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = await checkRateLimit(ip, 'auth_register', 5, 60);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Too many registration attempts. Please try again in ${rl.resetSeconds} seconds.` },
+        { status: 429 }
+      );
+    }
+
     const { fullName, rollNo, branch, email, password, phoneNo } = await request.json();
 
     if (!fullName || !rollNo || !branch || !email || !password) {
@@ -33,20 +44,23 @@ export async function POST(request: Request) {
     if (existingUser) {
       if (existingUser.email.toLowerCase() === emailLower && existingUser.rollNo.toUpperCase() === rollUpper) {
         if (!existingUser.password) {
-          existingUser.password = password;
+          existingUser.password = hashPassword(password);
           await saveUserToDb(existingUser);
         }
-        return NextResponse.json(existingUser);
+        const { password: _, ...safeExisting } = existingUser;
+        return NextResponse.json(safeExisting);
       }
       return NextResponse.json({ error: 'A student with this Email or Roll Number is already registered!' }, { status: 400 });
     }
+
+    const hashedPassword = hashPassword(password);
 
     const newUser: UserSession = {
       fullName,
       rollNo: rollUpper,
       branch,
       email: emailLower,
-      password,
+      password: hashedPassword,
       phoneNo,
       registeredEvents: [],
       registrationDetails: {}
@@ -55,16 +69,17 @@ export async function POST(request: Request) {
     await saveUserToDb(newUser);
     await saveToLoginRegistrations(newUser, 'registration');
 
-    // Trigger sending welcome credentials email
+    // Trigger sending welcome credentials email with raw password before return
     sendWelcomeEmail({
       to: newUser.email,
       fullName: newUser.fullName,
       rollNo: newUser.rollNo,
       branch: newUser.branch,
-      password: newUser.password || password
+      password: password
     }).catch(err => console.error('Failed sending welcome email in background:', err));
 
-    return NextResponse.json(newUser);
+    const { password: _, ...safeUser } = newUser;
+    return NextResponse.json(safeUser);
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Registration failed' }, { status: 500 });
   }

@@ -11,5 +11,6 @@ export async function GET(request: Request) {
   if (!profile) {
     return NextResponse.json({ error: 'User not found' }, { status: 404 });
   }
-  return NextResponse.json({ success: true, profile }, { status: 200 });
+  const { password: _, ...safeProfile } = profile;
+  return NextResponse.json({ success: true, profile: safeProfile }, { status: 200 });
 }

@@ -137,15 +137,20 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
 fi
 
 # ─── Step 7 — Create / update admin user in local db.json ───────────────────
-info "Creating admin user in local data/db.json..."
+# ─── Step 7 — Create / update admin user in local db.json ───────────────────
+info "Creating admin user in local data/db.json with scrypt hashing..."
 DATA_DIR="$APP_DIR/data"
 DB_JSON="$DATA_DIR/db.json"
 mkdir -p "$DATA_DIR"
 
 python3 - "$DB_JSON" "$ADMIN_EMAIL" "$ADMIN_FULL_NAME" "$ADMIN_ROLL_NO" "$ADMIN_BRANCH" "$ADMIN_PASSWORD" <<'PYEOF'
-import sys, json, os
+import sys, json, os, hashlib
 
 db_path, email, full_name, roll_no, branch, password = sys.argv[1:]
+
+salt = os.urandom(16).hex()
+derived = hashlib.scrypt(password.encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex()
+hashed_password = f"{salt}:{derived}"
 
 if os.path.exists(db_path):
     with open(db_path, 'r') as f:
@@ -160,7 +165,7 @@ admin_user = {
     "rollNo": roll_no,
     "branch": branch,
     "email": email,
-    "password": password,
+    "password": hashed_password,
     "phoneNo": "",
     "role": "admin",
     "registeredEvents": [],
@@ -174,12 +179,14 @@ else:
 with open(db_path, 'w') as f:
     json.dump(db, f, indent=2)
 
-print(f"  Admin user '{email}' saved to db.json")
+print(f"  Admin user '{email}' saved securely to db.json with scrypt hash")
 PYEOF
 success "Admin user saved to data/db.json."
 
 # ─── Step 8 — Seed admin user into Postgres (local) ─────────────────────────
 info "Seeding admin user into Postgres..."
+ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
+
 docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U postgres -d postgres <<SQLEOF
 INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
 VALUES (
@@ -187,7 +194,7 @@ VALUES (
   '${ADMIN_ROLL_NO}',
   '${ADMIN_BRANCH}',
   '${ADMIN_EMAIL}',
-  '${ADMIN_PASSWORD}',
+  '${ADMIN_HASH}',
   'admin'
 )
 ON CONFLICT (email)
@@ -219,6 +226,7 @@ echo ""
 echo -e "  ${BOLD}App URL       :${RESET} http://$(hostname -I | awk '{print $1}')"
 echo -e "  ${BOLD}Admin Email   :${RESET} ${CYAN}$ADMIN_EMAIL${RESET}"
 echo -e "  ${BOLD}Admin Roll No :${RESET} ${CYAN}$ADMIN_ROLL_NO${RESET}"
+echo -e "  ${BOLD}Database      :${RESET} ${GREEN}Isolated (127.0.0.1 loopback only — Nginx reverse proxy active)${RESET}"
 echo ""
 echo -e "  ${BOLD}Useful commands:${RESET}"
 echo -e "    docker compose logs -f app        # Live app logs"

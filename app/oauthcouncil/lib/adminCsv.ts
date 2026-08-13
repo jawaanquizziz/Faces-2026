@@ -1,8 +1,9 @@
-// CSV / Excel exports for the admin panel. Pure functions: take data, return
-// a downloaded file. All byte-for-byte compatible with the previous exports so
-// spreadsheets that already consumed them keep working.
-
 import type { EventItem, UserSession } from './adminTypes';
+export {
+  exportSingleEventExcel,
+  exportAllEventsExcel,
+} from './adminExcelExport';
+export { exportSingleEventPDF, exportAllEventsPDF } from './adminPdfExport';
 
 /** Escape a string for CSV (RFC-4180). */
 function csv(value: unknown): string {
@@ -123,100 +124,6 @@ export function exportEventRegistrationsCSV(
 
   downloadCsv(
     `${event.title.replace(/[^a-z0-9]/gi, '_')}_Registrations.csv`,
-    [...titleRows, headers, ...rows],
-  );
-}
-
-/** Rich Excel-friendly CSV for one event. Includes category / day / type
- *  metadata and a serial-number column. UTF-8 BOM included. */
-export function exportSingleEventExcel(
-  event: EventItem,
-  users: UserSession[],
-): void {
-  const registrants = users.filter(u =>
-    u.registeredEvents?.includes(event.id),
-  );
-
-  const isSolo = event.type === 'solo';
-
-  const titleRows: (string | number)[][] = [
-    [`FACES 2026 — ${event.title} (EVENT ATTENDANCE SHEET)`],
-    [`Category: ${event.category.toUpperCase()} | Day ${event.day} (${event.date}) | Venue: ${event.venue} | Timing: ${event.time} | Total Attendees: ${registrants.length}`],
-    [],
-  ];
-
-  const headers = isSolo
-    ? [
-        'S.No',
-        'Student Full Name',
-        'Roll Number',
-        'Branch',
-        'Contact Phone',
-        'Google Email',
-        'Attendance / Sign',
-      ]
-    : [
-        'S.No',
-        event.category === 'sports' ? 'Branch (Team Name)' : 'Team / Entry Name',
-        '5-Digit Team Code',
-        'Student Full Name',
-        'Roll Number',
-        'Branch',
-        'Contact Phone',
-        'Google Email',
-        'Role',
-        'Teammates (Name & Roll)',
-        'Bench Substitutes',
-        'Attendance / Sign',
-      ];
-
-  let sNo = 1;
-  const rows: (string | number)[][] = [];
-
-  registrants.forEach(u => {
-    const detail = u.registrationDetails?.[event.id];
-    const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-
-    if (isSolo) {
-      rows.push([
-        sNo++,
-        u.fullName,
-        u.rollNo,
-        u.branch,
-        leaderPhone,
-        u.email,
-        '[   ] Present',
-      ]);
-    } else {
-      const teamName = event.category === 'sports' ? (u.branch || detail?.teamName || 'Individual') : (detail?.teamName || 'Individual');
-      const teamCode = detail?.teamCode || 'N/A';
-      const teammates = (detail?.teammates || [])
-        .map(t => `${t.name} (${t.rollNo})`)
-        .join('; ');
-      const substitutes = (detail?.substitutes || [])
-        .map(s => `${s.name} (${s.rollNo})`)
-        .join('; ');
-      const isLeader = (detail as { isLeader?: boolean } | undefined)?.isLeader !== false;
-
-      rows.push([
-        sNo++,
-        teamName,
-        teamCode,
-        u.fullName,
-        u.rollNo,
-        u.branch,
-        leaderPhone,
-        u.email,
-        isLeader ? 'Captain' : 'Member',
-        teammates,
-        substitutes,
-        '[   ] Present',
-      ]);
-    }
-  });
-
-  downloadCsv(
-    `${event.title.replace(/[^a-zA-Z0-9]/g, '_')}_Registered_Participants_Excel.csv`,
     [...titleRows, headers, ...rows],
   );
 }

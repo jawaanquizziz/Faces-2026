@@ -851,6 +851,76 @@ export async function savePaymentSettingsToDb(newSettings: {
   await invalidateCache(cacheKey);
 }
 
+export async function getSmtpSettingsFromDb(): Promise<{
+  smtpHost: string;
+  smtpPort: number;
+  smtpUser: string;
+  smtpPass: string;
+  emailFrom: string;
+}> {
+  const db = readDb();
+  return {
+    smtpHost: (db.settings as any)?.smtpHost || process.env.SMTP_HOST || '',
+    smtpPort: Number((db.settings as any)?.smtpPort || process.env.SMTP_PORT || 587),
+    smtpUser: (db.settings as any)?.smtpUser || process.env.SMTP_USER || '',
+    smtpPass: (db.settings as any)?.smtpPass || process.env.SMTP_PASS || '',
+    emailFrom: (db.settings as any)?.emailFrom || process.env.EMAIL_FROM || 'noreply@faces2026.com',
+  };
+}
+
+export async function saveSmtpSettingsToDb(newSettings: {
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpUser?: string;
+  smtpPass?: string;
+  emailFrom?: string;
+}): Promise<void> {
+  const db = readDb();
+  db.settings = {
+    ...db.settings,
+    ...newSettings,
+  };
+  writeDb(db);
+}
+
+export interface AuditLogItem {
+  id: string;
+  action: string;
+  category?: string;
+  actor: string;
+  details: string;
+  timestamp: string;
+  ip?: string;
+}
+
+export type AuditLogEntry = AuditLogItem;
+
+export async function getAuditLogsFromDb(): Promise<AuditLogItem[]> {
+  const db = readDb();
+  return (db as any).auditLogs || [];
+}
+
+export async function logAuditActivity(params: {
+  action: string;
+  category?: string;
+  actor: string;
+  details: string;
+}): Promise<void> {
+  const db = readDb();
+  if (!(db as any).auditLogs) {
+    (db as any).auditLogs = [];
+  }
+  (db as any).auditLogs.unshift({
+    id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    action: params.action,
+    category: params.category || 'system',
+    actor: params.actor,
+    details: params.details,
+    timestamp: new Date().toISOString(),
+  });
+  writeDb(db);
+}
+
 // ----------------------------------------------------------
 // 6. PAYMENT STATUS SYNC TO SUPABASE
 // ----------------------------------------------------------

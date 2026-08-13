@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { addPlayerToTeamInDb, removePlayerFromTeamInDb, getEventsFromDb, getUsersFromDb, getTeamsFromDb } from '../../../lib/db';
+import { verifyAdminAuth } from '../../../lib/auth';
 
 export async function POST(req: Request) {
   try {
+    verifyAdminAuth(req);
     const body = await req.json();
     const { teamCode, player, isSubstitute, action } = body;
 
@@ -49,6 +51,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, team: updatedTeam });
   } catch (err: any) {
+    if (err.message === 'UNAUTHORIZED_ADMIN') {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: err.message || 'Failed to update team roster.' }, { status: 500 });
   }
 }
