@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb } from '../../../lib/db';
-import { signToken, ADMIN_SECRET, verifyPassword, hashPassword } from '../../../lib/auth';
+import {
+  signToken,
+  ADMIN_SECRET,
+  ADMIN_TOKEN_TTL_SECONDS,
+  verifyPassword,
+  hashPassword,
+} from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -14,81 +20,106 @@ export async function POST(request: Request) {
       );
     }
 
-    const { passcode, email, password } = await request.json();
+    const { email, password } = await request.json();
 
-    const users = await getUsersFromDb();
-    const adminInput = (passcode || password || '').trim();
-    const emailInput = (email || '').trim().toLowerCase();
+    const emailInput    = (email    || '').trim().toLowerCase();
+    const passwordInput = (password || '').trim();
 
-    // 1. Search for a user in the database with role = 'admin' or branch = 'ADMIN' / rollNo = 'ADMIN01'
-    const dbAdmin = users.find((u: any) => {
-      const isRoleAdmin = u.role === 'admin' || u.branch === 'ADMIN' || u.rollNo?.toUpperCase() === 'ADMIN01';
-      const matchesEmail = emailInput ? u.email.toLowerCase() === emailInput : true;
-      let matchesPass = false;
-      if (u.password) {
-        const authRes = verifyPassword(adminInput, u.password);
-        matchesPass = authRes.matches;
-      }
-      return isRoleAdmin && matchesEmail && matchesPass;
-    });
-
-    let authenticatedAdmin = null;
-
-    if (dbAdmin) {
-      dbAdmin.lastLoginAt = new Date().toISOString();
-      await saveUserToDb(dbAdmin);
-      authenticatedAdmin = {
-        fullName: dbAdmin.fullName,
-        email: dbAdmin.email,
-        role: 'admin'
-      };
+    if (!emailInput || !passwordInput) {
+      return NextResponse.json(
+        { error: 'Email and password are required.' },
+        { status: 400 }
+      );
     }
 
-    // 2. Allow master admin passcode match (excluding weak default 'admin123')
-    if (!authenticatedAdmin && (adminInput === 'FACES2026ADMIN' || adminInput === 'FACES2026ADMIN!')) {
-      const existingAdmin = users.find(u => u.email === 'admin@faces2026.com');
-      if (!existingAdmin) {
-        await saveUserToDb({
-          fullName: 'Festival Admin',
-          rollNo: 'ADMIN01',
-          branch: 'ADMIN',
-          email: 'admin@faces2026.com',
-          password: hashPassword('FACES2026ADMIN!'),
-          registeredEvents: [],
-          registrationDetails: {},
-          lastLoginAt: new Date().toISOString()
-        });
+    let authenticatedAdmin: { fullName: string; email: string; role: string } | null = null;
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // 1. Primary: check env-defined admin credential
+    //    Set ADMIN_EMAIL and ADMIN_PASSWORD_HASH in .env.local / deployment env.
+    //    Generate the hash once with: npx tsx scripts/gen-admin-hash.ts <password>
+    // ──────────────────────────────────────────────────────────────────────────
+    const envAdminEmail    = (process.env.ADMIN_EMAIL         || '').toLowerCase();
+    const envAdminPassHash =  process.env.ADMIN_PASSWORD_HASH || '';
+
+    if (envAdminEmail && envAdminPassHash && emailInput === envAdminEmail) {
+      const authResult = verifyPassword(passwordInput, envAdminPassHash);
+      if (authResult.matches) {
+        authenticatedAdmin = {
+          fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
+          email:    envAdminEmail,
+          role:     'admin',
+        };
       }
-      authenticatedAdmin = {
-        fullName: 'Festival Admin',
-        email: 'admin@faces2026.com',
-        role: 'admin'
-      };
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // 2. Fallback: check database for a user with role='admin'
+    //    (supports additional admin accounts created via the admin panel)
+    // ──────────────────────────────────────────────────────────────────────────
+    if (!authenticatedAdmin) {
+      const users  = await getUsersFromDb();
+      const dbAdmin = users.find((u: any) => {
+        const isAdminRole = u.role === 'admin' || u.branch === 'ADMIN';
+        const matchEmail  = u.email?.toLowerCase() === emailInput;
+        return isAdminRole && matchEmail;
+      });
+
+      if (dbAdmin && dbAdmin.password) {
+        const authResult = verifyPassword(passwordInput, dbAdmin.password);
+        if (authResult.matches) {
+          // Auto-rehash legacy plaintext password
+          if (authResult.isLegacy) {
+            dbAdmin.password = hashPassword(passwordInput);
+          }
+          dbAdmin.lastLoginAt = new Date().toISOString();
+          await saveUserToDb(dbAdmin);
+
+          authenticatedAdmin = {
+            fullName: dbAdmin.fullName || 'Admin',
+            email:    dbAdmin.email,
+            role:     'admin',
+          };
+        }
+      }
     }
 
     if (!authenticatedAdmin) {
-      return NextResponse.json({ error: 'Invalid admin passcode or credentials!' }, { status: 401 });
+      // Generic error — don't reveal whether email exists
+      return NextResponse.json(
+        { error: 'Invalid credentials.' },
+        { status: 401 }
+      );
     }
 
-    // Issue signed JWT token
-    const token = signToken({ role: 'admin', email: authenticatedAdmin.email }, ADMIN_SECRET);
+    // Issue a signed JWT — valid for ADMIN_TOKEN_TTL_SECONDS (8 hours)
+    const token = signToken(
+      { role: 'admin', email: authenticatedAdmin.email },
+      ADMIN_SECRET,
+      ADMIN_TOKEN_TTL_SECONDS
+    );
 
     const response = NextResponse.json({
       success: true,
-      message: 'Admin authenticated successfully',
+      message: 'Admin authenticated successfully.',
       admin: authenticatedAdmin,
-      token
+      // NOTE: token is intentionally NOT returned in the body.
+      // It is set as an HttpOnly cookie below.
     });
 
     response.cookies.set('faces_admin_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7 // 7 days
+      secure:   process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge:   ADMIN_TOKEN_TTL_SECONDS,
+      path:     '/',
     });
 
     return response;
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Admin login failed' }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || 'Admin login failed.' },
+      { status: 500 }
+    );
   }
 }

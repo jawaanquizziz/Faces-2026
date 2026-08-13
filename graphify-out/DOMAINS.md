@@ -57,3 +57,4 @@
 | 52 | Community 52 | It analyzes source code to enforce coding standards and detect potential errors. |
 | 53 | Community 53 | Provides ESLint rules and settings tailored for Next.js projects to enforce coding standards and best practices. |
 | 54 | Community 54 | Provides low-level utility classes for styling UI elements in web applications. |
+| 55 | Community 55 | Provides low-level utility classes for styling UI elements in web applications. |

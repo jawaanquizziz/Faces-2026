@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [esnext](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/tsconfig.json#L4) (0 connections)
+- [dom.iterable](file:///C:/Project/Faces-2026/tsconfig.json#L4) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [tsconfig.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/tsconfig.json)
+- [tsconfig.json](file:///C:/Project/Faces-2026/tsconfig.json)
 
 ## Audit Trail
 

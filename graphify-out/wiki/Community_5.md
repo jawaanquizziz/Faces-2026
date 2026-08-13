@@ -4,31 +4,31 @@
 
 ## Key Concepts
 
-- [RegisterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L1) (40 connections)
-- [handleRegistrationSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L251) (2 connections)
-- [handleSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L333) (2 connections)
-- [[branch, setBranch]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L44) (1 connections)
-- [cancelled](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L198) (1 connections)
-- [code](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L192) (1 connections)
-- [[copiedCode, setCopiedCode]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L142) (1 connections)
-- [[createdTeamCode, setCreatedTeamCode]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L144) (1 connections)
-- [data](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L210) (1 connections)
-- [[enableOnlinePayment, setEnableOnlinePayment]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L64) (1 connections)
-- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L63) (1 connections)
-- [fetchStudentSuggestions()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L83) (1 connections)
-- [[fullName, setFullName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L42) (1 connections)
-- [handleCopyCode()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L239) (1 connections)
-- [handleMainTeammateChange()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L227) (1 connections)
-- [handleShareWhatsApp()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L245) (1 connections)
-- [handleSubstituteChange()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L233) (1 connections)
-- [[hasInitialized, setHasInitialized]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L145) (1 connections)
-- [[joinTeamInfo, setJoinTeamInfo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L59) (1 connections)
-- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L62) (1 connections)
-- [mainCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L169) (1 connections)
-- [[mainTeammates, setMainTeammates]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L53) (1 connections)
-- [[phoneNo, setPhoneNo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L45) (1 connections)
-- [[razorpayOpen, setRazorpayOpen]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L49) (1 connections)
-- [[receiptData, setReceiptData]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L141) (1 connections)
+- [Icons.tsx](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L1) (40 connections)
+- [ArrowRightIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L331) (1 connections)
+- [BuildingLibraryIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L491) (1 connections)
+- [CalendarIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L123) (1 connections)
+- [CheckCircleIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L227) (1 connections)
+- [ClipboardIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L534) (1 connections)
+- [ClockIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L145) (1 connections)
+- [CopyIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L543) (1 connections)
+- [CreditCardIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L463) (1 connections)
+- [CrownIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L379) (1 connections)
+- [CulturalIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L32) (1 connections)
+- [DownloadIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L472) (1 connections)
+- [DramaMasksIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L58) (1 connections)
+- [EyeIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L504) (1 connections)
+- [EyeSlashIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L513) (1 connections)
+- [FilterIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L104) (1 connections)
+- [FlagIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L370) (1 connections)
+- [FlameIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L351) (1 connections)
+- [KeyIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L524) (1 connections)
+- [LockClosedIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L435) (1 connections)
+- [LockOpenIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L444) (1 connections)
+- [LogOutIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L287) (1 connections)
+- [MapPinIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L165) (1 connections)
+- [PencilIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L388) (1 connections)
+- [PhoneIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L416) (1 connections)
 - *... and 15 more nodes in this community*
 
 ## Relationships
@@ -37,11 +37,11 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\RegisterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx)
+- [C:\Project\Faces-2026\app\components\Icons.tsx](file:///C:/Project/Faces-2026/app/components/Icons.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 81 (100%)
+- EXTRACTED: 79 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

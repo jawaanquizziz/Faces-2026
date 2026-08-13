@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
-import { verifyPassword, hashPassword } from '../../../lib/auth';
+import { verifyPassword, hashPassword, signToken, JWT_SECRET, USER_TOKEN_TTL_SECONDS } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
+import { sendLoginNotificationEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -20,20 +21,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Roll number and password are required!' }, { status: 400 });
     }
 
-    const users = await getUsersFromDb();
+    const users       = await getUsersFromDb();
     const rollNoUpper = rollNo.toUpperCase();
-
-    const user = users.find((u) => u.rollNo?.toUpperCase() === rollNoUpper);
+    const user        = users.find((u) => u.rollNo?.toUpperCase() === rollNoUpper);
 
     if (!user) {
-      return NextResponse.json({ error: 'Invalid credentials. Check your Roll No. and password!' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Invalid credentials. Check your Roll No. and password!' },
+        { status: 401 }
+      );
     }
 
     const storedHash = user.password || user.rollNo;
     const authResult = verifyPassword(password, storedHash);
 
     if (!authResult.matches) {
-      return NextResponse.json({ error: 'Invalid credentials. Check your Roll No. and password!' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Invalid credentials. Check your Roll No. and password!' },
+        { status: 401 }
+      );
     }
 
     // Auto-rehash legacy plaintext password to secure scrypt hash
@@ -41,13 +47,40 @@ export async function POST(request: Request) {
       user.password = hashPassword(password);
     }
 
-    // Record login timestamp and persist login event to Supabase & Redis cache
+    // Record login timestamp
     user.lastLoginAt = new Date().toISOString();
     await saveUserToDb(user);
     await saveToLoginRegistrations(user, 'login');
 
+    // Fire login notification email in background (non-blocking)
+    sendLoginNotificationEmail({
+      to:        user.email,
+      fullName:  user.fullName,
+      rollNo:    user.rollNo,
+      loginTime: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }),
+      loginIp:   getClientIp(request),
+    }).catch((err) => console.error('[Login Email] Failed:', err));
+
+    // Issue a signed JWT (HttpOnly cookie — not exposed in response body)
+    const token = signToken(
+      { rollNo: user.rollNo, email: user.email },
+      JWT_SECRET,
+      USER_TOKEN_TTL_SECONDS
+    );
+
     const { password: _, ...safeUser } = user;
-    return NextResponse.json(safeUser);
+
+    const response = NextResponse.json({ success: true, user: safeUser });
+
+    response.cookies.set('faces_user_token', token, {
+      httpOnly: true,
+      secure:   process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge:   USER_TOKEN_TTL_SECONDS,
+      path:     '/',
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Login failed' }, { status: 500 });
   }

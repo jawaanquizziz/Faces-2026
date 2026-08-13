@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb, getEventsFromDb, getTeamsFromDb } from '../../../lib/db';
+import { verifyOfflineDeskAuth } from '../../../lib/auth';
 
 export async function GET(request: Request) {
   try {
+    verifyOfflineDeskAuth(request);
+
     const { searchParams } = new URL(request.url);
     const query = (
       searchParams.get('query') ||
@@ -30,8 +33,8 @@ export async function GET(request: Request) {
     if (!user) {
       const qLower = query.toLowerCase();
       const matches = users.filter((u) => {
-        const rollMatch = u.rollNo?.toUpperCase().includes(qUpper);
-        const nameMatch = u.fullName?.toLowerCase().includes(qLower);
+        const rollMatch  = u.rollNo?.toUpperCase().includes(qUpper);
+        const nameMatch  = u.fullName?.toLowerCase().includes(qLower);
         const phoneMatch = u.phoneNo?.includes(query);
         return rollMatch || nameMatch || phoneMatch;
       });
@@ -48,11 +51,11 @@ export async function GET(request: Request) {
       } else {
         // Return suggestions list for multiple matches
         const suggestions = matches.slice(0, 10).map((u) => ({
-          fullName: u.fullName,
-          rollNo: u.rollNo,
-          branch: u.branch,
-          email: u.email,
-          phoneNo: u.phoneNo || '',
+          fullName:              u.fullName,
+          rollNo:                u.rollNo,
+          branch:                u.branch,
+          email:                 u.email,
+          phoneNo:               u.phoneNo || '',
           registeredEventsCount: (u.registeredEvents || []).length,
         }));
         return NextResponse.json({ suggestions });
@@ -63,57 +66,55 @@ export async function GET(request: Request) {
     const registeredEventIds = user.registeredEvents || [];
     const enrichedEvents = registeredEventIds
       .map((eventId) => {
-        const event = events.find((e) => e.id === eventId);
+        const event  = events.find((e) => e.id === eventId);
         if (!event) return null;
-        const detail = (user.registrationDetails?.[eventId] || {}) as any;
+        const detail = (user!.registrationDetails?.[eventId] || {}) as any;
 
-        let teamName = detail.teamName || null;
-        let teamCode = detail.teamCode || null;
-        let teammates = detail.teammates || [];
+        let teamName    = detail.teamName    || null;
+        let teamCode    = detail.teamCode    || null;
+        let teammates   = detail.teammates   || [];
         let teamLeader: { fullName: string; rollNo: string; email: string; phoneNo: string } | null = null;
         let paymentStatus = detail.paymentStatus || 'pending';
 
         if (event.type !== 'solo' && teamCode) {
           const teamObj = teams.find((t: any) => t.teamCode === teamCode && t.eventId === eventId);
           if (teamObj) {
-            teamName = teamObj.teamName || teamName;
+            teamName      = teamObj.teamName || teamName;
             paymentStatus = teamObj.paymentStatus === 'paid' ? 'paid' : paymentStatus;
 
-            // Find leader user
             const leaderUser = users.find((u) => u.email.toLowerCase() === teamObj.leaderEmail?.toLowerCase());
             if (leaderUser) {
               teamLeader = {
                 fullName: leaderUser.fullName,
-                rollNo: leaderUser.rollNo,
-                email: leaderUser.email,
-                phoneNo: leaderUser.phoneNo || teamObj.leaderPhone || '',
+                rollNo:   leaderUser.rollNo,
+                email:    leaderUser.email,
+                phoneNo:  leaderUser.phoneNo || teamObj.leaderPhone || '',
               };
             }
           }
         }
 
-        // If teamLeader is still null for team event, infer from detail or current user
         if (event.type !== 'solo' && !teamLeader) {
           if (detail.isLeader || !detail.leaderEmail) {
             teamLeader = {
-              fullName: user.fullName,
-              rollNo: user.rollNo,
-              email: user.email,
-              phoneNo: user.phoneNo || '',
+              fullName: user!.fullName,
+              rollNo:   user!.rollNo,
+              email:    user!.email,
+              phoneNo:  user!.phoneNo || '',
             };
           }
         }
 
         return {
-          id: event.id,
-          title: event.title,
-          category: event.category,
-          day: event.day,
-          date: event.date,
-          time: event.time,
-          venue: event.venue,
-          type: event.type, // 'solo' | 'duo' | 'team'
-          price: event.price || 0,
+          id:            event.id,
+          title:         event.title,
+          category:      event.category,
+          day:           event.day,
+          date:          event.date,
+          time:          event.time,
+          venue:         event.venue,
+          type:          event.type,
+          price:         event.price || 0,
           paymentStatus,
           teamName,
           teamCode,
@@ -126,14 +127,17 @@ export async function GET(request: Request) {
     return NextResponse.json({
       user: {
         fullName: user.fullName,
-        rollNo: user.rollNo,
-        branch: user.branch,
-        email: user.email,
-        phoneNo: user.phoneNo || '',
+        rollNo:   user.rollNo,
+        branch:   user.branch,
+        email:    user.email,
+        phoneNo:  user.phoneNo || '',
       },
       events: enrichedEvents,
     });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_DESK') {
+      return NextResponse.json({ error: 'Unauthorized: Offline desk or admin access required.' }, { status: 401 });
+    }
     return NextResponse.json({ error: error.message || 'Failed to fetch student data.' }, { status: 500 });
   }
 }

@@ -1,30 +1,28 @@
 # Community 17
 
-> 8 nodes · cohesion 0.25
+> 5 nodes · cohesion 0.50
 
 ## Key Concepts
 
-- [SplashScreen.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L1) (8 connections)
-- [fallbackTimer](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L31) (1 connections)
-- [handleTransitionToAuth](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L12) (1 connections)
-- [handleVideoEnd()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L42) (1 connections)
-- [holdTimerRef](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L10) (1 connections)
-- [[isSkipping, setIsSkipping]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L8) (1 connections)
-- [router](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L7) (1 connections)
-- [videoRef](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L9) (1 connections)
+- [email.ts](file:///C:/Project/Faces-2026/app/lib/email.ts#L1) (4 connections)
+- [getTransporter()](file:///C:/Project/Faces-2026/app/lib/email.ts#L15) (3 connections)
+- [sendWelcomeEmail()](file:///C:/Project/Faces-2026/app/lib/email.ts#L51) (3 connections)
+- [isMailerConfigured()](file:///C:/Project/Faces-2026/app/lib/email.ts#L44) (1 connections)
+- [nodemailer](file:///C:/Project/Faces-2026/package.json#L18) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
+- [[Community 1]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SplashScreen.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx)
+- [C:\Project\Faces-2026\app\lib\email.ts](file:///C:/Project/Faces-2026/app/lib/email.ts)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 
-- EXTRACTED: 15 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 10 (83%)
+- INFERRED: 2 (17%)
 - AMBIGUOUS: 0 (0%)
 
 ---

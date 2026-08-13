@@ -9,13 +9,30 @@ import {
 } from '../../../lib/db';
 import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
 import { TeamItem } from '../../../lib/mockDb';
+import { verifyUserAuth } from '../../../lib/auth';
 
 export async function POST(request: Request) {
   try {
+    // Require a valid student session
+    let authUser: { rollNo: string; email: string };
+    try {
+      authUser = verifyUserAuth(request);
+    } catch {
+      return NextResponse.json({ error: 'Unauthorized: Please log in to register for events.' }, { status: 401 });
+    }
+
     const { eventId, email, detail, mode, teamCodeToJoin } = await request.json();
 
     if (!eventId || !email) {
       return NextResponse.json({ error: 'Event ID and user Email are required!' }, { status: 400 });
+    }
+
+    // Ownership check — authenticated user can only act on their own email
+    if (email.toLowerCase() !== authUser.email.toLowerCase()) {
+      return NextResponse.json(
+        { error: 'Forbidden: You can only register or modify your own event registrations.' },
+        { status: 403 }
+      );
     }
 
     const emailLower = email.toLowerCase();

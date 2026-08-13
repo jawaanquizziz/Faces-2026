@@ -1,33 +1,39 @@
 # Community 13
 
-> 11 nodes · cohesion 0.29
+> 13 nodes · cohesion 0.15
 
 ## Key Concepts
 
-- [auth.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L1) (11 connections)
-- [extractToken()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L95) (5 connections)
-- [verifyAdminAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L121) (5 connections)
-- [verifyToken()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L66) (4 connections)
-- [verifyOfflineDeskAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L135) (3 connections)
-- [verifyUserAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L156) (3 connections)
-- [ADMIN_SECRET](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L5) (1 connections)
-- [hashPassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L12) (1 connections)
-- [JWT_SECRET](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L4) (1 connections)
-- [OFFLINE_SECRET](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L6) (1 connections)
-- [verifyPassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L23) (1 connections)
+- [layout.tsx](file:///C:/Project/Faces-2026/app/layout.tsx#L1) (6 connections)
+- [next](file:///C:/Project/Faces-2026/package.json#L17) (4 connections)
+- [robots.ts](file:///C:/Project/Faces-2026/app/robots.ts#L1) (2 connections)
+- [sitemap.ts](file:///C:/Project/Faces-2026/app/sitemap.ts#L1) (2 connections)
+- [next.config.ts](file:///C:/Project/Faces-2026/next.config.ts#L1) (2 connections)
+- [geistMono](file:///C:/Project/Faces-2026/app/layout.tsx#L9) (1 connections)
+- [geistSans](file:///C:/Project/Faces-2026/app/layout.tsx#L5) (1 connections)
+- [metadata](file:///C:/Project/Faces-2026/app/layout.tsx#L13) (1 connections)
+- [RootLayout()](file:///C:/Project/Faces-2026/app/layout.tsx#L25) (1 connections)
+- [viewport](file:///C:/Project/Faces-2026/app/layout.tsx#L18) (1 connections)
+- [nextConfig](file:///C:/Project/Faces-2026/next.config.ts#L3) (1 connections)
+- [robots()](file:///C:/Project/Faces-2026/app/robots.ts#L3) (1 connections)
+- [sitemap()](file:///C:/Project/Faces-2026/app/sitemap.ts#L3) (1 connections)
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [[Community 14]] (4 shared connections)
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\auth.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts)
+- [C:\Project\Faces-2026\app\layout.tsx](file:///C:/Project/Faces-2026/app/layout.tsx)
+- [C:\Project\Faces-2026\app\robots.ts](file:///C:/Project/Faces-2026/app/robots.ts)
+- [C:\Project\Faces-2026\app\sitemap.ts](file:///C:/Project/Faces-2026/app/sitemap.ts)
+- [C:\Project\Faces-2026\next.config.ts](file:///C:/Project/Faces-2026/next.config.ts)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 
-- EXTRACTED: 33 (92%)
-- INFERRED: 3 (8%)
+- EXTRACTED: 24 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

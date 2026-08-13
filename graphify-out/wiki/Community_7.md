@@ -1,32 +1,33 @@
 # Community 7
 
-> 23 nodes · cohesion 0.10
+> 24 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- [AdminSlotModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L1) (12 connections)
-- [now](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L13) (7 connections)
-- [rateLimit.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L1) (4 connections)
-- [adminCsv.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L1) (4 connections)
-- [downloadCsv()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L17) (3 connections)
-- [exportStudentsCSV()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L37) (3 connections)
-- [checkRateLimit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L40) (3 connections)
-- [exportEventRegistrationsCSV()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L65) (2 connections)
-- [handleAddSlot()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L56) (2 connections)
-- [signToken()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L53) (2 connections)
-- [getClientIp()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L24) (2 connections)
-- [csv()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L9) (1 connections)
-- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L26) (1 connections)
-- [handleDeleteSlot()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L78) (1 connections)
-- [handleKeyDown()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L45) (1 connections)
-- [handleSaveChanges()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L82) (1 connections)
-- [[isLocked, setIsLocked]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L21) (1 connections)
-- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L25) (1 connections)
-- [[newSlotCapacity, setNewSlotCapacity]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L24) (1 connections)
-- [[newSlotName, setNewSlotName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L22) (1 connections)
-- [[newSlotTime, setNewSlotTime]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L23) (1 connections)
-- [[slots, setSlots]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L20) (1 connections)
-- [memoryStore](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L7) (1 connections)
+- [AdminEventModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L1) (24 connections)
+- [[category, setCategory]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L20) (1 connections)
+- [[coordinators, setCoordinators]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L26) (1 connections)
+- [[date, setDate]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L23) (1 connections)
+- [[day, setDay]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L21) (1 connections)
+- [[description, setDescription]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L31) (1 connections)
+- [endIdx](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L58) (1 connections)
+- [[error, setError]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L37) (1 connections)
+- [extractedPoster](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L56) (1 connections)
+- [handleKeyDown()](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L92) (1 connections)
+- [handleSubmit()](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L103) (1 connections)
+- [[isLocked, setIsLocked]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L34) (1 connections)
+- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L36) (1 connections)
+- [[maxParticipants, setMaxParticipants]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L27) (1 connections)
+- [[maxSubstitutes, setMaxSubstitutes]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L29) (1 connections)
+- [[maxTeamSize, setMaxTeamSize]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L28) (1 connections)
+- [[posterUrl, setPosterUrl]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L32) (1 connections)
+- [[price, setPrice]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L30) (1 connections)
+- [rawDesc](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L55) (1 connections)
+- [[rules, setRules]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L33) (1 connections)
+- [[time, setTime]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L24) (1 connections)
+- [[title, setTitle]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L19) (1 connections)
+- [[type, setType]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L22) (1 connections)
+- [[venue, setVenue]](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx#L25) (1 connections)
 
 ## Relationships
 
@@ -34,15 +35,12 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\AdminSlotModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\auth.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\rateLimit.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminCsv.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts)
+- [C:\Project\Faces-2026\app\components\AdminEventModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminEventModal.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 46 (82%)
-- INFERRED: 10 (18%)
+- EXTRACTED: 47 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

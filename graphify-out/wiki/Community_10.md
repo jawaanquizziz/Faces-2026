@@ -4,21 +4,21 @@
 
 ## Key Concepts
 
-- [SettingsTab.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L1) (15 connections)
-- [[enableOnlinePayment, setEnableOnlinePayment]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L9) (1 connections)
-- [fetchSettings()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L18) (1 connections)
-- [handleUpdatePassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L48) (1 connections)
-- [handleUpdatePaymentSettings()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L79) (1 connections)
-- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L13) (1 connections)
-- [[message, setMessage]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L16) (1 connections)
-- [[newPassword, setNewPassword]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L7) (1 connections)
-- [[offlinePassword, setOfflinePassword]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L6) (1 connections)
-- [[razorpayKeyId, setRazorpayKeyId]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L10) (1 connections)
-- [[razorpayKeySecret, setRazorpayKeySecret]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L11) (1 connections)
-- [[saving, setSaving]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L14) (1 connections)
-- [[savingPayment, setSavingPayment]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L15) (1 connections)
-- [[showKeySecret, setShowKeySecret]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L12) (1 connections)
-- [[showPassword, setShowPassword]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx#L8) (1 connections)
+- [AdminTeamRosterModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L1) (15 connections)
+- [detail](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L21) (1 connections)
+- [[error, setError]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L35) (1 connections)
+- [handleAddPlayer()](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L39) (1 connections)
+- [handleRemovePlayer()](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L87) (1 connections)
+- [[isSubstitute, setIsSubstitute]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L32) (1 connections)
+- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L34) (1 connections)
+- [mainMembers](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L25) (1 connections)
+- [[newBranch, setNewBranch]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L30) (1 connections)
+- [[newEmail, setNewEmail]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L31) (1 connections)
+- [[newName, setNewName]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L28) (1 connections)
+- [[newRollNo, setNewRollNo]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L29) (1 connections)
+- [subs](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L26) (1 connections)
+- [teamCode](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L22) (1 connections)
+- [teamName](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L23) (1 connections)
 
 ## Relationships
 
@@ -26,7 +26,7 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\tabs\SettingsTab.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/SettingsTab.tsx)
+- [C:\Project\Faces-2026\app\components\AdminTeamRosterModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx)
 
 ## Audit Trail
 

@@ -1,23 +1,25 @@
 # Configuration Management
 
-> 2 nodes · cohesion 1.00
+> 3 nodes · cohesion 0.67
 
 ## Key Concepts
 
-- [postcss.config.mjs](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/postcss.config.mjs#L1) (1 connections)
-- [config](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/postcss.config.mjs#L1) (1 connections)
+- [eslint.config.mjs](file:///C:/Project/Faces-2026/eslint.config.mjs#L1) (2 connections)
+- [eslintConfig](file:///C:/Project/Faces-2026/eslint.config.mjs#L5) (1 connections)
+- [typescript](file:///C:/Project/Faces-2026/package.json#L30) (1 connections)
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [[Community 24]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\postcss.config.mjs](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/postcss.config.mjs)
+- [C:\Project\Faces-2026\eslint.config.mjs](file:///C:/Project/Faces-2026/eslint.config.mjs)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 
-- EXTRACTED: 2 (100%)
+- EXTRACTED: 4 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

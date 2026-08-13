@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [@types/node](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L24) (0 connections)
+- [@tailwindcss/postcss](file:///C:/Project/Faces-2026/package.json#L23) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 

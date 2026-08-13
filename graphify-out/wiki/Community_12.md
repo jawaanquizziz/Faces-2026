@@ -1,22 +1,24 @@
 # Community 12
 
-> 13 nodes · cohesion 0.17
+> 15 nodes · cohesion 0.13
 
 ## Key Concepts
 
-- [StudentLookup.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L1) (14 connections)
-- [handleFormSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L131) (2 connections)
-- [selectStudentByRollNo()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L111) (2 connections)
-- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L54) (1 connections)
-- [handleClear()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L154) (1 connections)
-- [handleGlobalKeyDown()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L63) (1 connections)
-- [handleKeyDown()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L140) (1 connections)
-- [inputRef](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L57) (1 connections)
-- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L53) (1 connections)
-- [[query, setQuery]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L52) (1 connections)
-- [[selectedIndex, setSelectedIndex]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L56) (1 connections)
-- [[suggestions, setSuggestions]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L55) (1 connections)
-- [timer](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx#L82) (1 connections)
+- [EventPaymentCard.tsx](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L1) (16 connections)
+- [categoryColors](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L79) (1 connections)
+- [[detailsExpanded, setDetailsExpanded]](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L36) (1 connections)
+- [handleMarkOfflinePaid()](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L45) (1 connections)
+- [handleRazorpaySuccess()](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L67) (1 connections)
+- [hasFee](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L41) (1 connections)
+- [isPaid](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L39) (1 connections)
+- [isSolo](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L40) (1 connections)
+- [leaderName](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L84) (1 connections)
+- [leaderRoll](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L85) (1 connections)
+- [[localPayStatus, setLocalPayStatus]](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L37) (1 connections)
+- [[markingPaid, setMarkingPaid]](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L34) (1 connections)
+- [[razorpayOpen, setRazorpayOpen]](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L35) (1 connections)
+- [receiptNumber](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L43) (1 connections)
+- [typeColors](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx#L73) (1 connections)
 
 ## Relationships
 
@@ -25,11 +27,11 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\offline\components\StudentLookup.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/offline/components/StudentLookup.tsx)
+- [C:\Project\Faces-2026\app\offline\components\EventPaymentCard.tsx](file:///C:/Project/Faces-2026/app/offline/components/EventPaymentCard.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 28 (100%)
+- EXTRACTED: 30 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

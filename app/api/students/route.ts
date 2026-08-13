@@ -1,21 +1,29 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb } from '../../lib/db';
+import { verifyUserAuth } from '../../lib/auth';
 
 export async function GET(request: Request) {
   try {
+    // Require any authenticated student (used by team-builder UI for teammate lookups)
+    try {
+      verifyUserAuth(request);
+    } catch {
+      return NextResponse.json({ error: 'Unauthorized: Please log in to search students.' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
-    const q = searchParams.get('q')?.trim().toLowerCase() || '';
+    const q      = searchParams.get('q')?.trim().toLowerCase()      || '';
     const branch = searchParams.get('branch')?.trim().toLowerCase() || '';
 
     const users = await getUsersFromDb();
-    
-    // Map registered users safely without passwords
+
+    // Return only the minimum fields needed for teammate lookup — no passwords, no registration details
     const students = (users || []).map((u) => ({
       fullName: u.fullName,
-      rollNo: u.rollNo,
-      branch: u.branch,
-      email: u.email,
-      phoneNo: u.phoneNo || ''
+      rollNo:   u.rollNo,
+      branch:   u.branch,
+      email:    u.email,
+      phoneNo:  u.phoneNo || '',
     }));
 
     let filtered = students;
@@ -24,8 +32,8 @@ export async function GET(request: Request) {
       filtered = filtered.filter(
         (s) =>
           s.fullName.toLowerCase().includes(q) ||
-          s.rollNo.toLowerCase().includes(q) ||
-          s.branch.toLowerCase().includes(q) ||
+          s.rollNo.toLowerCase().includes(q)   ||
+          s.branch.toLowerCase().includes(q)   ||
           s.email.toLowerCase().includes(q)
       );
     }

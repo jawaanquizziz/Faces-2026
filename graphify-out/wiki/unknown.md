@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [adminTypes.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminTypes.ts#L1) (0 connections)
+- [EventFilters.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/events/EventFilters.tsx#L1) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminTypes.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminTypes.ts)
+- [C:\Project\Faces-2026\app\oauthcouncil\components\events\EventFilters.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/events/EventFilters.tsx)
 
 ## Audit Trail
 

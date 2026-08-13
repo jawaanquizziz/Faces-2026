@@ -1,6 +1,6 @@
 # lucide-react
 
-> God node · 20 connections · [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L16)
+> God node · 20 connections · [package.json](file:///C:/Project/Faces-2026/package.json#L16)
 
 **Community:** [[Community 2]]
 

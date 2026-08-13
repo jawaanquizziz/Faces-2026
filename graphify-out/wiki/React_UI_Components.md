@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [**/*.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/tsconfig.json#L25) (0 connections)
+- [**/*.ts](file:///C:/Project/Faces-2026/tsconfig.json#L25) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [tsconfig.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/tsconfig.json)
+- [tsconfig.json](file:///C:/Project/Faces-2026/tsconfig.json)
 
 ## Audit Trail
 

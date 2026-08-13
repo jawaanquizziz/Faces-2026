@@ -68,88 +68,125 @@ export function writeDb(data: DbData) {
 }
 
 /**
- * Automatically migrates/seeds any existing local db.json data to Supabase tables.
+ * Check if real-time per-request cloud sync is enabled.
+ * If SUPABASE_SYNC_MODE=batch (ideal for Supabase free-tier), per-request API calls are skipped
+ * and backups are processed in scheduled off-peak batch syncs.
  */
+export function shouldRealtimeSyncToCloud(): boolean {
+  if (!isSupabaseConfigured) return false;
+  const mode = (process.env.SUPABASE_SYNC_MODE || 'realtime').toLowerCase();
+  return mode !== 'batch';
+}
+
+/**
+ * Performs a full batch synchronization of local db.json data into Supabase Cloud.
+ * Designed for scheduled non-peak backups and manual admin-triggered syncs.
+ */
+export async function forceSyncLocalDbToSupabase(): Promise<{
+  usersSynced: number;
+  eventsSynced: number;
+  teamsSynced: number;
+  announcementsSynced: number;
+}> {
+  if (!isSupabaseConfigured) {
+    throw new Error('Supabase cloud credentials (NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are not configured.');
+  }
+
+  const db = readDb();
+  let usersSynced = 0;
+  let eventsSynced = 0;
+  let teamsSynced = 0;
+  let announcementsSynced = 0;
+
+  // 1. Sync Users to `profiles`
+  for (const u of db.users || []) {
+    const userPayload: any = {
+      full_name: u.fullName,
+      roll_no: u.rollNo,
+      branch: u.branch,
+      email: u.email,
+      phone_no: u.phoneNo || '',
+      password_hash: u.password || u.rollNo,
+      registered_events: u.registeredEvents || [],
+      registration_details: u.registrationDetails || {},
+      last_login_at: u.lastLoginAt || new Date().toISOString()
+    };
+
+    let { error: profileError } = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+    if (profileError && profileError.message?.includes('last_login_at')) {
+      delete userPayload.last_login_at;
+      await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
+    }
+    usersSynced++;
+  }
+
+  // 2. Sync Events to `events`
+  for (const e of db.events || []) {
+    await supabaseAdmin.from('events').upsert({
+      id: e.id,
+      title: e.title,
+      category: e.category,
+      day: e.day,
+      type: e.type,
+      date: e.date,
+      time: e.time,
+      venue: e.venue,
+      coordinators: e.coordinators || [],
+      max_participants: e.maxParticipants,
+      registered_count: e.registeredCount,
+      description: e.description || '',
+      rules: e.rules || [],
+      price: e.price || 0,
+      is_locked: e.isLocked || false
+    }, { onConflict: 'id' });
+    eventsSynced++;
+  }
+
+  // 3. Sync Teams to `teams`
+  for (const t of db.teams || []) {
+    await supabaseAdmin.from('teams').upsert({
+      team_code: t.teamCode,
+      team_name: t.teamName,
+      event_id: t.eventId,
+      leader_email: t.leaderEmail,
+      leader_phone: t.leaderPhone,
+      payment_status: t.paymentStatus || 'pending_members',
+      members: t.members || [],
+      substitutes: t.substitutes || [],
+      created_at: t.createdAt || new Date().toISOString()
+    }, { onConflict: 'team_code' });
+    teamsSynced++;
+  }
+
+  // 4. Sync Announcements to `announcements`
+  for (const a of db.announcements || []) {
+    await supabaseAdmin.from('announcements').upsert({
+      id: a.id,
+      title: a.title,
+      content: a.title,
+      date: a.time || 'Recently',
+      priority: a.type === 'urgent' ? 'high' : (a.type === 'highlight' ? 'medium' : 'low'),
+      category: a.type || 'general'
+    }, { onConflict: 'id' });
+    announcementsSynced++;
+  }
+
+  await invalidateCache('cache:users:all');
+  await invalidateCache('cache:events:all');
+  await invalidateCache('cache:teams:all');
+  await invalidateCache('cache:announcements:all');
+
+  console.log(`[Cloud Backup] Successfully synced ${usersSynced} users, ${eventsSynced} events, ${teamsSynced} teams to Supabase Cloud.`);
+
+  return { usersSynced, eventsSynced, teamsSynced, announcementsSynced };
+}
+
 let isSynced = false;
 export async function syncLocalDbToSupabase(): Promise<void> {
   if (!isSupabaseConfigured || isSynced) return;
   isSynced = true;
-
   try {
-    const db = readDb();
-
-    // 1. Sync Users to `profiles` and `login_registrations`
-    for (const u of db.users || []) {
-      const userPayload: any = {
-        full_name: u.fullName,
-        roll_no: u.rollNo,
-        branch: u.branch,
-        email: u.email,
-        phone_no: u.phoneNo || '',
-        password_hash: u.password || u.rollNo,
-        registered_events: u.registeredEvents || [],
-        registration_details: u.registrationDetails || {},
-        last_login_at: u.lastLoginAt || new Date().toISOString()
-      };
-
-      let { error: profileError } = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
-      if (profileError && profileError.message?.includes('last_login_at')) {
-        delete userPayload.last_login_at;
-        await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
-      }
-
-      await supabaseAdmin.from('login_registrations').insert({
-        full_name: u.fullName,
-        roll_no: u.rollNo,
-        branch: u.branch,
-        email: u.email,
-        password: u.password || u.rollNo,
-        phone_no: u.phoneNo || '',
-        action_type: 'registration',
-        created_at: new Date().toISOString()
-      });
-    }
-
-    // 2. Sync Events to `events`
-    for (const e of db.events || []) {
-      await supabaseAdmin.from('events').upsert({
-        id: e.id,
-        title: e.title,
-        category: e.category,
-        day: e.day,
-        type: e.type,
-        date: e.date,
-        time: e.time,
-        venue: e.venue,
-        coordinators: e.coordinators || [],
-        max_participants: e.maxParticipants,
-        registered_count: e.registeredCount,
-        description: e.description || '',
-        rules: e.rules || [],
-        price: e.price || 0,
-        is_locked: e.isLocked || false
-      }, { onConflict: 'id' });
-    }
-
-    // 3. Sync Teams to `teams`
-    for (const t of db.teams || []) {
-      await supabaseAdmin.from('teams').upsert({
-        team_code: t.teamCode,
-        team_name: t.teamName,
-        event_id: t.eventId,
-        leader_email: t.leaderEmail,
-        leader_phone: t.leaderPhone,
-        payment_status: t.paymentStatus || 'pending_members',
-        members: t.members || [],
-        substitutes: t.substitutes || [],
-        created_at: t.createdAt || new Date().toISOString()
-      }, { onConflict: 'team_code' });
-    }
-
-    await invalidateCache('cache:users:all');
-    await invalidateCache('cache:events:all');
-    await invalidateCache('cache:teams:all');
-    console.log('Local db.json successfully synced into Supabase!');
+    await forceSyncLocalDbToSupabase();
   } catch (err) {
     console.error('Failed syncing local db to Supabase:', err);
   }
@@ -158,6 +195,7 @@ export async function syncLocalDbToSupabase(): Promise<void> {
 // ==========================================================
 // SUPABASE & REDIS HYBRID DB DATA ACCESS LAYER
 // ==========================================================
+
 
 // ----------------------------------------------------------
 // 1. EVENTS

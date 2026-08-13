@@ -1,32 +1,35 @@
 # Community 14
 
-> 9 nodes · cohesion 0.22
+> 13 nodes · cohesion 0.17
 
 ## Key Concepts
 
-- [layout.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L1) (6 connections)
-- [next.config.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts#L1) (2 connections)
-- [next](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L17) (2 connections)
-- [geistMono](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L9) (1 connections)
-- [geistSans](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L5) (1 connections)
-- [metadata](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L13) (1 connections)
-- [RootLayout()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L25) (1 connections)
-- [viewport](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L18) (1 connections)
-- [nextConfig](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts#L3) (1 connections)
+- [StudentLookup.tsx](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L1) (14 connections)
+- [handleFormSubmit()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L131) (2 connections)
+- [selectStudentByRollNo()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L111) (2 connections)
+- [[error, setError]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L54) (1 connections)
+- [handleClear()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L154) (1 connections)
+- [handleGlobalKeyDown()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L63) (1 connections)
+- [handleKeyDown()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L140) (1 connections)
+- [inputRef](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L57) (1 connections)
+- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L53) (1 connections)
+- [[query, setQuery]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L52) (1 connections)
+- [[selectedIndex, setSelectedIndex]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L56) (1 connections)
+- [[suggestions, setSuggestions]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L55) (1 connections)
+- [timer](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L82) (1 connections)
 
 ## Relationships
 
-- [[Community 15]] (2 shared connections)
+- [[Community 4]] (1 shared connections)
+- [[Community 2]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\layout.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\next.config.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts)
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [C:\Project\Faces-2026\app\offline\components\StudentLookup.tsx](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 16 (100%)
+- EXTRACTED: 28 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

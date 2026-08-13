@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [@types/react](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L25) (0 connections)
+- [@types/node](file:///C:/Project/Faces-2026/package.json#L24) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 

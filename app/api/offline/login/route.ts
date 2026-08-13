@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getOfflineDeskPasswordFromDb } from '../../../lib/db';
-import { signToken, OFFLINE_SECRET } from '../../../lib/auth';
+import { signToken, OFFLINE_SECRET, DESK_TOKEN_TTL_SECONDS } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
@@ -26,14 +26,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid offline desk password.' }, { status: 401 });
     }
 
-    const token = signToken({ role: 'offline_desk' }, OFFLINE_SECRET);
+    const token = signToken({ role: 'offline_desk' }, OFFLINE_SECRET, DESK_TOKEN_TTL_SECONDS);
 
-    const response = NextResponse.json({ success: true, message: 'Offline desk access granted.', token });
+    const response = NextResponse.json({
+      success: true,
+      message: 'Offline desk access granted.',
+      // NOTE: token intentionally omitted from body — set as HttpOnly cookie below.
+    });
+
     response.cookies.set('faces_offline_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 3 // 3 days
+      secure:   process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge:   DESK_TOKEN_TTL_SECONDS,
+      path:     '/',
     });
 
     return response;
@@ -41,4 +47,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message || 'Login failed.' }, { status: 500 });
   }
 }
-

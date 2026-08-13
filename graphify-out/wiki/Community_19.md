@@ -4,11 +4,11 @@
 
 ## Key Concepts
 
-- [admin.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L1) (4 connections)
-- [isSupabaseConfigured](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L6) (1 connections)
-- [serviceRoleKey](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L4) (1 connections)
-- [supabaseAdmin](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L14) (1 connections)
-- [supabaseUrl](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L3) (1 connections)
+- [client.ts](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L1) (4 connections)
+- [isSupabaseConfigured](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L6) (1 connections)
+- [supabase](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L14) (1 connections)
+- [supabaseAnonKey](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L4) (1 connections)
+- [supabaseUrl](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L3) (1 connections)
 
 ## Relationships
 
@@ -16,7 +16,7 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\supabase\admin.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts)
+- [C:\Project\Faces-2026\app\lib\supabase\client.ts](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts)
 
 ## Audit Trail
 

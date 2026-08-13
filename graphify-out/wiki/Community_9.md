@@ -1,37 +1,45 @@
 # Community 9
 
-> 15 nodes · cohesion 0.13
+> 20 nodes · cohesion 0.11
 
 ## Key Concepts
 
-- [AdminTeamRosterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L1) (15 connections)
-- [detail](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L21) (1 connections)
-- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L35) (1 connections)
-- [handleAddPlayer()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L39) (1 connections)
-- [handleRemovePlayer()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L87) (1 connections)
-- [[isSubstitute, setIsSubstitute]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L32) (1 connections)
-- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L34) (1 connections)
-- [mainMembers](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L25) (1 connections)
-- [[newBranch, setNewBranch]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L30) (1 connections)
-- [[newEmail, setNewEmail]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L31) (1 connections)
-- [[newName, setNewName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L28) (1 connections)
-- [[newRollNo, setNewRollNo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L29) (1 connections)
-- [subs](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L26) (1 connections)
-- [teamCode](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L22) (1 connections)
-- [teamName](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx#L23) (1 connections)
+- [adminData.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L1) (8 connections)
+- [StudentsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L1) (7 connections)
+- [RegistrationsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L1) (6 connections)
+- [updateStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L93) (3 connections)
+- [deleteStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L108) (2 connections)
+- [handleSaveStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L41) (2 connections)
+- [handleDelete()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L30) (2 connections)
+- [handleSave()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L48) (2 connections)
+- [deleteEvent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L66) (1 connections)
+- [fetchAnnouncements()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L43) (1 connections)
+- [fetchEvents()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L24) (1 connections)
+- [fetchUsers()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L33) (1 connections)
+- [loginAdmin()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L55) (1 connections)
+- [toggleEventLock()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L78) (1 connections)
+- [[editingStudent, setEditingStudent]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L31) (1 connections)
+- [selected](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L39) (1 connections)
+- [[selectedId, setSelectedId]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L30) (1 connections)
+- [[editing, setEditing]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L26) (1 connections)
+- [[filters, setFilters]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L25) (1 connections)
+- [visible](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L28) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
+- [[Community 4]] (2 shared connections)
+- [[Community 2]] (2 shared connections)
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\AdminTeamRosterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminTeamRosterModal.tsx)
+- [C:\Project\Faces-2026\app\oauthcouncil\components\tabs\RegistrationsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx)
+- [C:\Project\Faces-2026\app\oauthcouncil\components\tabs\StudentsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx)
+- [C:\Project\Faces-2026\app\oauthcouncil\lib\adminData.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 29 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 38 (86%)
+- INFERRED: 6 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
+import { verifyOfflineDeskAuth } from '../../../../lib/auth';
 
-const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
+const RAZORPAY_KEY_ID     = process.env.RAZORPAY_KEY_ID     || '';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
 
 export async function POST(request: Request) {
   try {
+    verifyOfflineDeskAuth(request);
+
     const { rollNo, eventId, amount, currency = 'INR', eventTitle } = await request.json();
 
     if (!rollNo || !eventId || !amount) {
@@ -25,24 +28,24 @@ export async function POST(request: Request) {
     const amountInPaise = Math.round(Number(amount) * 100);
 
     const orderPayload = {
-      amount: amountInPaise,
+      amount:   amountInPaise,
       currency,
-      receipt: `offline_${rollNo}_${eventId}_${Date.now()}`,
+      receipt:  `offline_${rollNo}_${eventId}_${Date.now()}`,
       notes: {
-        roll_no: rollNo,
-        event_id: eventId,
+        roll_no:     rollNo,
+        event_id:    eventId,
         event_title: eventTitle || eventId,
-        source: 'offline_desk',
+        source:      'offline_desk',
       },
     };
 
     const credentials = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64');
 
     const response = await fetch('https://api.razorpay.com/v1/orders', {
-      method: 'POST',
+      method:  'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Basic ${credentials}`,
+        Authorization:  `Basic ${credentials}`,
       },
       body: JSON.stringify(orderPayload),
     });
@@ -55,12 +58,15 @@ export async function POST(request: Request) {
     const order = await response.json();
 
     return NextResponse.json({
-      orderId: order.id,
-      amount: order.amount,
+      orderId:  order.id,
+      amount:   order.amount,
       currency: order.currency,
-      keyId: RAZORPAY_KEY_ID,
+      keyId:    RAZORPAY_KEY_ID,
     });
   } catch (error: any) {
+    if (error.message === 'UNAUTHORIZED_DESK') {
+      return NextResponse.json({ error: 'Unauthorized: Offline desk or admin access required.' }, { status: 401 });
+    }
     return NextResponse.json(
       { error: error.message || 'Failed to create Razorpay order.' },
       { status: 500 },

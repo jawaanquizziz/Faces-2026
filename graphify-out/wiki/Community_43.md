@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [@supabase/ssr](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L12) (0 connections)
+- [node_modules](file:///C:/Project/Faces-2026/tsconfig.json#L33) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [tsconfig.json](file:///C:/Project/Faces-2026/tsconfig.json)
 
 ## Audit Trail
 

@@ -1,35 +1,35 @@
 # Community 4
 
-> 48 nodes · cohesion 0.04
+> 49 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- [react](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L19) (42 connections)
-- [InvictusAnimatedTitle.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L1) (11 connections)
-- [GuideModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L1) (6 connections)
-- [NetworkLossModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/NetworkLossModal.tsx#L1) (6 connections)
-- [AdminTabs.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L1) (4 connections)
-- [IconButton.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx#L1) (3 connections)
-- [StatusPill.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/StatusPill.tsx#L1) (3 connections)
-- [FootballKicker.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx#L1) (2 connections)
-- [LiveMobilePreview.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/LiveMobilePreview.tsx#L1) (2 connections)
-- [SoccerLoader.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SoccerLoader.tsx#L1) (2 connections)
-- [error.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx#L1) (2 connections)
-- [not-found.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/not-found.tsx#L1) (2 connections)
-- [KpiCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/KpiCard.tsx#L1) (2 connections)
-- [badge](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L126) (1 connections)
-- [isActive](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L125) (1 connections)
-- [TABS](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L18) (1 connections)
-- [EmptyState.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/EmptyState.tsx#L1) (1 connections)
-- [SectionCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/SectionCard.tsx#L1) (1 connections)
-- [GlobalError()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx#L6) (1 connections)
-- [FootballKicker()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx#L11) (1 connections)
-- [[currentStep, setCurrentStep]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L13) (1 connections)
-- [handleNext()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L19) (1 connections)
-- [handlePrev()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L27) (1 connections)
-- [router](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L12) (1 connections)
-- [totalSteps](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L17) (1 connections)
-- *... and 23 more nodes in this community*
+- [page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L1) (23 connections)
+- [page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx#L1) (12 connections)
+- [mockDb.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L1) (12 connections)
+- [SidebarDrawer.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx#L1) (5 connections)
+- [loginUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L155) (3 connections)
+- [logoutUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L196) (3 connections)
+- [registerUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L172) (3 connections)
+- [saveUserSession()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L134) (3 connections)
+- [[events, setEvents]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L63) (3 connections)
+- [handleLoginSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L81) (3 connections)
+- [handleLogout()](file:///C:/Project/Faces-2026/app/profile/page.tsx#L215) (3 connections)
+- [handleRegisterSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L114) (3 connections)
+- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L101) (3 connections)
+- [getUserSession()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L145) (2 connections)
+- [toggleEventRegistration()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L202) (2 connections)
+- [[activeTab, setActiveTab]](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx#L27) (2 connections)
+- [[copied, setCopied]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L65) (2 connections)
+- [[error, setError]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L102) (2 connections)
+- [generatePassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L65) (2 connections)
+- [handleCopyPassword()](file:///C:/Project/Faces-2026/app/profile/page.tsx#L102) (2 connections)
+- [handleFinalConfirm()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L143) (2 connections)
+- [isGoogleEmail()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L61) (2 connections)
+- [[users, setUsers]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L98) (2 connections)
+- [validatePassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L73) (2 connections)
+- [handleLogout()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx#L28) (2 connections)
+- *... and 24 more nodes in this community*
 
 ## Relationships
 
@@ -37,26 +37,17 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\FootballKicker.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\GuideModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\InvictusAnimatedTitle.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\LiveMobilePreview.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/LiveMobilePreview.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\NetworkLossModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/NetworkLossModal.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SoccerLoader.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SoccerLoader.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\error.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\not-found.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/not-found.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\AdminTabs.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\KpiCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/KpiCard.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\EmptyState.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/EmptyState.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\IconButton.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\SectionCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/SectionCard.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\StatusPill.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/StatusPill.tsx)
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [C:\Project\Faces-2026\app\oauthcouncil\events\[id]\participants\page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx)
+- [C:\Project\Faces-2026\app\oauthcouncil\page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx)
+- [C:\Project\Faces-2026\app\profile\page.tsx](file:///C:/Project/Faces-2026/app/profile/page.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\auth\page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SidebarDrawer.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\mockDb.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 122 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 119 (94%)
+- INFERRED: 8 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

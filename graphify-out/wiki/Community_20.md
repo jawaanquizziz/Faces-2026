@@ -4,11 +4,11 @@
 
 ## Key Concepts
 
-- [client.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts#L1) (4 connections)
-- [isSupabaseConfigured](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts#L6) (1 connections)
-- [supabase](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts#L14) (1 connections)
-- [supabaseAnonKey](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts#L4) (1 connections)
-- [supabaseUrl](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts#L3) (1 connections)
+- [RegistrationTable.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L1) (4 connections)
+- [detail](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L60) (1 connections)
+- [registrants](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L18) (1 connections)
+- [substitutes](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L62) (1 connections)
+- [teamNameDisplay](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L61) (1 connections)
 
 ## Relationships
 
@@ -16,7 +16,7 @@
 
 ## Source Files
 
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\supabase\client.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/client.ts)
+- [C:\Project\Faces-2026\app\oauthcouncil\components\registrations\RegistrationTable.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx)
 
 ## Audit Trail
 

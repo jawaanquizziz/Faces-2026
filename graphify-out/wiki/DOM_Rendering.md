@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [react-dom](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L20) (0 connections)
+- [@upstash/redis](file:///C:/Project/Faces-2026/package.json#L15) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
+- [package.json](file:///C:/Project/Faces-2026/package.json)
 
 ## Audit Trail
 

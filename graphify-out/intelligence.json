@@ -2,33 +2,33 @@
   "hotspots": [
     {
       "label": "OfflineDeskPage()",
-      "risk": 0.605,
+      "risk": 0.604,
       "type": "FUNCTION"
     },
     {
       "label": "react",
-      "risk": 0.404,
+      "risk": 0.386,
       "type": "UNKNOWN"
     },
     {
       "label": "getUsersFromDb()",
-      "risk": 0.349,
+      "risk": 0.346,
+      "type": "FUNCTION"
+    },
+    {
+      "label": "POST()",
+      "risk": 0.307,
       "type": "FUNCTION"
     },
     {
       "label": "lucide-react",
-      "risk": 0.299,
+      "risk": 0.291,
       "type": "UNKNOWN"
-    },
-    {
-      "label": "POST()",
-      "risk": 0.272,
-      "type": "FUNCTION"
     }
   ],
   "blast_radius": {
-    "POST()": 38,
-    "GET()": 28,
+    "POST()": 46,
+    "GET()": 31,
     "readDb()": 22,
     "lucide-react": 20,
     "writeDb()": 13
