@@ -164,7 +164,8 @@ export async function loginUser(rollNo: string, passwordEntered: string): Promis
     throw new Error(errData.error || 'Invalid credentials. Check your roll number and password!');
   }
   
-  const user = await res.json();
+  const data = await res.json();
+  const user = data.user || data;
   saveUserSession(user);
   return user;
 }
@@ -188,7 +189,8 @@ export async function registerUser(
     throw new Error(errData.error || 'Registration failed.');
   }
   
-  const user = await res.json();
+  const data = await res.json();
+  const user = data.user || data;
   saveUserSession(user);
   return user;
 }

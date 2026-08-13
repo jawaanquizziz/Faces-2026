@@ -265,53 +265,77 @@ export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password 
   return sendMail({ from: emailFrom, to, subject, html, text });
 }
 
-// ─── Login Notification Email ─────────────────────────────────────────────────
+// ─── Registered Events Summary Email ──────────────────────────────────────────
+
+export interface RegisteredEventDetailItem {
+  id: string;
+  title: string;
+  category: string;
+  day?: number;
+  date?: string;
+  time?: string;
+  venue?: string;
+  teamName?: string;
+  teamCode?: string;
+  status?: string;
+  paymentStatus?: string;
+}
+
+export interface RegisteredEventsEmailParams {
+  to: string;
+  fullName: string;
+  rollNo: string;
+  branch: string;
+  eventsList: RegisteredEventDetailItem[];
+}
 
 /**
- * Sends a login notification email after successful login.
+ * Sends a summary of all events registered by a student.
  */
-export async function sendLoginNotificationEmail({ to, fullName, rollNo, loginTime, loginIp }: LoginAlertEmailParams): Promise<boolean> {
+export async function sendRegisteredEventsEmail({ to, fullName, rollNo, branch, eventsList }: RegisteredEventsEmailParams): Promise<boolean> {
   const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 INVICTUS <noreply@faces2026.com>';
-  const subject = `FACES 2026 INVICTUS – Login Alert (${rollNo})`;
+  const subject = `FACES 2026 INVICTUS – Your Registered Events Summary (${rollNo})`;
+
+  const eventsHtml = eventsList.length > 0
+    ? eventsList.map((e, idx) => `
+        <div style="background-color:#12141c;border:1px solid rgba(233,156,5,0.3);border-radius:12px;padding:16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:15px;font-weight:700;color:#ffffff;">${idx + 1}. ${e.title}</span>
+            <span style="font-size:11px;font-weight:700;color:#E99C05;text-transform:uppercase;background:rgba(233,156,5,0.15);padding:2px 8px;border-radius:6px;">${e.category}</span>
+          </div>
+          <table width="100%" border="0" cellspacing="0" cellpadding="4" style="font-size:12px;color:#a1a1aa;">
+            ${e.date ? `<tr><td width="30%" style="color:#71717a;">Date & Time:</td><td style="color:#ffffff;font-weight:600;">${e.date} ${e.time ? `(${e.time})` : ''}</td></tr>` : ''}
+            ${e.venue ? `<tr><td style="color:#71717a;">Venue:</td><td style="color:#ffffff;font-weight:600;">${e.venue}</td></tr>` : ''}
+            ${e.teamName ? `<tr><td style="color:#71717a;">Team:</td><td style="color:#E99C05;font-weight:700;">${e.teamName} ${e.teamCode ? `(Code: ${e.teamCode})` : ''}</td></tr>` : ''}
+            ${e.status ? `<tr><td style="color:#71717a;">Status:</td><td style="color:#10b981;font-weight:700;text-transform:uppercase;">${e.status.replace('_', ' ')}</td></tr>` : ''}
+          </table>
+        </div>
+      `).join('')
+    : `<div style="padding:20px;text-align:center;color:#71717a;font-size:13px;background-color:#12141c;border-radius:12px;border:1px dashed #27272a;">You have not registered for any events yet. Visit the portal to explore and register!</div>`;
 
   const html = emailShell(`
     <p class="body-heading" style="font-size:18px;margin:0 0 4px 0;font-weight:700;">
       Hello, <span style="color:#E99C05;">${fullName}</span>
     </p>
     <p class="body-text" style="font-size:14px;line-height:1.7;margin:12px 0 0 0;">
-      A successful login was recorded on your <strong>FACES 2026 INVICTUS</strong> account.
+      Here is your official <strong>FACES 2026 INVICTUS</strong> registered events pass & schedule:
     </p>
 
-    <div class="cred-bg" style="border-radius:12px;padding:4px;margin:20px 0;border:1px solid;" class="cred-border">
-      <table width="100%" border="0" cellspacing="0" cellpadding="0">
-        <tr>
-          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Name</td>
-          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${fullName}</td>
-        </tr>
-        <tr>
-          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Roll Number</td>
-          <td class="cred-highlight" style="font-size:14px;font-weight:700;padding:8px 12px;color:#b45309;">${rollNo}</td>
-        </tr>
-        <tr>
-          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Login Time</td>
-          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${loginTime}</td>
-        </tr>
-        ${loginIp ? `
-        <tr>
-          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">IP Address</td>
-          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${loginIp}</td>
-        </tr>` : ''}
-      </table>
+    <div style="margin:20px 0;">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#71717a;margin-bottom:10px;">
+        Student Details: ${fullName} (${rollNo} • ${branch.toUpperCase()})
+      </div>
+      ${eventsHtml}
     </div>
 
-    <div class="alert-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="alert-border">
-      <p class="alert-text" style="font-size:13px;margin:0;line-height:1.6;font-weight:600;">
-        If this was not you, please change your password immediately by contacting the festival desk.
+    <div class="tip-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="tip-border">
+      <p class="tip-text" style="font-size:13px;margin:0;line-height:1.6;">
+        <strong style="color:#E99C05;">Important:</strong> Please present your Roll Number (<strong>${rollNo}</strong>) or this email at the event venue before reporting time.
       </p>
     </div>
   `);
 
-  const text = `Hello ${fullName},\n\nA login was recorded on your FACES 2026 INVICTUS account.\n\nName: ${fullName}\nRoll Number: ${rollNo}\nLogin Time: ${loginTime}${loginIp ? `\nIP Address: ${loginIp}` : ''}\n\nIf this was not you, contact the festival desk immediately.\n\n— FACES 2026 INVICTUS Team`;
+  const text = `Hello ${fullName},\n\nYour FACES 2026 INVICTUS Registered Events Summary:\n\nStudent: ${fullName} (${rollNo})\nTotal Events: ${eventsList.length}\n\n${eventsList.map((e, i) => `${i + 1}. ${e.title} (${e.category}) - Venue: ${e.venue || 'TBA'}`).join('\n')}\n\n— FACES 2026 INVICTUS Team`;
 
   return sendMail({ from: emailFrom, to, subject, html, text });
 }

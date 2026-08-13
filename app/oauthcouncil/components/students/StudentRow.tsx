@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Pencil, Eye, EyeOff, Trash2, Download } from 'lucide-react';
+import { Pencil, Eye, EyeOff, Trash2, Key, Ticket, Loader2 } from 'lucide-react';
 import IconButton from '../shared/IconButton';
 import type { UserSession } from '../../lib/adminTypes';
 
@@ -11,13 +11,32 @@ interface StudentRowProps {
   onDelete: (student: UserSession) => void;
 }
 
-/** One row in the Students tab table. Manages its own password visibility. */
+/** One row in the Students tab table. Manages its own password visibility & email triggers. */
 export default function StudentRow({
   student,
   onEdit,
   onDelete,
 }: StudentRowProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const [sendingType, setSendingType] = useState<'credentials' | 'registered_events' | null>(null);
+
+  const handleSendEmail = async (type: 'credentials' | 'registered_events') => {
+    setSendingType(type);
+    try {
+      const res = await fetch('/api/admin/users/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rollNo: student.rollNo, emailType: type }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send email.');
+      alert(`✅ ${data.message}`);
+    } catch (err: any) {
+      alert(`❌ ${err.message || 'Failed to send email.'}`);
+    } finally {
+      setSendingType(null);
+    }
+  };
 
   return (
     <tr className="transition-colors hover:bg-white/[0.02]">
@@ -70,7 +89,25 @@ export default function StudentRow({
         {student.registeredEvents?.length ?? 0}
       </td>
       <td className="px-4 py-3 text-right">
-        <div className="inline-flex gap-1.5">
+        <div className="inline-flex gap-1.5 items-center">
+          <IconButton
+            icon={sendingType === 'credentials' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Key className="h-3 w-3" />}
+            label="Creds Mail"
+            tone="gold"
+            onClick={() => handleSendEmail('credentials')}
+            disabled={!!sendingType}
+            title="Send Login Credentials Email"
+            ariaLabel={`Send credentials email to ${student.fullName}`}
+          />
+          <IconButton
+            icon={sendingType === 'registered_events' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Ticket className="h-3 w-3" />}
+            label="Events Mail"
+            tone="sky"
+            onClick={() => handleSendEmail('registered_events')}
+            disabled={!!sendingType}
+            title="Send Registered Events Summary Email"
+            ariaLabel={`Send registered events email to ${student.fullName}`}
+          />
           <IconButton
             icon={<Pencil className="h-3 w-3" />}
             label="Edit"

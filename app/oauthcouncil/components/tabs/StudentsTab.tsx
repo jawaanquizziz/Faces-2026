@@ -36,7 +36,7 @@ export default function StudentsTab({ users, onRefresh }: StudentsTabProps) {
       return;
     }
     try {
-      await deleteStudent(student.email);
+      await deleteStudent(student.email, student.rollNo);
       onRefresh();
     } catch (err) {
       window.alert(

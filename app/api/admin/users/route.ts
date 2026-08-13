@@ -58,12 +58,13 @@ export async function DELETE(request: Request) {
     verifyAdminAuth(request);
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email');
+    const rollNo = searchParams.get('rollNo');
 
-    if (!email) {
-      return NextResponse.json({ error: 'Student email is required for deletion.' }, { status: 400 });
+    if (!email && !rollNo) {
+      return NextResponse.json({ error: 'Student email or roll number is required for deletion.' }, { status: 400 });
     }
 
-    await deleteUserFromDb(email);
+    await deleteUserFromDb(email || '', rollNo || undefined);
     return NextResponse.json({ success: true, message: 'Student account deleted successfully from database.' });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED_ADMIN') {

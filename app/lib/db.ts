@@ -535,17 +535,29 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
   await invalidateCache('cache:users:all');
 }
 
-export async function deleteUserFromDb(email: string): Promise<void> {
-  const emailLower = email.toLowerCase();
+export async function deleteUserFromDb(email: string, rollNo?: string): Promise<void> {
+  const emailLower = (email || '').trim().toLowerCase();
+  const rollUpper = (rollNo || '').trim().toUpperCase();
+
   const db = readDb();
-  db.users = (db.users || []).filter(u => u.email.toLowerCase() !== emailLower);
+  db.users = (db.users || []).filter(u => {
+    const matchEmail = Boolean(emailLower && u.email?.toLowerCase() === emailLower);
+    const matchRoll  = Boolean(rollUpper && u.rollNo?.toUpperCase() === rollUpper);
+    return !(matchEmail || matchRoll);
+  });
   writeDb(db);
 
   if (isSupabaseConfigured) {
     try {
-      await supabaseAdmin.from('profiles').delete().eq('email', emailLower);
-      await supabaseAdmin.from('login_registrations').delete().eq('email', emailLower);
-      await supabaseAdmin.from('event_registrations').delete().eq('user_email', emailLower);
+      if (emailLower) {
+        await supabaseAdmin.from('profiles').delete().ilike('email', emailLower);
+        await supabaseAdmin.from('login_registrations').delete().ilike('email', emailLower);
+        await supabaseAdmin.from('event_registrations').delete().ilike('user_email', emailLower);
+      }
+      if (rollUpper) {
+        await supabaseAdmin.from('profiles').delete().ilike('roll_no', rollUpper);
+        await supabaseAdmin.from('login_registrations').delete().ilike('roll_no', rollUpper);
+      }
     } catch (err) {
       console.error('Failed to delete user from Supabase:', err);
     }

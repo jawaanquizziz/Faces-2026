@@ -102,6 +102,58 @@ export default function EditStudentModal({
           </div>
         )}
 
+        {/* Quick Email Trigger Actions */}
+        {student && (
+          <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-2">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              ⚡ Admin Email Actions
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/admin/users/send-email', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ rollNo: student.rollNo, emailType: 'credentials' }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed');
+                    alert(`✅ ${data.message}`);
+                  } catch (err: any) {
+                    alert(`❌ ${err.message}`);
+                  }
+                }}
+                className="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/20 text-amber-200 text-xs font-bold hover:bg-amber-500/30 transition-colors"
+              >
+                🔑 Send Credentials Email
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await fetch('/api/admin/users/send-email', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ rollNo: student.rollNo, emailType: 'registered_events' }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed');
+                    alert(`✅ ${data.message}`);
+                  } catch (err: any) {
+                    alert(`❌ ${err.message}`);
+                  }
+                }}
+                className="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/20 text-sky-200 text-xs font-bold hover:bg-sky-500/30 transition-colors"
+              >
+                🎟️ Send Registered Events Email
+              </button>
+            </div>
+          </div>
+        )}
+
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-300">
             Google email

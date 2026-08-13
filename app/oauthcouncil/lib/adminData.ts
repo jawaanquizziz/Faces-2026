@@ -104,12 +104,13 @@ export async function updateStudent(
   }
 }
 
-/** Permanently delete a student from Supabase + local JSON. */
-export async function deleteStudent(email: string): Promise<void> {
-  const res = await fetch(
-    `/api/admin/users?email=${encodeURIComponent(email)}`,
-    { method: 'DELETE' },
-  );
+/** Permanently delete a student from Supabase + local JSON by email or rollNo. */
+export async function deleteStudent(email: string, rollNo?: string): Promise<void> {
+  const query = rollNo
+    ? `email=${encodeURIComponent(email || '')}&rollNo=${encodeURIComponent(rollNo)}`
+    : `email=${encodeURIComponent(email || '')}`;
+
+  const res = await fetch(`/api/admin/users?${query}`, { method: 'DELETE' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || 'Failed to delete student.');
