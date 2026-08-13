@@ -285,7 +285,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         teamName: !isSolo ? effectiveTeamName : undefined,
         status: 'confirmed',
         paymentMethod: chosenMethod,
-        paymentStatus: chosenMethod === 'offline' ? 'pending' : 'pending',
+        paymentStatus: chosenMethod === 'offline' ? 'pending_members' : 'ready_for_payment',
         teammates: !isSolo && registrationMode === 'create_team' ? validMainTeammates : undefined,
         substitutes: !isSolo && registrationMode === 'create_team' ? validSubstitutes : undefined
       };
@@ -320,7 +320,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         }
         setRegistrationSuccess(true);
 
-        if (chosenMethod === 'online' && event.price > 0) {
+        if (chosenMethod === 'online' && (event.price ?? 0) > 0) {
           setRazorpayOpen(true);
         }
       }

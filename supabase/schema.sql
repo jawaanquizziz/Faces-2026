@@ -3,7 +3,22 @@
 -- Run this script in your Supabase SQL Editor (https://app.supabase.com)
 -- ====================================================================
 
--- 1. EXTENSIONS
+-- 1. DEFINE ROLES IF NOT EXISTS
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'anon') THEN
+    CREATE ROLE anon;
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'authenticated') THEN
+    CREATE ROLE authenticated;
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'service_role') THEN
+    CREATE ROLE service_role;
+  END IF;
+END
+$$;
+
+-- 2. EXTENSIONS
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- 2. PROFILES TABLE (STUDENTS / USERS / ADMINS)

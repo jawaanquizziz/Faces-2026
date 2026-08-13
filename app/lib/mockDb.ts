@@ -13,6 +13,7 @@ export interface EventRegistrationDetail {
   isLeader?: boolean;
   status?: 'pending_acceptance' | 'confirmed';
   paymentStatus?: 'pending_members' | 'ready_for_payment' | 'paid';
+  paymentMethod?: string;
   teammates?: Teammate[];
   substitutes?: Teammate[];
 }

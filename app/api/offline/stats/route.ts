@@ -5,7 +5,7 @@ export async function GET() {
   try {
     const [users, events] = await Promise.all([getUsersFromDb(), getEventsFromDb()]);
 
-    const priceMap: Record<string, number> = {};
+    const priceMap: Record<string, number | undefined> = {};
     const eventStatsMap: Record<string, {
       id: string;
       title: string;
@@ -21,7 +21,7 @@ export async function GET() {
       eventStatsMap[e.id] = {
         id: e.id,
         title: e.title,
-        price: e.price,
+        price: e.price ?? 0,
         paidCount: 0,
         cashCollected: 0,
         pendingCount: 0,

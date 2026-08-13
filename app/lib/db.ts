@@ -4,6 +4,11 @@ import { EventItem, UserSession, Announcement, TeamItem } from './mockDb';
 import { supabaseAdmin, isSupabaseConfigured } from './supabase/admin';
 import { getCache, setCache, invalidateCache } from './redis';
 
+// Utility to sanitize inputs and prevent injection attacks
+export function sanitizeInput(input: string): string {
+  return input.replace(/[^a-zA-Z0-9_-]/g, '').trim();
+}
+
 const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
 
 export interface DbData {
@@ -240,9 +245,6 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
         error = fallback.error;
       }
 
-      if (error) {
-        console.error('Supabase saveEventToDb error:', error);
-      }
     } catch (err) {
       console.error('Failed to sync event to Supabase:', err);
     }
@@ -443,6 +445,14 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
   }
   return finalUsers;
 }
+
+// Fetch a single user profile by roll number
+export async function getUserProfileFromDb(rollNo: string): Promise<UserSession | undefined> {
+  const users = await getUsersFromDb();
+  const rollUpper = rollNo.trim().toUpperCase();
+  return users.find(u => u.rollNo?.toUpperCase() === rollUpper);
+}
+
 
 export async function saveUserToDb(user: UserSession): Promise<void> {
   const db = readDb();
@@ -841,3 +851,24 @@ export async function savePaymentSettingsToDb(newSettings: {
   await invalidateCache(cacheKey);
 }
 
+// ----------------------------------------------------------
+// 6. PAYMENT STATUS SYNC TO SUPABASE
+// ----------------------------------------------------------
+export async function updateEventPaymentInSupabase(params: { eventId: string; rollNo: string; razorpayPaymentId: string; status?: string }): Promise<void> {
+  const { eventId, rollNo, razorpayPaymentId, status = 'paid' } = params;
+  if (!isSupabaseConfigured) return;
+  try {
+    const { error } = await supabaseAdmin
+      .from('event_registrations')
+      .update({ status, razorpay_payment_id: razorpayPaymentId })
+      .eq('event_id', eventId)
+      .eq('roll_no', rollNo);
+    if (error) {
+      console.error('Failed to sync payment status to Supabase:', error);
+      throw new Error(error.message);
+    }
+  } catch (err) {
+    console.error('Error updating payment status in Supabase:', err);
+    throw err;
+  }
+}
