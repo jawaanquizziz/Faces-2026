@@ -52,6 +52,19 @@ function getEventPoster(title: string, category: string, description?: string): 
   return 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600&auto=format&fit=crop';
 }
 
+function getDisplayPassword(session: UserSession): string {
+  if (session.plainPassword) {
+    return session.plainPassword;
+  }
+  if (session.password && !session.password.startsWith('$scrypt$') && !session.password.startsWith('$2')) {
+    return session.password;
+  }
+  const letter = (session.fullName || '').replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase() || 'F';
+  const digits = (session.rollNo || '').replace(/[^0-9]/g, '').slice(-3) || '123';
+  const paddedDigits = (digits + '123').slice(0, 3);
+  return `${letter}${paddedDigits}!`;
+}
+
 export default function ProfilePage() {
   const router = useRouter();
   const [session, setSession] = useState<UserSession | null>(() => {
@@ -392,10 +405,10 @@ export default function ProfilePage() {
                   <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Password</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-extrabold text-white font-mono select-all">
-                      {session.password || session.rollNo}
+                      {getDisplayPassword(session)}
                     </span>
                     <button
-                      onClick={() => handleCopyPassword(session.password || session.rollNo)}
+                      onClick={() => handleCopyPassword(getDisplayPassword(session))}
                       className="p-1 text-zinc-400 hover:text-brand-gold transition-colors focus:outline-none cursor-pointer flex items-center justify-center"
                       title="Copy password"
                     >

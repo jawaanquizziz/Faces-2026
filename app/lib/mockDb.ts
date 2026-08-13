@@ -65,6 +65,7 @@ export interface UserSession {
   branch: string;
   email: string;
   password?: string;
+  plainPassword?: string;
   phoneNo?: string;
   registeredEvents: string[];
   registrationDetails?: Record<string, EventRegistrationDetail>; // maps eventId -> registration data
@@ -214,7 +215,8 @@ export async function loginUser(rollNo: string, passwordEntered: string): Promis
   }
   
   const data = await res.json();
-  const user = data.user || data;
+  const user: UserSession = data.user || data;
+  user.plainPassword = passwordEntered;
   saveUserSession(user);
   return user;
 }
@@ -239,7 +241,8 @@ export async function registerUser(
   }
   
   const data = await res.json();
-  const user = data.user || data;
+  const user: UserSession = data.user || data;
+  user.plainPassword = passwordGenerated;
   saveUserSession(user);
   return user;
 }
