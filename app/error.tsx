@@ -27,8 +27,14 @@ export default function GlobalError({
             Something Went Wrong
           </h1>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            An unexpected error occurred while loading this page. Our team has been notified.
+            An unexpected error occurred while loading this page.
           </p>
+          {error?.message && (
+            <div className="mt-3 p-3 bg-red-950/60 border border-red-900/50 rounded-xl text-red-300 text-[11px] font-mono text-left break-words overflow-x-auto">
+              <span className="font-bold block text-red-400 mb-1">Details:</span>
+              {error.message}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">

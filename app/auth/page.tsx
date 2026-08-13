@@ -92,11 +92,6 @@ export default function AuthPage() {
       return;
     }
 
-    if (!validatePassword(password)) {
-      setError('Password must be at least 5 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.');
-      return;
-    }
-
     try {
       setLoaderMessage('Verifying credentials...');
       setLoading(true);
