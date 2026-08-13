@@ -192,18 +192,19 @@ export default function ProfilePage() {
 
     const loadData = async () => {
       try {
-        const [eventsData, usersRes] = await Promise.all([
-          getEvents(),
-          fetch('/api/admin/users').then(r => r.ok ? r.json() : [])
-        ]);
+        const eventsData = await getEvents();
         setEvents(eventsData || []);
-        if (Array.isArray(usersRes)) {
-          setAllUsers(usersRes);
-          const updatedCurrent = usersRes.find((u: any) => u.email.toLowerCase() === activeSession.email.toLowerCase());
-          if (updatedCurrent) {
-            setSession(updatedCurrent);
-            sessionStorage.setItem('faces_session', JSON.stringify(updatedCurrent));
-          }
+
+        if (activeSession?.rollNo) {
+          fetch(`/api/profile?rollNo=${encodeURIComponent(activeSession.rollNo)}`)
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              if (data?.success && data?.profile) {
+                setSession(data.profile);
+                sessionStorage.setItem('faces_session', JSON.stringify(data.profile));
+              }
+            })
+            .catch(() => {});
         }
       } catch (err) {
         console.error(err);

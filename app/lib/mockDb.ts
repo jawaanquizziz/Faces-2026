@@ -121,14 +121,48 @@ export const FOOTBALL_BRACKET: MatchBracket[] = [
 ];
 
 const isClient = typeof window !== 'undefined';
+let cachedEventsInMemory: EventItem[] | null = null;
 
 export async function getEvents(): Promise<EventItem[]> {
   if (!isClient) return INITIAL_EVENTS;
-  const res = await fetch('/api/events');
-  if (!res.ok) {
-    throw new Error('Failed to fetch events from backend database.');
+  if (cachedEventsInMemory && cachedEventsInMemory.length > 0) {
+    return cachedEventsInMemory;
   }
-  return res.json();
+
+  try {
+    const saved = sessionStorage.getItem('faces_events_cache');
+    if (saved) {
+      cachedEventsInMemory = JSON.parse(saved);
+      fetch('/api/events')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            cachedEventsInMemory = data;
+            sessionStorage.setItem('faces_events_cache', JSON.stringify(data));
+          }
+        })
+        .catch(() => {});
+      return cachedEventsInMemory!;
+    }
+  } catch {}
+
+  try {
+    const res = await fetch('/api/events');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        cachedEventsInMemory = data;
+        try {
+          sessionStorage.setItem('faces_events_cache', JSON.stringify(data));
+        } catch {}
+        return data;
+      }
+    }
+  } catch (e) {
+    console.warn('Failed to fetch events from API:', e);
+  }
+
+  return INITIAL_EVENTS;
 }
 
 export function saveUserSession(user: UserSession): void {
