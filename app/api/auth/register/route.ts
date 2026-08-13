@@ -69,14 +69,18 @@ export async function POST(request: Request) {
     await saveUserToDb(newUser);
     await saveToLoginRegistrations(newUser, 'registration');
 
-    // Trigger sending welcome credentials email with raw password before return
-    sendWelcomeEmail({
-      to: newUser.email,
-      fullName: newUser.fullName,
-      rollNo: newUser.rollNo,
-      branch: newUser.branch,
-      password: password
-    }).catch(err => console.error('Failed sending welcome email in background:', err));
+    // Send welcome credentials email IMMEDIATELY (await — must arrive before response)
+    try {
+      await sendWelcomeEmail({
+        to: newUser.email,
+        fullName: newUser.fullName,
+        rollNo: newUser.rollNo,
+        branch: newUser.branch,
+        password: password
+      });
+    } catch (emailErr) {
+      console.error('[Register] Welcome email failed:', emailErr);
+    }
 
     const token = signToken(
       { rollNo: newUser.rollNo, email: newUser.email },

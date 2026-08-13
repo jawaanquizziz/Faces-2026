@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 import { verifyPassword, hashPassword, signToken, JWT_SECRET, USER_TOKEN_TTL_SECONDS } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
-import { sendLoginNotificationEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -51,15 +50,6 @@ export async function POST(request: Request) {
     user.lastLoginAt = new Date().toISOString();
     await saveUserToDb(user);
     await saveToLoginRegistrations(user, 'login');
-
-    // Fire login notification email in background (non-blocking)
-    sendLoginNotificationEmail({
-      to:        user.email,
-      fullName:  user.fullName,
-      rollNo:    user.rollNo,
-      loginTime: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }),
-      loginIp:   getClientIp(request),
-    }).catch((err) => console.error('[Login Email] Failed:', err));
 
     // Issue a signed JWT (HttpOnly cookie — not exposed in response body)
     const token = signToken(
