@@ -144,13 +144,19 @@ export default function EditStudentModal({
             <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-300">
               Branch
             </label>
-            <input
-              type="text"
+            <select
               value={branch}
-              onChange={e => setBranch(e.target.value.toUpperCase())}
+              onChange={e => setBranch(e.target.value)}
               required
-              className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0a0b10] px-3 py-2 font-bold uppercase text-white focus:border-[#E99C05]/60 focus:outline-none focus:ring-2 focus:ring-[#E99C05]/30"
-            />
+              className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0a0b10] px-3 py-2 font-bold uppercase text-white focus:border-[#E99C05]/60 focus:outline-none focus:ring-2 focus:ring-[#E99C05]/30 cursor-pointer"
+            >
+              <option value="" disabled className="bg-zinc-950 text-zinc-500">Select Branch</option>
+              <option value="CSE/IT" className="bg-zinc-950 text-white">CSE/IT</option>
+              <option value="COMPS" className="bg-zinc-950 text-white">COMPS</option>
+              <option value="EXTC" className="bg-zinc-950 text-white">EXTC</option>
+              <option value="ELEC" className="bg-zinc-950 text-white">ELEC</option>
+              <option value="MECH" className="bg-zinc-950 text-white">MECH</option>
+            </select>
           </div>
         </div>
 
@@ -163,7 +169,7 @@ export default function EditStudentModal({
               type="text"
               value={phoneNo}
               onChange={e => setPhoneNo(e.target.value)}
-              placeholder="9876543210"
+              placeholder="XXXXXXXXXX"
               className="mt-1 w-full rounded-lg border border-white/[0.08] bg-[#0a0b10] px-3 py-2 font-mono font-bold text-emerald-300 focus:border-[#E99C05]/60 focus:outline-none focus:ring-2 focus:ring-[#E99C05]/30"
             />
           </div>

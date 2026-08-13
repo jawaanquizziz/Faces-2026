@@ -15,7 +15,7 @@
       "description": "",
       "rules": [],
       "price": 1600,
-      "isLocked": false,
+      "isLocked": true,
       "maxTeamSize": 5,
       "maxSubstitutes": 0
     },
@@ -58,17 +58,14 @@
         "Rohan Das, Priya Sen"
       ],
       "maxParticipants": 8,
-      "registeredCount": 0,
+      "registeredCount": 1,
       "description": "Standard table tennis doubles tournament.",
       "rules": [
         "Matches will be best of 3 games",
         "Standard ITTF rules apply"
       ],
       "price": 300,
-      "isLocked": false,
-      "maxTeamSize": 2,
-      "maxSubstitutes": 0,
-      "timeSlots": []
+      "isLocked": false
     },
     {
       "id": "s-5asidefutsalcup-5128",
@@ -95,6 +92,23 @@
       "maxTeamSize": 5,
       "maxSubstitutes": 2,
       "timeSlots": []
+    },
+    {
+      "id": "s-soloonly-6876",
+      "title": "solo only",
+      "category": "sports",
+      "day": 2,
+      "type": "solo",
+      "date": "Day 2 - Aug 20",
+      "time": "8:30 am - 02:00 pm",
+      "venue": "Agnels’s Basketball Court",
+      "coordinators": [],
+      "maxParticipants": 1,
+      "registeredCount": 0,
+      "description": "",
+      "rules": [],
+      "price": 30,
+      "isLocked": false
     }
   ],
   "users": [
@@ -115,9 +129,17 @@
       "email": "test1@gmail.com",
       "phoneNo": "",
       "password": "T679!",
-      "registeredEvents": [],
-      "registrationDetails": {},
-      "lastLoginAt": "2026-08-08T22:12:03.191+00:00"
+      "registeredEvents": [
+        "s-soloonly-6876"
+      ],
+      "registrationDetails": {
+        "s-soloonly-6876": {
+          "phoneNo": "9004845382",
+          "status": "confirmed",
+          "paymentStatus": "paid"
+        }
+      },
+      "lastLoginAt": "2026-08-10T15:10:25.386Z"
     },
     {
       "fullName": "test 2",
@@ -140,8 +162,110 @@
       "registeredEvents": [],
       "registrationDetails": {},
       "lastLoginAt": "2026-08-09T15:16:33.017Z"
+    },
+    {
+      "fullName": "Test ",
+      "rollNo": "1234556",
+      "branch": "CSE/IT",
+      "email": "gduudbehdyduej@gmail.com",
+      "phoneNo": "",
+      "password": "T556!",
+      "registeredEvents": [
+        "s-tabletennisduoclash-5071"
+      ],
+      "registrationDetails": {
+        "s-tabletennisduoclash-5071": {
+          "status": "pending_acceptance",
+          "phoneNo": "47530842866",
+          "isLeader": true,
+          "teamCode": "62281",
+          "teamName": "CSE/IT",
+          "teammates": [
+            {
+              "name": "Abcd",
+              "email": "test22@gmail.com",
+              "branch": "CSE/IT",
+              "rollNo": "900394"
+            }
+          ],
+          "substitutes": [],
+          "paymentStatus": "paid",
+          "paymentMethod": "offline",
+          "paidAt": "2026-08-12T11:07:07.000Z"
+        }
+      }
+    },
+    {
+      "fullName": "Abcd",
+      "rollNo": "900394",
+      "branch": "CSE/IT",
+      "email": "test22@gmail.com",
+      "phoneNo": "",
+      "password": "A394!",
+      "registeredEvents": [
+        "s-tabletennisduoclash-5071"
+      ],
+      "registrationDetails": {
+        "s-tabletennisduoclash-5071": {
+          "status": "pending_acceptance",
+          "phoneNo": "",
+          "isLeader": false,
+          "teamCode": "62281",
+          "teamName": "CSE/IT",
+          "teammates": [],
+          "paymentStatus": "paid",
+          "paymentMethod": "offline",
+          "paidAt": "2026-08-12T11:07:07.000Z"
+        }
+      }
+    },
+    {
+      "fullName": "Aiden Rodrigues ",
+      "rollNo": "1288376",
+      "branch": "CSE/IT",
+      "email": "beeb@gmail.com",
+      "password": "A376!",
+      "registeredEvents": [],
+      "registrationDetails": {}
+    },
+    {
+      "fullName": "Swayam",
+      "rollNo": "1024239",
+      "branch": "COMPS",
+      "email": "swayam.ruparel@gmail.com",
+      "phoneNo": "+919987390552",
+      "password": "S239!",
+      "registeredEvents": [],
+      "registrationDetails": {}
     }
   ],
   "announcements": [],
-  "teams": []
+  "teams": [
+    {
+      "teamCode": "62281",
+      "teamName": "CSE/IT",
+      "eventId": "s-tabletennisduoclash-5071",
+      "leaderEmail": "gduudbehdyduej@gmail.com",
+      "leaderPhone": "47530842866",
+      "paymentStatus": "paid",
+      "members": [
+        {
+          "name": "Test ",
+          "email": "gduudbehdyduej@gmail.com",
+          "rollNo": "1234556"
+        },
+        {
+          "name": "Abcd",
+          "email": "test22@gmail.com",
+          "branch": "CSE/IT",
+          "rollNo": "900394"
+        }
+      ],
+      "substitutes": [],
+      "createdAt": "2026-08-10T12:07:45.532+00:00"
+    }
+  ],
+  "settings": {
+    "offlinePassword": "OFFLINE2026"
+  }
 }

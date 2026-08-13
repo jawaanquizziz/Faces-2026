@@ -65,9 +65,23 @@ export default function ProfilePage() {
   const [copied, setCopied] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [receiptData, setReceiptData] = useState<any>(null);
+  const [showOfflineModal, setShowOfflineModal] = useState(false);
+  const [offlineModalData, setOfflineModalData] = useState<any>(null);
 
   const [avatarUrl, setAvatarUrl] = useState<string>('');
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
+  const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/settings/payment')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setEnableOnlinePayment(Boolean(data.enableOnlinePayment));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const PRESET_AVATARS = [
     { name: 'Adventurer', url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=adventurer' },
@@ -434,32 +448,30 @@ export default function ProfilePage() {
                   const joinedCount = detail?.teammates ? detail.teammates.length + 1 : 1;
                   const posterUrl = getEventPoster(event.title, event.category, event.description);
 
+                  const teamMembers = teamCode 
+                    ? allUsers.filter(u => u.registrationDetails?.[event.id]?.teamCode === teamCode)
+                    : [];
+                  const leader = teamMembers.find(u => u.registrationDetails?.[event.id]?.isLeader === true);
+                  const totalJoined = event.type === 'solo' ? 1 : (teamMembers.length || joinedCount);
+                  const isTeamComplete = event.type === 'solo' || totalJoined >= reqTeamSize;
+
                   return (
                     <div
                       key={event.id}
                       className="group rounded-3xl bg-[#0c0e17] border-2 border-zinc-800/90 hover:border-brand-gold/50 transition-all shadow-xl relative overflow-hidden flex flex-col justify-between"
                     >
                       <div>
-                        {/* Poster Image Section with ambient overlay */}
-                        <div className="relative h-40 w-full overflow-hidden">
-                          <img 
-                            src={posterUrl} 
-                            alt={event.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0e17] via-[#0c0e17]/30 to-transparent" />
-                          
-                          {/* Floating Category/Type badge */}
-                          <span className={`absolute top-4 left-4 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                        {/* Clean Header Bar without stock image */}
+                        <div className="p-4.5 pb-2 flex items-center justify-between">
+                          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
                             event.category === 'sports'
-                              ? 'bg-emerald-500/80 text-white border border-emerald-400/40 backdrop-blur-sm'
-                              : 'bg-amber-500/80 text-black border border-amber-400/40 backdrop-blur-sm'
+                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                           }`}>
                             {event.category} • {event.type === 'solo' ? 'Solo' : `${reqTeamSize} Player`}
                           </span>
 
-                          {/* Floating Price badge */}
-                          <span className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm text-brand-gold px-3 py-1 rounded-xl text-xs font-black font-mono border border-zinc-800">
+                          <span className="bg-black/70 text-brand-gold px-3 py-1 rounded-xl text-xs font-black font-mono border border-zinc-800">
                             ₹{event.price || 150}
                           </span>
                         </div>
@@ -534,79 +546,67 @@ export default function ProfilePage() {
 
                           {/* Roster Progress Bar & Team Members Breakdown */}
                           {event.type !== 'solo' && (
-                            (() => {
-                              const teamMembers = allUsers.filter(u => 
-                                u.registrationDetails?.[event.id]?.teamCode === teamCode
-                              );
-                              const leader = teamMembers.find(u => 
-                                u.registrationDetails?.[event.id]?.isLeader === true
-                              );
-                              const totalJoined = teamMembers.length || joinedCount;
+                            <div className="pt-2 border-t border-zinc-900 space-y-2 relative z-10">
+                              <div className="space-y-1">
+                                <div className="flex justify-between items-center text-[10px] font-bold font-mono">
+                                  <span className="text-zinc-400 uppercase">Team Roster ({totalJoined}/{reqTeamSize})</span>
+                                  <span className={isTeamComplete ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
+                                    {isTeamComplete ? 'Ready' : `${reqTeamSize - totalJoined} Slots Left`}
+                                  </span>
+                                </div>
+                                <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden border border-zinc-800">
+                                  <div
+                                    className={`h-full transition-all duration-500 ${isTeamComplete ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                                    style={{ width: `${Math.min(100, (totalJoined / reqTeamSize) * 100)}%` }}
+                                  />
+                                </div>
+                              </div>
 
-                              return (
-                                <div className="pt-2 border-t border-zinc-900 space-y-2 relative z-10">
-                                  <div className="space-y-1">
-                                    <div className="flex justify-between items-center text-[10px] font-bold font-mono">
-                                      <span className="text-zinc-400 uppercase">Team Roster ({totalJoined}/{reqTeamSize})</span>
-                                      <span className={totalJoined >= reqTeamSize ? 'text-emerald-400 font-black' : 'text-amber-400 font-black'}>
-                                        {totalJoined >= reqTeamSize ? 'Ready' : `${reqTeamSize - totalJoined} Slots`}
+                              {/* Roster Members List */}
+                              <div className="bg-[#141724]/70 border border-zinc-800/80 p-2 rounded-2xl space-y-1">
+                                {teamMembers.map((tm: any, idx: number) => {
+                                  const isLeaderMember = leader ? tm.email.toLowerCase() === leader.email.toLowerCase() : tm.email.toLowerCase() === session.email.toLowerCase() && isLeader;
+                                  return (
+                                    <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                      <div className="flex items-center gap-1.5 truncate">
+                                        <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeaderMember ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                        <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                          {tm.fullName}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                        <span>{tm.rollNo}</span>
+                                        <span>•</span>
+                                        <span className="uppercase text-brand-gold font-bold">{tm.branch}</span>
+                                        <span>•</span>
+                                        <span className={`font-black uppercase tracking-wider ${isLeaderMember ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                          {isLeaderMember ? 'Leader' : 'Member'}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                                {teamMembers.length === 0 && (
+                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                    <div className="flex items-center gap-1.5 truncate">
+                                      <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeader ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                      <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                        {session.fullName}
                                       </span>
                                     </div>
-                                    <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden border border-zinc-800">
-                                      <div
-                                        className={`h-full transition-all duration-500 ${totalJoined >= reqTeamSize ? 'bg-emerald-400' : 'bg-amber-400'}`}
-                                        style={{ width: `${Math.min(100, (totalJoined / reqTeamSize) * 100)}%` }}
-                                      />
+                                    <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                      <span>{session.rollNo}</span>
+                                      <span>•</span>
+                                      <span className="uppercase text-brand-gold font-bold">{session.branch}</span>
+                                      <span>•</span>
+                                      <span className={`font-black uppercase tracking-wider ${isLeader ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                        {isLeader ? 'Leader' : 'Member'}
+                                      </span>
                                     </div>
                                   </div>
-
-                                  {/* Roster Members List */}
-                                  <div className="bg-[#141724]/70 border border-zinc-800/80 p-2 rounded-2xl space-y-1">
-                                    {teamMembers.map((tm: any, idx: number) => {
-                                      const isLeaderMember = leader ? tm.email.toLowerCase() === leader.email.toLowerCase() : tm.email.toLowerCase() === session.email.toLowerCase() && isLeader;
-                                      return (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
-                                          <div className="flex items-center gap-1.5 truncate">
-                                            <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeaderMember ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
-                                            <span className="text-zinc-200 font-bold truncate max-w-[130px]">
-                                              {tm.fullName}
-                                            </span>
-                                          </div>
-                                          <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
-                                            <span>{tm.rollNo}</span>
-                                            <span>•</span>
-                                            <span className="uppercase text-brand-gold font-bold">{tm.branch}</span>
-                                            <span>•</span>
-                                            <span className={`font-black uppercase tracking-wider ${isLeaderMember ? 'text-amber-400' : 'text-zinc-500'}`}>
-                                              {isLeaderMember ? 'Leader' : 'Member'}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      );
-                                    })}
-                                    {teamMembers.length === 0 && (
-                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
-                                        <div className="flex items-center gap-1.5 truncate">
-                                          <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeader ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
-                                          <span className="text-zinc-200 font-bold truncate max-w-[130px]">
-                                            {session.fullName}
-                                          </span>
-                                        </div>
-                                        <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
-                                          <span>{session.rollNo}</span>
-                                          <span>•</span>
-                                          <span className="uppercase text-brand-gold font-bold">{session.branch}</span>
-                                          <span>•</span>
-                                          <span className={`font-black uppercase tracking-wider ${isLeader ? 'text-amber-400' : 'text-zinc-500'}`}>
-                                            {isLeader ? 'Leader' : 'Member'}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })()
+                                )}
+                              </div>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -617,7 +617,7 @@ export default function ProfilePage() {
                           {isPaid ? (
                             <div className="space-y-2">
                               <div className="w-full py-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-[10px] font-black uppercase tracking-widest font-mono">
-                                PAID
+                                PAID (CONFIRMED)
                               </div>
                               <button
                                 type="button"
@@ -655,16 +655,47 @@ export default function ProfilePage() {
                                 View Receipt
                               </button>
                             </div>
+                          ) : !isTeamComplete ? (
+                            <div className="bg-[#141724] border border-amber-500/30 p-3 rounded-2xl space-y-1 text-center">
+                              <div className="text-[11px] font-black text-amber-400 uppercase tracking-wide flex items-center justify-center gap-1.5 font-mono">
+                                <span>⏳ Waiting for Teammates ({totalJoined}/{reqTeamSize})</span>
+                              </div>
+                              <p className="text-[10px] text-zinc-400 leading-normal">
+                                Payment options unlock once all <strong className="text-white">{reqTeamSize}</strong> members join using Team Code <strong className="text-amber-300 font-mono select-all">{teamCode}</strong>.
+                              </p>
+                            </div>
                           ) : (
                             <div className="space-y-2">
-                              <button
-                                type="button"
-                                onClick={() => handlePayNow(event, detail)}
-                                className="w-full py-2.5 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-black text-[11px] uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
-                              >
-                                <span>Pay ₹{event.price || 150}</span>
-                                <ArrowRightIcon className="w-3.5 h-3.5" />
-                              </button>
+                              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider font-mono">
+                                <span className="text-emerald-400">✅ Team Complete</span>
+                                <span className="text-zinc-400">Select Payment Mode</span>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handlePayNow(event, detail)}
+                                  className="py-2.5 px-3 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-black text-[10px] uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
+                                >
+                                  <span>💳 Online (Razorpay)</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOfflineModalData({
+                                      eventName: event.title,
+                                      price: event.price || 150,
+                                      rollNo: session.rollNo,
+                                      teamCode: teamCode || null,
+                                      teamName: detail?.teamName || null,
+                                      registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`
+                                    });
+                                    setShowOfflineModal(true);
+                                  }}
+                                  className="py-2.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-cyan-400 hover:text-white border border-cyan-500/40 hover:border-cyan-400/80 font-black text-[10px] uppercase tracking-wider rounded-xl shadow-md active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
+                                >
+                                  <span>🏢 Offline (Campus Desk)</span>
+                                </button>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -684,23 +715,175 @@ export default function ProfilePage() {
 
       </main>
 
-      {/* Receipt Modal */}
+      {/* Clean Physical Paper Ticket Invoice Receipt Modal */}
       {showReceiptModal && receiptData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-md bg-[#0f111a] border-2 border-brand-gold/30 rounded-3xl p-6.5 text-left relative flex flex-col justify-between shadow-[0_0_30px_rgba(233,156,5,0.15)] animate-scaleUp">
-            {/* Header */}
-            <div className="border-b border-zinc-800 pb-4 mb-4 flex justify-between items-center">
-              <div>
-                <h3 className="text-lg font-black text-brand-gold uppercase tracking-wider font-outfit">
-                  FACES 2026 RECEIPT
-                </h3>
-                <span className="text-[10px] text-zinc-500 font-mono">
-                  Official Entry Pass & Invoice
-                </span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn selection:bg-amber-400 selection:text-black">
+          <div className="w-full max-w-md bg-white border-4 border-zinc-900 rounded-3xl p-6 sm:p-8 text-left relative flex flex-col justify-between shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] animate-scaleUp text-zinc-900">
+            
+            {/* Top Paper Header Bar */}
+            <div className="pb-4 mb-3 border-b-2 border-zinc-900 flex justify-between items-start">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-amber-400 border-2 border-zinc-900 flex items-center justify-center text-2xl font-bold shadow-md shrink-0">
+                  📄
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-black text-zinc-600 uppercase tracking-widest font-outfit">
+                      INVICTUS FESTIVAL PASS
+                    </span>
+                    <span className="bg-emerald-100 text-emerald-800 border border-emerald-400 text-[9px] font-black uppercase font-mono px-2 py-0.5 rounded-full">
+                      ✓ PAID & VERIFIED
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-black text-black uppercase tracking-tight font-outfit mt-0.5">
+                    FACES 2026 INVICTUS RECEIPT
+                  </h3>
+                </div>
               </div>
+
               <button
                 type="button"
                 onClick={() => setShowReceiptModal(false)}
+                className="text-zinc-500 hover:text-black p-2 hover:bg-zinc-100 border border-zinc-300 rounded-xl transition-colors cursor-pointer"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Real Ticket Stub Notch Divider */}
+            <div className="relative border-b-2 border-dashed border-zinc-400 my-2">
+              <div className="absolute -left-10 -top-3 h-6 w-6 rounded-full bg-black" />
+              <div className="absolute -right-10 -top-3 h-6 w-6 rounded-full bg-black" />
+            </div>
+
+            {/* Clean Paper Receipt Body - Large High-Visibility Typography */}
+            <div className="bg-zinc-50 border-2 border-zinc-200 rounded-2xl p-5 space-y-3.5 font-mono text-sm text-zinc-900 shadow-inner">
+
+              {receiptData.teamName ? (
+                <>
+                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Team Name</span>
+                    <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.teamName}</span>
+                  </div>
+                  {receiptData.teamCode && (
+                    <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                      <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Team Code</span>
+                      <span className="text-base font-black tracking-widest text-black bg-amber-200 px-3 py-1 rounded-xl border border-zinc-900 font-mono">{receiptData.teamCode}</span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Participant</span>
+                    <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.userName}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Roll Number</span>
+                    <span className="text-base font-black text-black font-mono">{receiptData.rollNo}</span>
+                  </div>
+                </>
+              )}
+
+              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Event Name</span>
+                <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.eventName}</span>
+              </div>
+
+              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Event Format</span>
+                <span className="text-xs sm:text-sm font-black text-zinc-900 bg-zinc-200 px-3 py-1 rounded-xl border border-zinc-400 tracking-wider">{receiptData.eventType.toUpperCase()}</span>
+              </div>
+
+              {receiptData.members && receiptData.members.length > 0 && (
+                <div className="border-b border-zinc-300 pb-3 space-y-2">
+                  <span className="text-xs font-black uppercase text-zinc-700 font-outfit tracking-wider block">Team Playing Roster</span>
+                  <div className="bg-white rounded-2xl p-3.5 space-y-2 border-2 border-zinc-300">
+                    {receiptData.members.map((m: any, idx: number) => (
+                      <div key={idx} className="flex justify-between text-xs sm:text-sm items-center">
+                        <span className="text-black font-black">
+                          ⚽ Player {idx + 1}: {m.name} <span className="text-zinc-600 text-xs font-medium">({m.role})</span>
+                        </span>
+                        <span className="text-zinc-900 font-mono font-bold text-xs">{m.rollNo}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment Date</span>
+                <span className="text-sm sm:text-base font-black text-black">{receiptData.date}</span>
+              </div>
+
+              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment Status</span>
+                <span className="text-xs sm:text-sm font-black uppercase bg-emerald-100 text-emerald-900 px-3 py-1.5 rounded-xl border-2 border-emerald-500 shadow-sm">
+                  ✓ {receiptData.paymentStatus}
+                </span>
+              </div>
+
+              {/* Total Paid Prominent High-Contrast Box */}
+              <div className="flex justify-between items-center pt-3 text-base font-black border-t-2 border-dashed border-zinc-400">
+                <span className="text-zinc-800 uppercase font-outfit text-xs sm:text-sm tracking-widest">TOTAL AMOUNT PAID</span>
+                <span className="text-3xl sm:text-4xl font-black text-black font-mono bg-amber-300 px-4 py-1.5 rounded-2xl border-2 border-zinc-900 shadow-md">
+                  ₹{receiptData.amountPaid}
+                </span>
+              </div>
+            </div>
+
+            {/* Official Stamp Security Badge */}
+            <div className="pt-3 pb-1 flex items-center justify-center gap-2 text-zinc-700 font-mono text-[11px] uppercase font-black tracking-widest">
+              <span>★ OFFICIAL FACES 2026 RECEIPT ★</span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3 mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  window.print();
+                }}
+                className="flex-1 py-3.5 bg-zinc-900 hover:bg-black text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95 border-2 border-zinc-900"
+              >
+                <span>🖨️ PRINT / DOWNLOAD RECEIPT</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowReceiptModal(false)}
+                className="py-3.5 px-5 bg-zinc-200 hover:bg-zinc-300 text-zinc-900 border-2 border-zinc-400 rounded-2xl transition-all cursor-pointer font-outfit text-center text-xs uppercase font-black active:scale-95"
+              >
+                CLOSE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Offline Desk Payment Modal */}
+      {showOfflineModal && offlineModalData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+          <div className="w-full max-w-md bg-[#0f111a] border-2 border-cyan-500/40 rounded-3xl p-6 text-left relative flex flex-col justify-between shadow-[0_0_30px_rgba(6,182,212,0.15)] animate-scaleUp space-y-5">
+            {/* Modal Header */}
+            <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold text-sm">
+                  🏢
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-cyan-400 uppercase tracking-wider font-outfit">
+                    Offline Desk Payment
+                  </h3>
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    FACES 2026 Registration Desk Guide
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowOfflineModal(false)}
                 className="text-zinc-400 hover:text-white p-1.5 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-colors cursor-pointer"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -709,90 +892,60 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            {/* Receipt Details */}
-            <div className="space-y-4 font-mono text-xs text-zinc-300">
-              <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                <span className="text-zinc-500 uppercase">Registration ID</span>
-                <span className="text-white font-bold">{receiptData.registrationId}</span>
+            {/* Info Card Body */}
+            <div className="bg-[#141724] border border-zinc-800 rounded-2xl p-4 space-y-3">
+              <div className="p-3 bg-cyan-950/40 border border-cyan-500/30 rounded-xl text-[11px] text-cyan-200 leading-relaxed font-medium">
+                💡 <strong className="text-white">Head to the Campus Registration Desk</strong> to pay cash and finalize your registration confirmation.
               </div>
-              {receiptData.teamName && (
-                <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                  <span className="text-zinc-500 uppercase">Team Name</span>
-                  <span className="text-white font-bold uppercase">{receiptData.teamName}</span>
+
+              <div className="space-y-2 text-xs font-mono text-zinc-300">
+                <div className="flex justify-between border-b border-zinc-900/80 pb-2">
+                  <span className="text-zinc-500 uppercase text-[10px]">Event Name</span>
+                  <span className="text-white font-bold uppercase">{offlineModalData.eventName}</span>
                 </div>
-              )}
-              {receiptData.teamCode && (
-                <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                  <span className="text-zinc-500 uppercase">Team Code</span>
-                  <span className="text-white font-bold font-mono tracking-widest">{receiptData.teamCode}</span>
+                {offlineModalData.teamName && (
+                  <div className="flex justify-between border-b border-zinc-900/80 pb-2">
+                    <span className="text-zinc-500 uppercase text-[10px]">Team Name</span>
+                    <span className="text-white font-bold uppercase">{offlineModalData.teamName}</span>
+                  </div>
+                )}
+                {offlineModalData.teamCode && (
+                  <div className="flex justify-between border-b border-zinc-900/80 pb-2">
+                    <span className="text-zinc-500 uppercase text-[10px]">Team Code</span>
+                    <span className="text-amber-400 font-bold font-mono tracking-wider">{offlineModalData.teamCode}</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-b border-zinc-900/80 pb-2">
+                  <span className="text-zinc-500 uppercase text-[10px]">Your Roll No</span>
+                  <span className="text-white font-bold">{offlineModalData.rollNo}</span>
                 </div>
-              )}
-              {!receiptData.teamName && (
-                <>
-                  <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                    <span className="text-zinc-500 uppercase">Participant</span>
-                    <span className="text-white font-bold">{receiptData.userName}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                    <span className="text-zinc-500 uppercase">Roll Number</span>
-                    <span className="text-white font-bold">{receiptData.rollNo}</span>
-                  </div>
-                </>
-              )}
-              <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                <span className="text-zinc-500 uppercase">Event Name</span>
-                <span className="text-white font-bold uppercase">{receiptData.eventName}</span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                <span className="text-zinc-500 uppercase">Event Type</span>
-                <span className="text-white font-bold">{receiptData.eventType}</span>
-              </div>
-              {receiptData.members && receiptData.members.length > 0 && (
-                <div className="border-b border-zinc-900/60 pb-2 space-y-1.5">
-                  <span className="text-zinc-500 uppercase block mb-1">Team Roster</span>
-                  <div className="bg-[#141622] rounded-xl p-3 space-y-2 border border-zinc-900">
-                    {receiptData.members.map((m: any, idx: number) => (
-                      <div key={idx} className="flex justify-between text-[11px]">
-                        <span className="text-white font-semibold">
-                          {m.name} <span className="text-zinc-500 text-[9px]">({m.role})</span>
-                        </span>
-                        <span className="text-zinc-400 font-mono">{m.rollNo}</span>
-                      </div>
-                    ))}
-                  </div>
+                <div className="flex justify-between pt-1">
+                  <span className="text-zinc-400 uppercase text-[10px]">Amount Payable</span>
+                  <span className="text-brand-gold font-bold text-sm">₹{offlineModalData.price}</span>
                 </div>
-              )}
-              <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                <span className="text-zinc-500 uppercase">Payment Date</span>
-                <span className="text-white font-bold">{receiptData.date}</span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-900/60 pb-2">
-                <span className="text-zinc-500 uppercase">Status</span>
-                <span className="text-emerald-400 font-bold uppercase">{receiptData.paymentStatus}</span>
-              </div>
-              <div className="flex justify-between pt-2 text-sm font-bold border-t border-dashed border-zinc-800">
-                <span className="text-brand-gold uppercase font-outfit">Total Amount Paid</span>
-                <span className="text-brand-gold font-mono">₹{receiptData.amountPaid}</span>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex gap-3 mt-6">
+            {/* Steps List */}
+            <div className="space-y-2">
+              <h4 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
+                What to do next:
+              </h4>
+              <ol className="list-decimal pl-5 text-[11px] text-zinc-400 space-y-1.5 leading-relaxed">
+                <li>Visit the <strong className="text-white">FACES 2026 Offline Registration Desk</strong> at the main campus quadrangle.</li>
+                <li>Give the volunteer your Roll No (<strong className="text-white font-mono">{offlineModalData.rollNo}</strong>) and Event details.</li>
+                <li>Pay <strong className="text-brand-gold font-mono font-bold">₹{offlineModalData.price}</strong> in cash to get your status updated to <strong className="text-emerald-400">Paid (Confirmed)</strong>.</li>
+              </ol>
+            </div>
+
+            {/* Modal Action Button */}
+            <div className="pt-2">
               <button
                 type="button"
-                onClick={() => {
-                  window.print();
-                }}
-                className="flex-1 py-3 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer font-outfit text-center"
+                onClick={() => setShowOfflineModal(false)}
+                className="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer font-outfit shadow-lg text-center"
               >
-                Print / Download
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowReceiptModal(false)}
-                className="flex-1 py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-350 hover:text-white border border-zinc-800 rounded-xl transition-all cursor-pointer font-outfit text-center text-xs uppercase font-bold"
-              >
-                Close
+                Got It, I'll Visit the Desk
               </button>
             </div>
           </div>

@@ -192,22 +192,24 @@ export default function GuidePage() {
                 05
               </span>
               <h3 className="text-lg font-black uppercase text-white tracking-wide">
-                Payments & Receipt Generation
+                Payments (Online / Offline) & Entry Pass
               </h3>
             </div>
-            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-300 text-xs font-semibold">
-              ⚠️ Note: Razorpay live configurations are pending final authorization tomorrow. Online payment runs in Test Mode. You can perform test transactions immediately without real funds.
+            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-amber-300 text-xs font-semibold space-y-1">
+              <div>📌 <strong>Payment Location Notice:</strong></div>
+              <p className="text-amber-200/90 font-normal">
+                After registering for any event, navigate to your <strong>Account / Profile page</strong> (click your avatar at top right). All payment options are processed under your registered events list.
+              </p>
             </div>
             <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
               How to complete your booking:
             </p>
             <ul className="list-disc pl-5 text-zinc-400 text-xs sm:text-sm space-y-2">
-              <li>Click your profile avatar on the top left of the Events page to open your <strong className="text-white">Account / Profile page</strong>.</li>
-              <li>Locate your event under the <strong className="text-white">"My Registered Events"</strong> list.</li>
-              <li>For team events, once all members join, the Captain clicks <strong className="text-white">Pay Now</strong>.</li>
-              <li>Complete the Razorpay test transaction checkout to immediately flip status to <strong className="text-emerald-400">Paid (Confirmed)</strong>.</li>
-              <li>If a transaction fails, refresh the page and trigger the checkout again.</li>
-              <li>Once paid, click the <strong className="text-white">View Receipt</strong> button to view/print/download your PDF invoice.</li>
+              <li>Click your profile avatar to open your <strong className="text-white">Account / Profile page</strong>.</li>
+              <li>Locate your event under the <strong className="text-white font-mono font-bold">"MY REGISTERED EVENTS"</strong> list.</li>
+              <li><strong className="text-emerald-400">Online Payment:</strong> Click <strong>Pay Now</strong> to launch the Razorpay checkout. Upon successful completion, status instantly updates to <strong className="text-emerald-400">Paid (Confirmed)</strong>.</li>
+              <li><strong className="text-cyan-400">Offline Payment:</strong> Visit the official FACES 2026 registration desk on campus with your Roll Number to pay cash and get confirmed.</li>
+              <li>Once paid, click the <strong className="text-white">View Receipt</strong> button to view/print/download your official PDF entry ticket pass.</li>
             </ul>
           </div>
 

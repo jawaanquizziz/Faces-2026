@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { EventItem, UserSession, EventRegistrationDetail } from '../lib/mockDb';
 import SoccerLoader from './SoccerLoader';
+import RazorpayModal from '../offline/components/RazorpayModal';
 import { 
   XMarkIcon, 
   ShieldCheckIcon, 
@@ -35,11 +37,16 @@ interface RegisterModalProps {
 }
 
 export default function RegisterModal({ isOpen, event, user, onClose, onSuccess }: RegisterModalProps) {
+  const router = useRouter();
   // Primary Student Details (Pre-filled from session, fully editable)
   const [fullName, setFullName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const [branch, setBranch] = useState('');
   const [phoneNo, setPhoneNo] = useState('');
+  
+  // Payment option choice for solo events ('online' | 'offline')
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'online' | 'offline'>('online');
+  const [razorpayOpen, setRazorpayOpen] = useState(false);
   
   // Team details for Duo / Team events
   const [teamName, setTeamName] = useState('');
@@ -54,6 +61,20 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetch('/api/settings/payment')
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            setEnableOnlinePayment(Boolean(data.enableOnlinePayment));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isOpen]);
 
   // Live Student Search & Autocomplete state
   const [studentSuggestions, setStudentSuggestions] = useState<Array<{ fullName: string; rollNo: string; branch: string; email: string }>>([]);
@@ -227,9 +248,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
     window.open(url, '_blank');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRegistrationSubmit = async (chosenMethod: 'online' | 'offline' = 'online') => {
     setError(null);
+    setSelectedPaymentMethod(chosenMethod);
 
     if (!fullName || !rollNo || !branch || !phoneNo) {
       setError('Please fill in all participant details (Name, Roll No, Branch, Phone).');
@@ -263,6 +284,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         phoneNo,
         teamName: !isSolo ? effectiveTeamName : undefined,
         status: 'confirmed',
+        paymentMethod: chosenMethod,
+        paymentStatus: chosenMethod === 'offline' ? 'pending' : 'pending',
         teammates: !isSolo && registrationMode === 'create_team' ? validMainTeammates : undefined,
         substitutes: !isSolo && registrationMode === 'create_team' ? validSubstitutes : undefined
       };
@@ -296,11 +319,20 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
           setCreatedTeamCode(savedDetail.teamCode);
         }
         setRegistrationSuccess(true);
+
+        if (chosenMethod === 'online' && event.price > 0) {
+          setRazorpayOpen(true);
+        }
       }
     } catch (err: any) {
       setLoading(false);
       setError(err.message || 'Registration failed.');
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void handleRegistrationSubmit(selectedPaymentMethod);
   };
 
   return (
@@ -309,19 +341,92 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
 
       {isOpen && event && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/90 backdrop-blur-2xl animate-fadeIn selection:bg-brand-gold selection:text-black">
-          {registrationSuccess ? (
+          {user && user.registeredEvents?.includes(event.id) && !registrationSuccess ? (
+            <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border-2 border-amber-500/40 rounded-3xl p-6 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.2),0_10px_50px_rgba(0,0,0,0.85)] animate-scaleUp space-y-6">
+              <div className="space-y-3">
+                <div className="w-16 h-16 bg-amber-500/20 border-2 border-amber-500/40 rounded-3xl flex items-center justify-center mx-auto text-3xl text-amber-400 shadow-[0_0_20px_rgba(233,156,5,0.3)]">
+                  ⚠️
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight font-outfit">
+                  You Are Already Registered!
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">
+                  You have already registered for <strong className="text-amber-300 uppercase font-black">{event.title}</strong>.
+                </p>
+                <div className="p-4 bg-zinc-950/80 border border-zinc-800 rounded-2xl text-left space-y-2 font-mono text-xs text-zinc-300 shadow-inner">
+                  <div className="flex justify-between border-b border-zinc-900 pb-1.5">
+                    <span className="text-zinc-500 uppercase text-[10px]">Event Name</span>
+                    <span className="text-white font-black uppercase text-xs">{event.title}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-zinc-900 pb-1.5">
+                    <span className="text-zinc-500 uppercase text-[10px]">Entry Fee</span>
+                    <span className="text-amber-300 font-bold text-xs">₹{event.price}</span>
+                  </div>
+                  <div className="flex justify-between pt-0.5">
+                    <span className="text-zinc-500 uppercase text-[10px]">Student Name</span>
+                    <span className="text-white font-bold text-xs">{user.fullName} ({user.rollNo})</span>
+                  </div>
+                </div>
+                <p className="text-xs text-zinc-400 font-medium pt-1 leading-relaxed">
+                  Please visit your <strong className="text-white underline">Account Page</strong> to check your registered events, view payment status, and download your official entry pass receipt.
+                </p>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push('/profile');
+                  }}
+                  className="w-full py-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_25px_rgba(233,156,5,0.4)] transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95"
+                >
+                  <span>👤 GO TO ACCOUNT PAGE TO CHECK REGISTERED EVENTS</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold text-xs uppercase tracking-wider rounded-2xl border border-zinc-800 transition-colors cursor-pointer text-center"
+                >
+                  Close & Browse Other Events
+                </button>
+              </div>
+            </div>
+          ) : registrationSuccess ? (
             <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-5 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp space-y-6 animate-scaleUp">
               <div className="space-y-2">
                 <div className="w-16 h-16 bg-brand-gold/10 border border-brand-gold/20 rounded-full flex items-center justify-center mx-auto text-brand-gold shadow-[0_0_20px_rgba(233,156,5,0.15)]">
                   <SparklesIcon className="w-8 h-8 text-brand-gold animate-bounce" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight font-outfit mt-4">
-                  {registrationMode === 'create_team' ? 'Team Created!' : registrationMode === 'join_team' ? 'Joined Team!' : 'Pass Confirmed!'}
+                  {registrationMode === 'create_team' ? 'Team Created!' : registrationMode === 'join_team' ? 'Joined Team!' : 'Registration Submitted!'}
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-                  You have successfully registered for {event.title}.
+                  You have successfully registered for <strong className="text-white">{event.title}</strong>.
                 </p>
               </div>
+
+              {/* PAYMENT & ACCOUNT GUIDANCE ALERT */}
+              {selectedPaymentMethod === 'offline' ? (
+                <div className="p-5 bg-amber-500/15 border-2 border-amber-500/40 rounded-2xl text-left space-y-2 shadow-lg">
+                  <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase font-mono tracking-wider">
+                    <span>💵 Proceed to Offline Registration Desk</span>
+                  </div>
+                  <p className="text-xs text-amber-200/90 leading-relaxed font-medium">
+                    Please visit the <strong className="text-white underline">Offline Registration Desk (Degree Foyer, Ground Floor)</strong> to pay <strong className="text-amber-300">₹{event.price}</strong> in cash. Give your Roll Number: <strong className="font-mono text-white bg-black/40 px-2 py-0.5 rounded">{rollNo}</strong> at the counter.
+                  </p>
+                </div>
+              ) : (
+                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-left space-y-2">
+                  <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase font-mono tracking-wider">
+                    <span>📌 Next Step: Complete Online Payment</span>
+                  </div>
+                  <p className="text-xs text-amber-200/90 leading-relaxed font-medium">
+                    Complete your payment online or visit your <strong className="text-white underline">Account / Profile page</strong> to view and download your official pass.
+                  </p>
+                </div>
+              )}
 
               {registrationMode === 'create_team' && createdTeamCode ? (
                 <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-3.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] text-center">
@@ -344,21 +449,21 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                         </svg>
                       ) : (
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 022-2h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleShareWhatsApp(createdTeamCode, teamName, event.title)}
-                      className="p-2.5 text-zinc-400 hover:text-green-405 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                      className="p-2.5 text-zinc-400 hover:text-green-400 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
                       title="Share to WhatsApp"
                     >
                       <WhatsAppIcon className="w-4 h-4" />
                     </button>
                   </div>
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1">
-                    Share this code with your teammates so they can select "Join a Team" and register. Once everyone has joined, you can make the online payment on your Account Page.
+                    Share this code with your teammates so they can select "Join a Team". Once everyone has joined, you can complete payment on your Account Page.
                   </p>
                 </div>
               ) : registrationMode === 'join_team' ? (
@@ -366,12 +471,6 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
                     Registration Status
                   </span>
-                  <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block">
-                    Successfully Joined Team!
-                  </span>
-                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
-                    Your Team Leader has been notified. Once all team members join, your Team Leader will complete the online payment.
-                  </p>
                 </div>
               ) : (
                 <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-2.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
@@ -379,21 +478,33 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     Pass Status
                   </span>
                   <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block">
-                    Solo pass confirmed (Paid)
+                    Solo Registration Complete
                   </span>
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
-                    Your pass is confirmed. You can view all details on your profile page!
+                    Go to your Account Page to pay online/offline and generate your entry ticket!
                   </p>
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-4"
-              >
-                Go to Events
-              </button>
+              <div className="space-y-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push('/profile');
+                  }}
+                  className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs tracking-wider uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center flex items-center justify-center gap-2"
+                >
+                  <span>GO TO ACCOUNT PAGE TO PAY 💳</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold text-xs tracking-wider uppercase rounded-2xl border border-zinc-800 transition-colors cursor-pointer text-center"
+                >
+                  Browse More Events
+                </button>
+              </div>
             </div>
           ) : (
             <div className="w-full max-w-[520px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-5 sm:p-10 relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp">
@@ -468,7 +579,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)] animate-scaleUp">
                       <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-1.5 select-none font-mono">
                         <KeyIcon className="w-3.5 h-3.5 text-zinc-400" />
-                        <span>Enter 5-Digit Team Code *</span>
+                        <span>Enter 5-Digit Team Code <span className="text-red-500 font-bold ml-0.5">*</span></span>
                       </label>
                       <input
                         type="text"
@@ -534,7 +645,11 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 mb-6 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
                     <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-2 mb-0.5 select-none font-mono">
                       <FlagIcon className="w-4 h-4 text-brand-gold" />
-                      {event.category === 'sports' ? 'Sports Branch (Team Name) *' : 'Team Name *'}
+                      {event.category === 'sports' ? (
+                        <>Sports Branch (Team Name) <span className="text-red-500 font-bold ml-0.5">*</span></>
+                      ) : (
+                        <>Team Name <span className="text-red-500 font-bold ml-0.5">*</span></>
+                      )}
                     </label>
                     <input
                       type="text"
@@ -576,9 +691,6 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                         </>
                       )}
                     </h4>
-                    <span className="text-[10px] font-mono text-zinc-500 bg-zinc-900/40 border border-zinc-900/60 px-2.5 py-1 rounded-xl font-semibold flex items-center gap-1">
-                      Editable
-                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 bg-zinc-950/30 border border-zinc-900/60 rounded-3xl p-6 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
@@ -586,7 +698,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     {/* Full Name */}
                     <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
                       <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
-                        Full Name *
+                        Full Name <span className="text-red-500 font-bold ml-0.5">*</span>
                       </label>
                       <input
                         type="text"
@@ -602,46 +714,75 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
                         <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
-                          Roll Number *
+                          Roll Number (7 Digits) <span className="text-red-500 font-bold ml-0.5">*</span>
                         </label>
                         <input
                           type="text"
+                          maxLength={7}
                           value={rollNo}
-                          onChange={(e) => setRollNo(e.target.value)}
-                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 uppercase font-mono"
-                          placeholder="Roll No"
+                          onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
+                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 uppercase font-mono tracking-wider"
+                          placeholder="5024134"
                           required
                         />
+                        {rollNo.length > 0 && rollNo.length !== 7 && (
+                          <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
+                            ⚠️ 7 digits required ({rollNo.length}/7)
+                          </span>
+                        )}
                       </div>
 
-                      <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
+                      <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)] cursor-pointer">
                         <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-0.5 select-none font-mono">
-                          Branch *
+                          Branch <span className="text-red-500 font-bold ml-0.5">*</span>
                         </label>
-                        <input
-                          type="text"
-                          value={branch}
-                          onChange={(e) => setBranch(e.target.value)}
-                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 uppercase"
-                          placeholder="Branch (e.g. CSE)"
-                          required
-                        />
+                        <div className="relative flex items-center">
+                          <select
+                            value={branch}
+                            onChange={(e) => setBranch(e.target.value)}
+                            className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 cursor-pointer appearance-none uppercase pr-7"
+                            required
+                          >
+                            <option value="" disabled className="bg-zinc-950 text-zinc-500">Select Branch</option>
+                            <option value="CSE/IT" className="bg-zinc-950 text-white">CSE/IT</option>
+                            <option value="COMPS" className="bg-zinc-950 text-white">COMPS</option>
+                            <option value="EXTC" className="bg-zinc-950 text-white">EXTC</option>
+                            <option value="ELEC" className="bg-zinc-950 text-white">ELEC</option>
+                            <option value="MECH" className="bg-zinc-950 text-white">MECH</option>
+                          </select>
+                          <div className="pointer-events-none text-amber-400 absolute right-0 top-1/2 -translate-y-1/2 flex items-center pr-1">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
                     {/* Phone Number */}
                     <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-2 focus-within:ring-[#E99C05]/15 rounded-xl px-4.5 py-3 transition-all duration-200 shadow-[0_0_15px_rgba(233,156,5,0.02)]">
                       <label className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider flex items-center gap-1 mb-0.5 select-none font-mono">
-                        <PhoneIcon className="w-3.5 h-3.5 text-zinc-400" /> Phone Number *
+                        <PhoneIcon className="w-3.5 h-3.5 text-zinc-400" /> Phone Number (10 Digits) <span className="text-red-500 font-bold ml-0.5">*</span>
                       </label>
-                      <input
-                        type="tel"
-                        value={phoneNo}
-                        onChange={(e) => setPhoneNo(e.target.value)}
-                        placeholder="Contact phone number"
-                        className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 font-mono"
-                        required
-                      />
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <span className="bg-zinc-900 text-[#E99C05] border border-zinc-800 text-xs font-mono font-black px-2.5 py-1 rounded-xl select-none shrink-0">
+                          +91
+                        </span>
+                        <input
+                          type="tel"
+                          maxLength={10}
+                          value={phoneNo}
+                          onChange={(e) => setPhoneNo(e.target.value.replace(/\D/g, ''))}
+                          placeholder="XXXXXXXXXX"
+                          className="w-full bg-transparent outline-none text-white text-[15px] font-medium py-0.5 placeholder-zinc-500 font-mono tracking-wider"
+                          required
+                        />
+                      </div>
+                      {phoneNo.length > 0 && phoneNo.length !== 10 && (
+                        <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
+                          ⚠️ 10 digits required ({phoneNo.length}/10)
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

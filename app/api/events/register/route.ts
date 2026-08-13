@@ -108,15 +108,22 @@ export async function POST(request: Request) {
         }
       }
     } else if (!isRegistering) {
-      // Unregister
-      user.registeredEvents.splice(registeredIndex, 1);
-      const prevDetail = user.registrationDetails?.[eventId];
-      if (user.registrationDetails) {
-        delete user.registrationDetails[eventId];
-      }
+      if (mode === 'unregister') {
+        // Unregister
+        user.registeredEvents.splice(registeredIndex, 1);
+        const prevDetail = user.registrationDetails?.[eventId];
+        if (user.registrationDetails) {
+          delete user.registrationDetails[eventId];
+        }
 
-      if (!prevDetail?.teamCode || (prevDetail as any)?.isLeader !== false) {
-        event.registeredCount = Math.max(0, event.registeredCount - 1);
+        if (!prevDetail?.teamCode || (prevDetail as any)?.isLeader !== false) {
+          event.registeredCount = Math.max(0, event.registeredCount - 1);
+        }
+      } else {
+        return NextResponse.json(
+          { error: 'You are already registered for this event! Please go to your Account Page to check your registered events.' },
+          { status: 400 }
+        );
       }
     } else {
       // Register
