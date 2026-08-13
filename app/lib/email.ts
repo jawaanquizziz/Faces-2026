@@ -28,7 +28,6 @@ export async function getTransporter(overrideSettings?: {
   smtpUser?: string;
   smtpPass?: string;
 }) {
-  // Pull live settings from DB (set by admin panel), with env-var fallback
   const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
 
   const host = overrideSettings?.smtpHost || dbSettings?.smtpHost || process.env.SMTP_HOST || '';
@@ -59,43 +58,135 @@ export async function isMailerConfigured(): Promise<boolean> {
   );
 }
 
-// ─── Shared HTML helpers ──────────────────────────────────────────────────────
+// ─── Auto Dark/Light Mode Email Shell ─────────────────────────────────────────
 
 function emailShell(bodyContent: string): string {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FACES 2026</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>FACES 2026 INVICTUS</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
+    }
+
+    /* ─── Light Mode (Default) ─── */
+    body, .email-bg { background-color: #f4f4f5 !important; }
+    .card-bg { background-color: #ffffff !important; }
+    .card-border { border-color: #e4e4e7 !important; }
+    .header-bg { background: linear-gradient(135deg, #0c0d12 0%, #1a1b24 100%) !important; }
+    .brand-title { color: #E99C05 !important; }
+    .brand-subtitle { color: #a1a1aa !important; }
+    .body-text { color: #3f3f46 !important; }
+    .body-heading { color: #18181b !important; }
+    .cred-bg { background-color: #fafafa !important; }
+    .cred-border { border-color: #e4e4e7 !important; }
+    .cred-label { color: #71717a !important; }
+    .cred-value { color: #18181b !important; }
+    .cred-highlight { color: #b45309 !important; }
+    .password-bg { background-color: #fffbeb !important; }
+    .password-border { border-color: #f59e0b !important; }
+    .password-value { color: #92400e !important; }
+    .password-label { color: #b45309 !important; }
+    .footer-bg { background-color: #fafafa !important; }
+    .footer-text { color: #a1a1aa !important; }
+    .divider { border-color: #e4e4e7 !important; }
+    .tip-text { color: #71717a !important; }
+    .tip-bg { background-color: #fefce8 !important; }
+    .tip-border { border-color: #fde68a !important; }
+    .alert-bg { background-color: #fef2f2 !important; }
+    .alert-border { border-color: #fca5a5 !important; }
+    .alert-text { color: #991b1b !important; }
+
+    /* ─── Dark Mode ─── */
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #050608 !important; }
+      .card-bg { background-color: #0c0d12 !important; }
+      .card-border { border-color: rgba(233,156,5,0.25) !important; }
+      .header-bg { background: linear-gradient(135deg, #181920 0%, #0c0d12 100%) !important; }
+      .body-text { color: #a1a1aa !important; }
+      .body-heading { color: #ffffff !important; }
+      .cred-bg { background-color: #12141c !important; }
+      .cred-border { border-color: rgba(233,156,5,0.35) !important; }
+      .cred-label { color: #71717a !important; }
+      .cred-value { color: #ffffff !important; }
+      .cred-highlight { color: #E99C05 !important; }
+      .password-bg { background-color: #07080a !important; }
+      .password-border { border-color: rgba(233,156,5,0.5) !important; }
+      .password-value { color: #ffffff !important; }
+      .password-label { color: #E99C05 !important; }
+      .footer-bg { background-color: #07080a !important; }
+      .footer-text { color: #52525b !important; }
+      .divider { border-color: #1e1e2a !important; }
+      .tip-text { color: #a1a1aa !important; }
+      .tip-bg { background-color: rgba(233,156,5,0.08) !important; }
+      .tip-border { border-color: rgba(233,156,5,0.3) !important; }
+      .alert-bg { background-color: rgba(239,68,68,0.08) !important; }
+      .alert-border { border-color: rgba(239,68,68,0.3) !important; }
+      .alert-text { color: #fca5a5 !important; }
+    }
+
+    /* Gmail Dark Mode Override */
+    [data-ogsc] .email-bg,
+    [data-ogsc] body { background-color: #050608 !important; }
+    [data-ogsc] .card-bg { background-color: #0c0d12 !important; }
+    [data-ogsc] .body-text { color: #a1a1aa !important; }
+    [data-ogsc] .body-heading { color: #ffffff !important; }
+    [data-ogsc] .cred-bg { background-color: #12141c !important; }
+    [data-ogsc] .cred-value { color: #ffffff !important; }
+    [data-ogsc] .password-bg { background-color: #07080a !important; }
+    [data-ogsc] .password-value { color: #ffffff !important; }
+
+    /* Outlook Dark Mode Override */
+    [data-ogsb] .email-bg,
+    [data-ogsb] body { background-color: #050608 !important; }
+    [data-ogsb] .card-bg { background-color: #0c0d12 !important; }
+    [data-ogsb] .body-text { color: #a1a1aa !important; }
+    [data-ogsb] .body-heading { color: #ffffff !important; }
+  </style>
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:AllowPNG/>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
 </head>
-<body style="margin:0;padding:0;background-color:#050608;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#ffffff;">
-  <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#050608;padding:40px 10px;">
+<body class="email-bg" style="margin:0;padding:0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <table width="100%" border="0" cellspacing="0" cellpadding="0" class="email-bg" style="padding:32px 12px;">
     <tr>
       <td align="center">
-        <table width="100%" border="0" cellspacing="0" cellpadding="0"
-          style="max-width:600px;background-color:#0c0d12;border:1px solid rgba(233,156,5,0.3);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.8);">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" class="card-bg"
+          style="max-width:580px;border-radius:16px;overflow:hidden;border:1px solid;" class="card-border">
 
-          <!-- Header -->
+          <!-- ═══ Header ═══ -->
           <tr>
-            <td style="background:linear-gradient(135deg,#181920 0%,#0c0d12 100%);padding:28px 40px;border-bottom:2px solid #E99C05;text-align:center;">
-              <h1 style="color:#E99C05;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:3px;margin:0;">FACES 2026</h1>
-              <p style="color:#a1a1aa;font-size:12px;margin:6px 0 0 0;text-transform:uppercase;letter-spacing:1px;">Annual College Festival Portal</p>
+            <td class="header-bg" style="padding:28px 36px;text-align:center;border-bottom:2px solid #E99C05;">
+              <h1 class="brand-title" style="font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:4px;margin:0;color:#E99C05;">FACES 2026</h1>
+              <p class="brand-subtitle" style="font-size:13px;margin:6px 0 0 0;text-transform:uppercase;letter-spacing:2px;font-weight:600;color:#a1a1aa;">INVICTUS</p>
             </td>
           </tr>
 
-          <!-- Body -->
+          <!-- ═══ Body ═══ -->
           <tr>
-            <td style="padding:32px 40px;">
+            <td style="padding:28px 36px;">
               ${bodyContent}
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- ═══ Footer ═══ -->
           <tr>
-            <td style="background-color:#07080a;padding:18px 40px;border-top:1px solid #181920;text-align:center;">
-              <p style="color:#52525b;font-size:11px;margin:0;">
-                FACES 2026 Student Portal &bull; Automated Notification &bull; Do not reply to this email.
+            <td class="footer-bg" style="padding:16px 36px;text-align:center;border-top:1px solid;" class="divider">
+              <p class="footer-text" style="font-size:11px;margin:0;line-height:1.5;">
+                FACES 2026 INVICTUS &bull; Automated Notification &bull; Do not reply to this email.
               </p>
             </td>
           </tr>
@@ -108,31 +199,35 @@ function emailShell(bodyContent: string): string {
 </html>`;
 }
 
-function credentialBox(rollNo: string, fullName: string, branch: string, email: string, password?: string): string {
+// ─── Credential Card ──────────────────────────────────────────────────────────
+
+function credentialCard(params: {
+  fullName: string;
+  rollNo: string;
+  branch: string;
+  email: string;
+  password?: string;
+}): string {
+  const { fullName, rollNo, branch, email, password } = params;
+
+  const row = (label: string, value: string, isHighlight = false) => `
+    <tr>
+      <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;vertical-align:top;width:35%;color:#71717a;">${label}</td>
+      <td class="${isHighlight ? 'cred-highlight' : 'cred-value'}" style="font-size:14px;font-weight:${isHighlight ? '700' : '600'};padding:8px 12px;color:${isHighlight ? '#b45309' : '#18181b'};">${value}</td>
+    </tr>`;
+
   return `
-    <div style="background-color:#12141c;border:1px solid rgba(233,156,5,0.4);border-radius:12px;padding:22px;margin:20px 0;">
-      <table width="100%" border="0" cellspacing="0" cellpadding="6">
-        <tr>
-          <td width="35%" style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Full Name</td>
-          <td style="font-size:14px;color:#ffffff;font-weight:600;">${fullName}</td>
-        </tr>
-        <tr>
-          <td style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Roll Number</td>
-          <td style="font-size:14px;color:#E99C05;font-weight:700;">${rollNo}</td>
-        </tr>
-        <tr>
-          <td style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Branch</td>
-          <td style="font-size:14px;color:#ffffff;">${branch}</td>
-        </tr>
-        <tr>
-          <td style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Email</td>
-          <td style="font-size:14px;color:#ffffff;">${email}</td>
-        </tr>
+    <div class="cred-bg" style="border-radius:12px;padding:4px;margin:20px 0;border:1px solid;" class="cred-border">
+      <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        ${row('Name', fullName)}
+        ${row('Roll Number', rollNo, true)}
+        ${row('Branch', branch.toUpperCase())}
+        ${row('Email', email)}
       </table>
       ${password ? `
-      <div style="margin-top:18px;padding-top:14px;border-top:1px dashed rgba(255,255,255,0.1);">
-        <div style="font-size:11px;color:#E99C05;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px;">Account Password</div>
-        <div style="font-size:20px;font-weight:700;font-family:'Courier New',Courier,monospace;color:#ffffff;background:#07080a;padding:12px 16px;border-radius:8px;border:1px solid rgba(233,156,5,0.5);letter-spacing:1px;">${password}</div>
+      <div style="margin:4px 12px 12px 12px;padding:14px 16px;border-radius:10px;border:1px dashed;" class="password-bg password-border">
+        <div class="password-label" style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px;color:#b45309;">Your Login Password</div>
+        <div class="password-value" style="font-size:20px;font-weight:700;font-family:'Courier New',Courier,monospace;letter-spacing:2px;word-break:break-all;color:#92400e;">${password}</div>
       </div>` : ''}
     </div>`;
 }
@@ -143,27 +238,29 @@ function credentialBox(rollNo: string, fullName: string, branch: string, email: 
  * Sends welcome account credentials email to a newly registered student.
  */
 export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password }: WelcomeEmailParams): Promise<boolean> {
-  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 Festival <noreply@faces2026.com>';
-  const subject = `Welcome to FACES 2026 – Your Account Credentials (${rollNo})`;
+  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 INVICTUS <noreply@faces2026.com>';
+  const subject = `Welcome to FACES 2026 INVICTUS – Your Login Credentials (${rollNo})`;
 
   const html = emailShell(`
-    <p style="font-size:16px;color:#e4e4e7;margin-top:0;">
-      Hello <strong style="color:#ffffff;">${fullName}</strong>,
+    <p class="body-heading" style="font-size:18px;margin:0 0 4px 0;font-weight:700;">
+      Hello, <span style="color:#E99C05;">${fullName}</span>
     </p>
-    <p style="font-size:14px;color:#a1a1aa;line-height:1.6;">
-      Welcome to the official portal for <strong>FACES 2026</strong>!
-      Your registration was completed successfully. Here are your login credentials:
+    <p class="body-text" style="font-size:14px;line-height:1.7;margin:12px 0 0 0;">
+      Welcome to <strong>FACES 2026 INVICTUS</strong>!
+      Your registration is complete. Here are your login credentials — please save them:
     </p>
 
-    ${credentialBox(rollNo, fullName, branch, to, password)}
+    ${credentialCard({ fullName, rollNo, branch, email: to, password })}
 
-    <p style="font-size:13px;color:#a1a1aa;line-height:1.6;margin-top:16px;">
-      💡 <strong>Tip:</strong> Log in using your <strong>Roll Number (${rollNo})</strong> and the password above.
-      Keep this email safe.
-    </p>
+    <div class="tip-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="tip-border">
+      <p class="tip-text" style="font-size:13px;margin:0;line-height:1.6;">
+        <strong style="color:#E99C05;">How to Login:</strong> Use your <strong>Roll Number</strong> (${rollNo}) and the password shown above.
+        Keep this email safe for your records.
+      </p>
+    </div>
   `);
 
-  const text = `Hello ${fullName},\n\nWelcome to FACES 2026!\n\nYour login credentials:\n- Roll Number: ${rollNo}\n- Branch: ${branch}\n- Email: ${to}\n- Password: ${password}\n\nLog in at the portal using your Roll Number and password.\n\n— FACES 2026 Festival Team`;
+  const text = `Hello ${fullName},\n\nWelcome to FACES 2026 INVICTUS!\n\nYour login credentials:\n- Name: ${fullName}\n- Roll Number: ${rollNo}\n- Branch: ${branch}\n- Email: ${to}\n- Password: ${password}\n\nLog in using your Roll Number and password.\n\n— FACES 2026 INVICTUS Team`;
 
   return sendMail({ from: emailFrom, to, subject, html, text });
 }
@@ -171,44 +268,50 @@ export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password 
 // ─── Login Notification Email ─────────────────────────────────────────────────
 
 /**
- * Sends a login notification / credential reminder email after successful login.
+ * Sends a login notification email after successful login.
  */
 export async function sendLoginNotificationEmail({ to, fullName, rollNo, loginTime, loginIp }: LoginAlertEmailParams): Promise<boolean> {
-  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 Festival <noreply@faces2026.com>';
-  const subject = `FACES 2026 – Login Notification (${rollNo})`;
+  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 INVICTUS <noreply@faces2026.com>';
+  const subject = `FACES 2026 INVICTUS – Login Alert (${rollNo})`;
 
   const html = emailShell(`
-    <p style="font-size:16px;color:#e4e4e7;margin-top:0;">
-      Hello <strong style="color:#ffffff;">${fullName}</strong>,
+    <p class="body-heading" style="font-size:18px;margin:0 0 4px 0;font-weight:700;">
+      Hello, <span style="color:#E99C05;">${fullName}</span>
     </p>
-    <p style="font-size:14px;color:#a1a1aa;line-height:1.6;">
-      A successful login was recorded on your <strong>FACES 2026</strong> account.
+    <p class="body-text" style="font-size:14px;line-height:1.7;margin:12px 0 0 0;">
+      A successful login was recorded on your <strong>FACES 2026 INVICTUS</strong> account.
     </p>
 
-    <div style="background-color:#12141c;border:1px solid rgba(233,156,5,0.4);border-radius:12px;padding:22px;margin:20px 0;">
-      <table width="100%" border="0" cellspacing="0" cellpadding="6">
+    <div class="cred-bg" style="border-radius:12px;padding:4px;margin:20px 0;border:1px solid;" class="cred-border">
+      <table width="100%" border="0" cellspacing="0" cellpadding="0">
         <tr>
-          <td width="35%" style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Roll Number</td>
-          <td style="font-size:14px;color:#E99C05;font-weight:700;">${rollNo}</td>
+          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Name</td>
+          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${fullName}</td>
         </tr>
         <tr>
-          <td style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Login Time</td>
-          <td style="font-size:14px;color:#ffffff;">${loginTime}</td>
+          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Roll Number</td>
+          <td class="cred-highlight" style="font-size:14px;font-weight:700;padding:8px 12px;color:#b45309;">${rollNo}</td>
+        </tr>
+        <tr>
+          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">Login Time</td>
+          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${loginTime}</td>
         </tr>
         ${loginIp ? `
         <tr>
-          <td style="font-size:12px;color:#71717a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">IP Address</td>
-          <td style="font-size:14px;color:#ffffff;">${loginIp}</td>
+          <td class="cred-label" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;width:35%;color:#71717a;">IP Address</td>
+          <td class="cred-value" style="font-size:14px;font-weight:600;padding:8px 12px;color:#18181b;">${loginIp}</td>
         </tr>` : ''}
       </table>
     </div>
 
-    <p style="font-size:13px;color:#a1a1aa;line-height:1.6;">
-      🔒 If this was <strong>not you</strong>, please change your password immediately by contacting the festival desk.
-    </p>
+    <div class="alert-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="alert-border">
+      <p class="alert-text" style="font-size:13px;margin:0;line-height:1.6;font-weight:600;">
+        If this was not you, please change your password immediately by contacting the festival desk.
+      </p>
+    </div>
   `);
 
-  const text = `Hello ${fullName},\n\nA login was recorded on your FACES 2026 account.\n\nRoll Number: ${rollNo}\nLogin Time: ${loginTime}${loginIp ? `\nIP Address: ${loginIp}` : ''}\n\nIf this was not you, contact the festival desk immediately.\n\n— FACES 2026 Festival Team`;
+  const text = `Hello ${fullName},\n\nA login was recorded on your FACES 2026 INVICTUS account.\n\nName: ${fullName}\nRoll Number: ${rollNo}\nLogin Time: ${loginTime}${loginIp ? `\nIP Address: ${loginIp}` : ''}\n\nIf this was not you, contact the festival desk immediately.\n\n— FACES 2026 INVICTUS Team`;
 
   return sendMail({ from: emailFrom, to, subject, html, text });
 }
