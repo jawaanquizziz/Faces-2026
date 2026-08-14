@@ -9,7 +9,7 @@ import {
   UserSession, 
   EventItem 
 } from '../lib/mockDb';
-import { UserIcon, LogOutIcon, ArrowRightIcon, ShieldCheckIcon } from '../components/Icons';
+import { UserIcon, LogOutIcon, ArrowRightIcon, ShieldCheckIcon, CreditCardIcon } from '../components/Icons';
 
 function getEventPoster(title: string, category: string, description?: string): string {
   if (description && description.startsWith('[POSTER_URL:')) {
@@ -134,66 +134,89 @@ export default function ProfilePage() {
   };
 
   const handlePayNow = async (eventItem: any, userDetail: any) => {
-    const loadScript = () => {
-      return new Promise((resolve) => {
-        if ((window as any).Razorpay) {
-          resolve(true);
-          return;
-        }
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.async = true;
-        script.onload = () => resolve(true);
-        script.onerror = () => resolve(false);
-        document.body.appendChild(script);
-      });
-    };
+    try {
+      const loadScript = () => {
+        return new Promise((resolve) => {
+          if ((window as any).Razorpay) {
+            resolve(true);
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.async = true;
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.body.appendChild(script);
+        });
+      };
 
-    const resScript = await loadScript();
-    if (!resScript) {
-      alert("Failed to load Razorpay SDK. Please check your internet connection.");
-      return;
-    }
-
-    const options = {
-      key: "rzp_test_FACES2026MOCK",
-      amount: (eventItem.price || 150) * 100,
-      currency: "INR",
-      name: "FACES 2026 Festival",
-      description: `Registration Fee for ${eventItem.title}`,
-      image: "https://api.dicebear.com/7.x/adventurer/svg?seed=FACES",
-      prefill: {
-        name: session?.fullName || "",
-        email: session?.email || "",
-        contact: userDetail?.phoneNo || session?.phoneNo || ""
-      },
-      theme: {
-        color: "#E99C05"
-      },
-      handler: async function (response: any) {
-        try {
-          const res = await fetch('/api/events/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              eventId: eventItem.id,
-              email: session?.email,
-              mode: 'pay_online'
-            })
-          });
-          if (!res.ok) throw new Error('Failed to update registration status on server.');
-          const updated = await res.json();
-          setSession(updated);
-          sessionStorage.setItem('faces_session', JSON.stringify(updated));
-          alert(`Payment Successful! Razorpay Payment ID: ${response.razorpay_payment_id}`);
-        } catch (err: any) {
-          alert(err.message || 'Failed to finalize payment registration.');
-        }
+      const resScript = await loadScript();
+      if (!resScript) {
+        alert("Failed to load Razorpay SDK. Please check your internet connection.");
+        return;
       }
-    };
 
-    const rzp = new (window as any).Razorpay(options);
-    rzp.open();
+      // Create Order via server API
+      const orderRes = await fetch('/api/events/create-razorpay-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId: eventItem.id })
+      });
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) {
+        alert(orderData.error || "Failed to initialize payment order.");
+        return;
+      }
+
+      const options: any = {
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "FACES 2026 Festival",
+        description: `Registration Fee for ${eventItem.title}`,
+        image: "https://api.dicebear.com/7.x/adventurer/svg?seed=FACES",
+        prefill: {
+          name: session?.fullName || "",
+          email: session?.email || "",
+          contact: userDetail?.phoneNo || session?.phoneNo || ""
+        },
+        theme: {
+          color: "#E99C05"
+        },
+        handler: async function (response: any) {
+          try {
+            const res = await fetch('/api/events/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                eventId: eventItem.id,
+                email: session?.email,
+                mode: 'pay_online',
+                paymentId: response.razorpay_payment_id,
+                orderId: response.razorpay_order_id
+              })
+            });
+            if (!res.ok) throw new Error('Failed to update registration status on server.');
+            const updated = await res.json();
+            setSession(updated);
+            sessionStorage.setItem('faces_session', JSON.stringify(updated));
+            alert(`Payment Successful! Razorpay Payment ID: ${response.razorpay_payment_id}`);
+          } catch (err: any) {
+            alert(err.message || 'Failed to finalize payment registration.');
+          }
+        }
+      };
+
+      if (orderData.orderId) {
+        options.order_id = orderData.orderId;
+      }
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.open();
+    } catch (err: any) {
+      alert(err.message || "Failed to open Razorpay gateway.");
+    }
   };
 
   useEffect(() => {
@@ -685,35 +708,17 @@ export default function ProfilePage() {
                           ) : (
                             <div className="space-y-2">
                               <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider font-mono">
-                                <span className="text-emerald-400">Team Complete</span>
-                                <span className="text-zinc-400">Select Payment Mode</span>
+                                <span className="text-emerald-400">{event.type === 'solo' ? 'Ready to Pay' : 'Team Complete'}</span>
+                                <span className="text-amber-400">Secure Online Payment</span>
                               </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handlePayNow(event, detail)}
-                                  className="py-2.5 px-3 bg-gradient-to-r from-[#E99C05] via-[#ffb834] to-[#E99C05] hover:from-[#ffb834] hover:to-[#E99C05] text-black font-black text-[10px] uppercase tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
-                                >
-                                  <span>Online (Razorpay)</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOfflineModalData({
-                                      eventName: event.title,
-                                      price: event.price || 150,
-                                      rollNo: session.rollNo,
-                                      teamCode: teamCode || null,
-                                      teamName: detail?.teamName || null,
-                                      registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`
-                                    });
-                                    setShowOfflineModal(true);
-                                  }}
-                                  className="py-2.5 px-3 bg-zinc-900 hover:bg-zinc-800 text-cyan-400 hover:text-white border border-cyan-500/40 hover:border-cyan-400/80 font-black text-[10px] uppercase tracking-wider rounded-xl shadow-md active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-1.5"
-                                >
-                                  <span>Offline (Campus Desk)</span>
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handlePayNow(event, detail)}
+                                className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(233,156,5,0.35)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-2"
+                              >
+                                <CreditCardIcon className="w-4 h-4 text-black" />
+                                <span>Click to Pay</span>
+                              </button>
                             </div>
                           )}
                         </div>
