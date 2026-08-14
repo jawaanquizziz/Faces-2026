@@ -389,6 +389,7 @@ export async function POST(request: Request) {
           status: 'confirmed',
           paymentStatus: 'paid'
         };
+        event.registeredCount++;
       }
     }
 
