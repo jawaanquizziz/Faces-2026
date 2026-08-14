@@ -124,26 +124,28 @@ export const FOOTBALL_BRACKET: MatchBracket[] = [
 const isClient = typeof window !== 'undefined';
 let cachedEventsInMemory: EventItem[] | null = null;
 
-export async function getEvents(): Promise<EventItem[]> {
+export async function getEvents(forceRefresh = false): Promise<EventItem[]> {
   if (!isClient) return INITIAL_EVENTS;
-  if (cachedEventsInMemory && cachedEventsInMemory.length > 0) {
+  if (!forceRefresh && cachedEventsInMemory && cachedEventsInMemory.length > 0) {
     return cachedEventsInMemory;
   }
 
   try {
-    const saved = sessionStorage.getItem('faces_events_cache');
-    if (saved) {
-      cachedEventsInMemory = JSON.parse(saved);
-      fetch('/api/events')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            cachedEventsInMemory = data;
-            sessionStorage.setItem('faces_events_cache', JSON.stringify(data));
-          }
-        })
-        .catch(() => {});
-      return cachedEventsInMemory!;
+    if (!forceRefresh) {
+      const saved = sessionStorage.getItem('faces_events_cache');
+      if (saved) {
+        cachedEventsInMemory = JSON.parse(saved);
+        fetch('/api/events')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (Array.isArray(data) && data.length > 0) {
+              cachedEventsInMemory = data;
+              sessionStorage.setItem('faces_events_cache', JSON.stringify(data));
+            }
+          })
+          .catch(() => {});
+        return cachedEventsInMemory!;
+      }
     }
   } catch {}
 

@@ -49,6 +49,7 @@ const sanitizePhone = (val: string): string => {
 
 export default function RegisterModal({ isOpen, event, user, onClose, onSuccess }: RegisterModalProps) {
   const router = useRouter();
+  const isSolo = event?.type === 'solo';
   // Primary Student Details (Pre-filled from session, fully editable)
   const [fullName, setFullName] = useState('');
   const [rollNo, setRollNo] = useState('');
@@ -405,16 +406,24 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               </div>
             </div>
           ) : registrationSuccess ? (
-            <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border border-zinc-900/80 rounded-3xl p-5 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-slideUp space-y-6 animate-scaleUp">
+            <div className={`w-full max-w-[500px] bg-[#0a0b0f]/95 border ${isSolo ? 'border-emerald-500/30 shadow-[0_0_50px_rgba(16,185,129,0.1),0_10px_50px_rgba(0,0,0,0.85)]' : 'border-zinc-900/80 shadow-[0_0_50px_rgba(233,156,5,0.15),0_10px_50px_rgba(0,0,0,0.85)]'} rounded-3xl p-5 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl space-y-6 animate-scaleUp`}>
               <div className="space-y-2">
-                <div className="w-16 h-16 bg-brand-gold/10 border border-brand-gold/20 rounded-full flex items-center justify-center mx-auto text-brand-gold shadow-[0_0_20px_rgba(233,156,5,0.15)]">
-                  <SparklesIcon className="w-8 h-8 text-brand-gold animate-bounce" />
+                <div className={`w-16 h-16 ${isSolo ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.15)]' : 'bg-brand-gold/10 border border-brand-gold/20 text-brand-gold shadow-[0_0_20px_rgba(233,156,5,0.15)]'} rounded-full flex items-center justify-center mx-auto`}>
+                  {isSolo ? (
+                    <CheckCircleIcon className="w-8 h-8 text-emerald-400 animate-pulse" />
+                  ) : (
+                    <SparklesIcon className="w-8 h-8 text-brand-gold animate-bounce" />
+                  )}
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight font-outfit mt-4">
-                  {registrationMode === 'create_team' ? 'Team Created!' : registrationMode === 'join_team' ? 'Joined Team!' : 'Registration Submitted!'}
+                  {isSolo ? 'Registration Confirmed!' : registrationMode === 'create_team' ? 'Team Created!' : registrationMode === 'join_team' ? 'Joined Team!' : 'Registration Submitted!'}
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-                  You have successfully registered for <strong className="text-white">{event.title}</strong>.
+                  {isSolo ? (
+                    <span>You have successfully registered for the solo event <strong className="text-white">{event.title}</strong>.</span>
+                  ) : (
+                    <span>You have successfully registered for <strong className="text-white">{event.title}</strong>.</span>
+                  )}
                 </p>
               </div>
 
@@ -439,7 +448,38 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                 </div>
               )}
 
-              {registrationMode === 'create_team' && createdTeamCode ? (
+              {isSolo ? (
+                /* Redesigned Success UI for Solo Participants */
+                <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-3.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] text-center relative overflow-hidden">
+                  <div className="absolute -inset-10 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+                  
+                  <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono relative z-10">
+                    Individual Registration Pass Status
+                  </span>
+                  <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block relative z-10">
+                    Solo Registration Complete
+                  </span>
+                  
+                  <div className="border-t border-zinc-900/50 my-2 pt-2 text-left space-y-2 relative z-10">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-zinc-500 uppercase font-mono text-[9px]">Participant</span>
+                      <span className="text-white font-bold">{fullName}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-zinc-500 uppercase font-mono text-[9px]">Roll Number</span>
+                      <span className="text-white font-mono font-bold">{rollNo}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-zinc-500 uppercase font-mono text-[9px]">Department</span>
+                      <span className="text-white font-bold">{branch}</span>
+                    </div>
+                  </div>
+                  
+                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1 relative z-10">
+                    Go to your Account Page to pay online/offline and generate your individual entry ticket!
+                  </p>
+                </div>
+              ) : registrationMode === 'create_team' && createdTeamCode ? (
                 <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-3.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)] text-center">
                   <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
                     Your 5-Digit Team Code
@@ -947,10 +987,15 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                 {/* Submit CTA Button */}
                 <button
                   type="submit"
-                  disabled={registrationMode === 'join_team' && teamCodeToJoin.length === 5 && joinTeamInfo === null && teamCodeLookupAttempted}
+                  disabled={loading || (registrationMode === 'join_team' && teamCodeToJoin.length === 5 && joinTeamInfo === null && teamCodeLookupAttempted)}
                   className="w-full py-4 bg-brand-gold hover:bg-[#D0A703] text-black font-bold text-sm tracking-widest uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {event.type === 'solo'
+                  {loading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                      PROCESSING...
+                    </span>
+                  ) : event.type === 'solo'
                     ? 'CONFIRM REGISTRATION'
                     : registrationMode === 'join_team'
                       ? (joinTeamInfo?.isFull ? 'JOIN & CLOSE TEAM' : 'JOIN TEAM')

@@ -545,6 +545,10 @@ export default function ProfilePage() {
                               <span className="text-white font-bold uppercase">{event.type}</span>
                             </div>
                             <div className="flex flex-col gap-0.5 border-t border-zinc-900/60 pt-1.5 mt-1">
+                              <span className="text-zinc-500 uppercase text-[8px] font-semibold">Intake</span>
+                              <span className="text-emerald-400 font-bold uppercase font-mono">1/1 Registered</span>
+                            </div>
+                            <div className="flex flex-col gap-0.5 border-t border-zinc-900/60 pt-1.5 mt-1">
                               <span className="text-zinc-500 uppercase text-[8px] font-semibold">Reg Status</span>
                               <span className={`font-bold uppercase ${detail?.status === 'confirmed' ? 'text-emerald-400' : 'text-amber-400'}`}>
                                 {detail?.status === 'confirmed' ? 'Confirmed' : 'Pending'}

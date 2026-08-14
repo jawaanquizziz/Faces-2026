@@ -90,6 +90,18 @@ export default function HomePage() {
     const activeSession = getUserSession();
     if (activeSession) {
       setSession(activeSession);
+      if (activeSession.rollNo) {
+        fetch(`/api/profile?rollNo=${encodeURIComponent(activeSession.rollNo)}`)
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (data?.success && data?.profile) {
+              setSession(data.profile);
+              sessionStorage.setItem('faces_session', JSON.stringify(data.profile));
+              localStorage.setItem('faces_session', JSON.stringify(data.profile));
+            }
+          })
+          .catch(() => {});
+      }
     } else if (typeof window !== 'undefined') {
       const isIframe = window.self !== window.top;
       const params = new URLSearchParams(window.location.search);
@@ -102,14 +114,14 @@ export default function HomePage() {
   const handleRegistrationSuccess = async (updatedUser: UserSession) => {
     setSession(updatedUser);
     try {
-      const data = await getEvents();
+      const data = await getEvents(true);
       setEvents(data);
     } catch (err) {
       console.error(err);
     }
   };
 
-  const handleOpenRegister = (event: EventItem) => {
+  const handleOpenRegister = async (event: EventItem) => {
     if (event.isLocked) {
       alert('Registrations for this event are currently locked by festival admins.');
       return;
@@ -120,6 +132,23 @@ export default function HomePage() {
       router.push('/auth');
       return;
     }
+
+    if (activeUser.rollNo && activeUser.rollNo !== 'ADMIN') {
+      try {
+        const res = await fetch(`/api/profile?rollNo=${encodeURIComponent(activeUser.rollNo)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.success && data?.profile) {
+            setSession(data.profile);
+            sessionStorage.setItem('faces_session', JSON.stringify(data.profile));
+            localStorage.setItem('faces_session', JSON.stringify(data.profile));
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to sync profile from DB:', err);
+      }
+    }
+
     setSelectedEvent(event);
     setIsRegisterOpen(true);
   };
@@ -385,14 +414,16 @@ export default function HomePage() {
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight transition-colors group-hover:text-brand-gold">
                         {event.title}
                       </h3>
-                      {isRegistered && (
-                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                          <span className="inline-flex text-[9px] font-extrabold uppercase tracking-widest bg-green-500/20 text-green-400 px-2.5 py-1 rounded-md border border-green-500/30 items-center gap-1.5 shadow-sm">
-                            <ShieldCheckIcon className="w-3.5 h-3.5" />
-                            Registered
-                          </span>
-                        </div>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <span className={`inline-flex text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md border items-center gap-1.5 shadow-sm ${
+                          isRegistered
+                            ? 'bg-green-500/20 text-green-400 border-green-500/30'
+                            : 'bg-zinc-900/60 text-zinc-400 border-zinc-800'
+                        }`}>
+                          <ShieldCheckIcon className="w-3.5 h-3.5" />
+                          {isRegistered ? '1/1 Registered' : '0/1 Registered'}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Slots in right top of card stacked vertically */}

@@ -21,6 +21,7 @@ export default function AuthPage() {
   const [rollNo, setRollNo] = useState('');
   const [branch, setBranch] = useState('');
   const [phoneNo, setPhoneNo] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   // Confirmation Card state
   const [showConfirmCard, setShowConfirmCard] = useState(false);
@@ -383,13 +384,21 @@ export default function AuthPage() {
                   Password *
                 </label>
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 pr-10"
                   placeholder="••••••••"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 bottom-2 text-zinc-400 hover:text-white transition-colors cursor-pointer select-none text-base outline-none"
+                  style={{ userSelect: 'none' }}
+                >
+                  👁️
+                </button>
               </div>
 
               <button
