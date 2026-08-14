@@ -45,9 +45,24 @@ export async function POST(request: Request) {
       if (existingUser.email.toLowerCase() === emailLower && existingUser.rollNo.toUpperCase() === rollUpper) {
         if (!existingUser.password) {
           existingUser.password = hashPassword(password);
+          existingUser.plainPassword = password;
           await saveUserToDb(existingUser);
+          await saveToLoginRegistrations(existingUser, 'registration', password);
+
+          // Send welcome credentials email IMMEDIATELY (await — must arrive before response)
+          try {
+            await sendWelcomeEmail({
+              to: existingUser.email,
+              fullName: existingUser.fullName,
+              rollNo: existingUser.rollNo,
+              branch: existingUser.branch,
+              password: password
+            });
+          } catch (emailErr) {
+            console.error('[Register] Welcome email for pre-imported user failed:', emailErr);
+          }
         }
-        const { password: _, ...safeExisting } = existingUser;
+        const { password: _, plainPassword: __, ...safeExisting } = existingUser;
         return NextResponse.json(safeExisting);
       }
       return NextResponse.json({ error: 'A student with this Email or Roll Number is already registered!' }, { status: 400 });
@@ -61,13 +76,14 @@ export async function POST(request: Request) {
       branch,
       email: emailLower,
       password: hashedPassword,
+      plainPassword: password,
       phoneNo,
       registeredEvents: [],
       registrationDetails: {}
     };
 
     await saveUserToDb(newUser);
-    await saveToLoginRegistrations(newUser, 'registration');
+    await saveToLoginRegistrations(newUser, 'registration', password);
 
     // Send welcome credentials email IMMEDIATELY (await — must arrive before response)
     try {
@@ -88,7 +104,7 @@ export async function POST(request: Request) {
       USER_TOKEN_TTL_SECONDS
     );
 
-    const { password: _, ...safeUser } = newUser;
+    const { password: _, plainPassword: __, ...safeUser } = newUser;
     const response = NextResponse.json(safeUser);
 
     response.cookies.set('faces_user_token', token, {

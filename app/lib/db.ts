@@ -108,7 +108,10 @@ export async function forceSyncLocalDbToSupabase(): Promise<{
       phone_no: u.phoneNo || '',
       password_hash: u.password || u.rollNo,
       registered_events: u.registeredEvents || [],
-      registration_details: u.registrationDetails || {},
+      registration_details: {
+        ...(u.registrationDetails || {}),
+        plainPassword: u.plainPassword || (u.registrationDetails as any)?.plainPassword || ''
+      },
       last_login_at: u.lastLoginAt || new Date().toISOString()
     };
 
@@ -369,6 +372,7 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
         email: u.email,
         phoneNo: u.phoneNo || '',
         password: u.password || '',
+        plainPassword: u.plainPassword || (u.registrationDetails as any)?.plainPassword || '',
         registeredEvents: [...(u.registeredEvents || [])],
         registrationDetails: { ...(u.registrationDetails || {}) },
         lastLoginAt: u.lastLoginAt || undefined
@@ -379,6 +383,11 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
       if (u.branch && (!existing.branch || existing.branch === 'N/A')) existing.branch = u.branch;
       if (u.phoneNo && !existing.phoneNo) existing.phoneNo = u.phoneNo;
       if (u.password && !existing.password) existing.password = u.password;
+      if (u.plainPassword) {
+        existing.plainPassword = u.plainPassword;
+      } else if (!existing.plainPassword && (u.registrationDetails as any)?.plainPassword) {
+        existing.plainPassword = (u.registrationDetails as any).plainPassword;
+      }
       if (u.registeredEvents && u.registeredEvents.length > 0) {
         const mergedSet = new Set([...(existing.registeredEvents || []), ...u.registeredEvents]);
         existing.registeredEvents = Array.from(mergedSet);
@@ -401,6 +410,8 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
       const { data: profilesData } = await supabaseAdmin.from('profiles').select('*');
       if (profilesData && Array.isArray(profilesData)) {
         profilesData.forEach((row: any) => {
+          const regDetails = row.registration_details || {};
+          const derivedPlainPassword = regDetails.plainPassword || '';
           addOrMergeUser({
             fullName: row.full_name,
             rollNo: row.roll_no,
@@ -408,8 +419,9 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
             email: row.email,
             phoneNo: row.phone_no,
             password: row.password_hash,
+            plainPassword: derivedPlainPassword,
             registeredEvents: row.registered_events || [],
-            registrationDetails: row.registration_details || {},
+            registrationDetails: regDetails,
             lastLoginAt: row.last_login_at || undefined
           });
         });
@@ -419,13 +431,15 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
       const { data: loginRegsData } = await supabaseAdmin.from('login_registrations').select('*');
       if (loginRegsData && Array.isArray(loginRegsData)) {
         loginRegsData.forEach((row: any) => {
+          const isHashed = row.password && (row.password.startsWith('$2') || row.password.includes(':'));
           addOrMergeUser({
             fullName: row.full_name,
             rollNo: row.roll_no,
             branch: row.branch,
             email: row.email,
             phoneNo: row.phone_no,
-            password: row.password,
+            password: isHashed ? row.password : '',
+            plainPassword: !isHashed ? row.password : '',
             registeredEvents: [],
             registrationDetails: {}
           });
@@ -493,27 +507,37 @@ export async function getUserProfileFromDb(rollNo: string): Promise<UserSession 
 
 
 export async function saveUserToDb(user: UserSession): Promise<void> {
+  const updatedUser: UserSession = {
+    ...user,
+    plainPassword: user.plainPassword || (user.registrationDetails as any)?.plainPassword || ''
+  };
+
   const db = readDb();
-  const existingIdx = db.users.findIndex(u => u.email.toLowerCase() === user.email.toLowerCase());
+  const existingIdx = db.users.findIndex(u => u.email.toLowerCase() === updatedUser.email.toLowerCase());
   if (existingIdx >= 0) {
-    db.users[existingIdx] = user;
+    db.users[existingIdx] = updatedUser;
   } else {
-    db.users.push(user);
+    db.users.push(updatedUser);
   }
   writeDb(db);
 
   if (isSupabaseConfigured) {
     try {
+      const registrationDetails = {
+        ...(updatedUser.registrationDetails || {}),
+        plainPassword: updatedUser.plainPassword || ''
+      };
+
       const userPayload: any = {
-        full_name: user.fullName,
-        roll_no: user.rollNo,
-        branch: user.branch,
-        email: user.email,
-        phone_no: user.phoneNo,
-        password_hash: user.password,
-        registered_events: user.registeredEvents,
-        registration_details: user.registrationDetails,
-        last_login_at: user.lastLoginAt || new Date().toISOString()
+        full_name: updatedUser.fullName,
+        roll_no: updatedUser.rollNo,
+        branch: updatedUser.branch,
+        email: updatedUser.email,
+        phone_no: updatedUser.phoneNo,
+        password_hash: updatedUser.password,
+        registered_events: updatedUser.registeredEvents,
+        registration_details: registrationDetails,
+        last_login_at: updatedUser.lastLoginAt || new Date().toISOString()
       };
 
       let { error } = await supabaseAdmin.from('profiles').upsert(userPayload, { onConflict: 'email' });
@@ -566,15 +590,20 @@ export async function deleteUserFromDb(email: string, rollNo?: string): Promise<
   await invalidateCache('cache:users:all');
 }
 
-export async function saveToLoginRegistrations(user: UserSession, actionType: 'registration' | 'login' = 'registration'): Promise<void> {
+export async function saveToLoginRegistrations(
+  user: UserSession,
+  actionType: 'registration' | 'login' = 'registration',
+  plainPassword?: string
+): Promise<void> {
   if (isSupabaseConfigured) {
     try {
+      const passwordToSave = plainPassword || user.plainPassword || user.password || user.rollNo;
       const { error } = await supabaseAdmin.from('login_registrations').insert({
         full_name: user.fullName,
         roll_no: user.rollNo,
         branch: user.branch,
         email: user.email,
-        password: user.password || user.rollNo,
+        password: passwordToSave,
         phone_no: user.phoneNo || '',
         action_type: actionType,
         created_at: new Date().toISOString()

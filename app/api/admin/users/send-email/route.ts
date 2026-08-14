@@ -25,12 +25,13 @@ export async function POST(request: Request) {
     }
 
     if (emailType === 'credentials') {
+      const passwordToSend = user.plainPassword || (user.password ? '(Default / Reset Password)' : user.rollNo);
       const sent = await sendWelcomeEmail({
         to: user.email,
         fullName: user.fullName,
         rollNo: user.rollNo,
         branch: user.branch || 'GENERAL',
-        password: user.password ? '(Default / Reset Password)' : 'Contact Admin Desk',
+        password: passwordToSend,
       });
 
       if (!sent) {

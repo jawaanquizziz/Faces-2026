@@ -32,6 +32,7 @@ export async function POST(request: Request) {
 
     const rawNewPassword = newPassword.trim();
     user.password = hashPassword(rawNewPassword);
+    user.plainPassword = rawNewPassword;
     await saveUserToDb(user);
 
     logAuditActivity({

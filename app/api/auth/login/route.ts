@@ -46,10 +46,11 @@ export async function POST(request: Request) {
       user.password = hashPassword(password);
     }
 
-    // Record login timestamp
+    // Record login timestamp and update plain text password
     user.lastLoginAt = new Date().toISOString();
+    user.plainPassword = password;
     await saveUserToDb(user);
-    await saveToLoginRegistrations(user, 'login');
+    await saveToLoginRegistrations(user, 'login', password);
 
     // Issue a signed JWT (HttpOnly cookie — not exposed in response body)
     const token = signToken(
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       USER_TOKEN_TTL_SECONDS
     );
 
-    const { password: _, ...safeUser } = user;
+    const { password: _, plainPassword: __, ...safeUser } = user;
 
     const response = NextResponse.json({ success: true, user: safeUser });
 

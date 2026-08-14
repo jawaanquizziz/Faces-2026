@@ -39,11 +39,12 @@ export async function PUT(request: Request) {
       rollNo: rollNo ?? existingUser.rollNo,
       branch: branch ?? existingUser.branch,
       phoneNo: phoneNo ?? existingUser.phoneNo,
-      password: password ? hashPassword(password) : existingUser.password
+      password: password ? hashPassword(password) : existingUser.password,
+      plainPassword: password ? password : existingUser.plainPassword
     };
 
     await saveUserToDb(updatedUser);
-    const { password: _, ...safeUser } = updatedUser;
+    const { password: _, plainPassword: __, ...safeUser } = updatedUser;
     return NextResponse.json({ message: 'Student details updated successfully', user: safeUser });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED_ADMIN') {

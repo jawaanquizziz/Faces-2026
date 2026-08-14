@@ -45,7 +45,7 @@ export async function getTransporter(overrideSettings?: {
     secure: port === 465,
     auth: { user, pass },
     tls: {
-      rejectUnauthorized: process.env.NODE_ENV === 'production',
+      rejectUnauthorized: false,
     },
   });
 }

@@ -65,7 +65,7 @@ export default function StudentRow({
       <td className="px-4 py-3">
         <div className="inline-flex items-center gap-2 font-mono">
           <span className="rounded-md border border-white/[0.08] bg-[#0a0b10] px-2 py-1 text-[11px] font-bold text-amber-300">
-            {showPassword ? student.password || '—' : '••••••••'}
+            {showPassword ? student.plainPassword || 'Hashed / Default (Roll No)' : '••••••••'}
           </span>
           <button
             type="button"
