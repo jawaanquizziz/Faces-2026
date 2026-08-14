@@ -7,9 +7,6 @@ export default function SettingsTab() {
   const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
-  const [razorpayKeyId, setRazorpayKeyId] = useState('');
-  const [razorpayKeySecret, setRazorpayKeySecret] = useState('');
-  const [showKeySecret, setShowKeySecret] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -32,7 +29,6 @@ export default function SettingsTab() {
       const dataPay = await resPay.json();
       if (resPay.ok) {
         setEnableOnlinePayment(Boolean(dataPay.enableOnlinePayment));
-        setRazorpayKeyId(dataPay.razorpayKeyId || '');
       }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error connecting to server.' });
@@ -87,8 +83,6 @@ export default function SettingsTab() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           enableOnlinePayment,
-          razorpayKeyId: razorpayKeyId.trim(),
-          ...(razorpayKeySecret.trim() && { razorpayKeySecret: razorpayKeySecret.trim() }),
         }),
       });
       const data = await res.json();
@@ -130,7 +124,7 @@ export default function SettingsTab() {
           Admin Security & Portal Settings
         </h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Manage system configurations, Razorpay payment gateway credentials, and portal access keys.
+          Manage system configurations, online payment activation, and portal access keys.
         </p>
       </div>
 
@@ -159,7 +153,7 @@ export default function SettingsTab() {
         </div>
       )}
 
-      {/* CARD 1: RAZORPAY PAYMENT GATEWAY CONFIGURATION & TOGGLE */}
+      {/* CARD 1: ONLINE PAYMENT TOGGLE */}
       <div className="rounded-2xl border border-amber-500/30 bg-[#0c0d12]/90 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-6">
           <div>
@@ -168,10 +162,10 @@ export default function SettingsTab() {
               {enableOnlinePayment ? 'ONLINE PAYMENTS ENABLED (ON)' : 'ONLINE PAYMENTS DISABLED (OFF - DEFAULT)'}
             </span>
             <h3 className="text-lg font-bold text-white mt-2">
-              Razorpay Payment Gateway & Online Payment Toggle
+              Online Payment Mode Toggle
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Turn online payments ON or OFF. When OFF, students can register directly and pay cash at the offline desk.
+              Turn online payments ON or OFF. When OFF, students register directly without opening online payment gateway modals.
             </p>
           </div>
         </div>
@@ -205,51 +199,13 @@ export default function SettingsTab() {
             </button>
           </div>
 
-          {/* Credentials Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 font-mono">
-                Razorpay Key ID
-              </label>
-              <input
-                type="text"
-                value={razorpayKeyId}
-                onChange={(e) => setRazorpayKeyId(e.target.value)}
-                placeholder="rzp_live_xxxxxxxx"
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 font-mono focus:border-[#E99C05] focus:outline-none transition-all"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 font-mono">
-                Razorpay Key Secret
-              </label>
-              <div className="relative">
-                <input
-                  type={showKeySecret ? 'text' : 'password'}
-                  value={razorpayKeySecret}
-                  onChange={(e) => setRazorpayKeySecret(e.target.value)}
-                  placeholder="Leave blank to keep existing secret"
-                  className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 font-mono focus:border-[#E99C05] focus:outline-none transition-all pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowKeySecret(!showKeySecret)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1"
-                >
-                  {showKeySecret ? '🙈' : '👁️'}
-                </button>
-              </div>
-            </div>
-          </div>
-
           <div className="pt-2">
             <button
               type="submit"
               disabled={savingPayment}
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-black bg-[#E99C05] hover:bg-[#d48d04] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-[#E99C05]/20 cursor-pointer"
             >
-              {savingPayment ? 'Saving Payment Settings…' : 'Save Payment Gateway Settings'}
+              {savingPayment ? 'Saving Payment Settings…' : 'Save Payment Mode Setting'}
             </button>
           </div>
         </form>

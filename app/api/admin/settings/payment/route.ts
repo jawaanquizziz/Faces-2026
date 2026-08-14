@@ -9,8 +9,6 @@ export async function GET(request: Request) {
     return NextResponse.json({
       success: true,
       enableOnlinePayment: settings.enableOnlinePayment,
-      razorpayKeyId: settings.razorpayKeyId,
-      hasKeySecret: Boolean(settings.razorpayKeySecret),
     });
   } catch (err: any) {
     if (err.message === 'UNAUTHORIZED_ADMIN') {
@@ -24,7 +22,7 @@ export async function POST(request: Request) {
   try {
     verifyAdminAuth(request);
     const body = await request.json();
-    const { enableOnlinePayment, razorpayKeyId, razorpayKeySecret } = body;
+    const { enableOnlinePayment } = body;
 
     if (typeof enableOnlinePayment !== 'boolean') {
       return NextResponse.json({ error: 'enableOnlinePayment boolean is required.' }, { status: 400 });
@@ -32,8 +30,6 @@ export async function POST(request: Request) {
 
     await savePaymentSettingsToDb({
       enableOnlinePayment,
-      razorpayKeyId,
-      razorpayKeySecret,
     });
 
     return NextResponse.json({

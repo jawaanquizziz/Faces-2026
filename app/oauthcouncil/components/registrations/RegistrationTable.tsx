@@ -52,6 +52,7 @@ export default function RegistrationTable({
               </th>
             )}
             {event.type !== 'solo' && <th className="px-4 py-3 font-semibold">Teammates & Substitutes</th>}
+            <th className="px-4 py-3 font-semibold">Payment Status & Txn ID</th>
             <th className="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
@@ -60,6 +61,8 @@ export default function RegistrationTable({
             const detail = u.registrationDetails?.[event.id];
             const teamNameDisplay = event.category === 'sports' ? (u.branch || detail?.teamName || '—') : (detail?.teamName || '—');
             const substitutes = detail?.substitutes || [];
+            const paymentStatus = detail?.paymentStatus || 'confirmed';
+            const txnId = (detail as any)?.razorpayPaymentId || (detail as any)?.paymentId || null;
             return (
               <tr
                 key={u.email}
@@ -120,6 +123,29 @@ export default function RegistrationTable({
                     )}
                   </td>
                 )}
+                <td className="px-4 py-3">
+                  <div className="space-y-1">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                        paymentStatus === 'paid' || paymentStatus === 'confirmed'
+                          ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                          : 'border border-amber-500/30 bg-amber-500/10 text-amber-300'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          paymentStatus === 'paid' || paymentStatus === 'confirmed' ? 'bg-emerald-400' : 'bg-amber-400'
+                        }`}
+                      />
+                      {paymentStatus === 'paid' ? 'PAID (ONLINE)' : paymentStatus === 'confirmed' ? 'CONFIRMED' : paymentStatus.toUpperCase()}
+                    </span>
+                    {txnId && (
+                      <div className="font-mono text-[10px] text-zinc-400">
+                        Txn: <span className="text-emerald-300 font-bold">{txnId}</span>
+                      </div>
+                    )}
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-right">
                   {onEditStudent && (
                     <button
