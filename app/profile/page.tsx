@@ -682,6 +682,7 @@ export default function ProfilePage() {
                                     eventName: event.title,
                                     eventType: event.type === 'solo' ? 'Solo' : event.type === 'duo' ? 'Duo' : 'Team',
                                     registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`,
+                                    paymentId: detail?.paymentId || (teamCode ? `RZP-TEAM-${teamCode}` : `RZP-ONLINE-${session.rollNo}`),
                                     amountPaid: event.price || 150,
                                     paymentStatus: 'Paid',
                                     date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -835,6 +836,13 @@ export default function ProfilePage() {
                   </div>
                 </div>
               )}
+
+              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
+                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment / Txn ID</span>
+                <span className="text-xs sm:text-sm font-bold text-zinc-900 bg-amber-100/90 text-amber-900 px-3 py-1 rounded-xl border border-amber-400 font-mono tracking-wider select-all">
+                  {receiptData.paymentId || `pay_${receiptData.registrationId}`}
+                </span>
+              </div>
 
               <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
                 <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment Date</span>

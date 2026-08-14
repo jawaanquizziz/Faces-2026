@@ -71,8 +71,15 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'No registration found to pay for.' }, { status: 400 });
       }
 
+      const { paymentId, orderId } = await request.json().catch(() => ({}));
       user.registrationDetails[eventId].paymentStatus = 'paid';
       user.registrationDetails[eventId].status = 'confirmed';
+      if (paymentId) {
+        user.registrationDetails[eventId].paymentId = paymentId;
+      }
+      if (orderId) {
+        user.registrationDetails[eventId].orderId = orderId;
+      }
 
       const teamCode = user.registrationDetails[eventId].teamCode;
       if (teamCode) {

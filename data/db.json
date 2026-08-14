@@ -109,6 +109,23 @@
       "rules": [],
       "price": 30,
       "isLocked": false
+    },
+    {
+      "id": "c-solo3-7080",
+      "title": "solo 3",
+      "category": "cultural",
+      "day": 3,
+      "type": "solo",
+      "date": "Day 3 - Aug 21",
+      "time": "8:30 am - 02:00 pm",
+      "venue": "Agnels’s Basketball Court",
+      "coordinators": [],
+      "maxParticipants": 2,
+      "registeredCount": 1,
+      "description": "",
+      "rules": [],
+      "price": 1,
+      "isLocked": false
     }
   ],
   "users": [
@@ -237,6 +254,27 @@
       "password": "S239!",
       "registeredEvents": [],
       "registrationDetails": {}
+    },
+    {
+      "fullName": "Jawaan Santh",
+      "rollNo": "5024125",
+      "branch": "CSE/IT",
+      "email": "jawaan2720@gmail.com",
+      "phoneNo": "+919004845382",
+      "password": "e8b43755e3b598e8199233253fbafe7f:451cfb419b808a18c98a11038c21ab1ead4b05d58fb5891cf1f4db054b9403c2acf83dfcf82d38da8848f57fe649339cece5bab43eca08cd9c35c1c940213516",
+      "plainPassword": "J125!",
+      "registeredEvents": [
+        "c-solo3-7080"
+      ],
+      "registrationDetails": {
+        "c-solo3-7080": {
+          "status": "confirmed",
+          "phoneNo": "9004845382",
+          "paymentStatus": "paid"
+        },
+        "plainPassword": "J125!"
+      },
+      "lastLoginAt": "2026-08-14T10:05:32.626Z"
     }
   ],
   "announcements": [],

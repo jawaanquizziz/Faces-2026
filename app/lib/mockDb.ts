@@ -14,6 +14,8 @@ export interface EventRegistrationDetail {
   status?: 'pending_acceptance' | 'pending_payment' | 'confirmed';
   paymentStatus?: 'pending_members' | 'ready_for_payment' | 'unpaid' | 'paid';
   paymentMethod?: string;
+  paymentId?: string;
+  orderId?: string;
   teammates?: Teammate[];
   substitutes?: Teammate[];
 }
