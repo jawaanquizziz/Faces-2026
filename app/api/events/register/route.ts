@@ -383,11 +383,11 @@ export async function POST(request: Request) {
 
         event.registeredCount++;
       } else {
-        // Solo event
+        // Solo event - requires payment via Razorpay or campus desk to mark as paid
         user.registrationDetails[eventId] = {
           phoneNo: detail?.phoneNo || user.phoneNo || '',
-          status: 'confirmed',
-          paymentStatus: 'paid'
+          status: 'pending_payment',
+          paymentStatus: 'unpaid'
         };
         event.registeredCount++;
       }

@@ -11,8 +11,8 @@ export interface EventRegistrationDetail {
   teamName?: string;
   teamCode?: string;
   isLeader?: boolean;
-  status?: 'pending_acceptance' | 'confirmed';
-  paymentStatus?: 'pending_members' | 'ready_for_payment' | 'paid';
+  status?: 'pending_acceptance' | 'pending_payment' | 'confirmed';
+  paymentStatus?: 'pending_members' | 'ready_for_payment' | 'unpaid' | 'paid';
   paymentMethod?: string;
   teammates?: Teammate[];
   substitutes?: Teammate[];

@@ -457,7 +457,7 @@ export default function ProfilePage() {
                   const detail = session.registrationDetails?.[event.id];
                   const teamCode = detail?.teamCode;
                   const reqTeamSize = event.type === 'solo' ? 1 : event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
-                  const isPaid = detail?.paymentStatus === 'paid' || detail?.status === 'confirmed';
+                  const isPaid = detail?.paymentStatus === 'paid';
                   const isLeader = (detail as any)?.isLeader !== false;
                   const joinedCount = detail?.teammates ? detail.teammates.length + 1 : 1;
                   const posterUrl = getEventPoster(event.title, event.category, event.description);

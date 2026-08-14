@@ -8,6 +8,7 @@ import RazorpayModal from '../offline/components/RazorpayModal';
 import { 
   XMarkIcon, 
   ShieldCheckIcon, 
+  ShieldAlertIcon,
   FlagIcon, 
   CrownIcon, 
   UserIcon, 
@@ -356,10 +357,10 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
           {user && user.registeredEvents?.includes(event.id) && !registrationSuccess ? (
             <div className="w-full max-w-[500px] bg-[#0a0b0f]/95 border-2 border-amber-500/40 rounded-3xl p-6 sm:p-10 text-center relative flex flex-col justify-between max-h-[94vh] overflow-y-auto no-scrollbar backdrop-blur-xl shadow-[0_0_50px_rgba(233,156,5,0.2),0_10px_50px_rgba(0,0,0,0.85)] animate-scaleUp space-y-6">
               <div className="space-y-3">
-                <div className="w-16 h-16 bg-amber-500/20 border-2 border-amber-500/40 rounded-3xl flex items-center justify-center mx-auto text-3xl text-amber-400 shadow-[0_0_20px_rgba(233,156,5,0.3)]">
-                  ⚠️
+                <div className="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center mx-auto text-amber-400 shadow-[0_0_20px_rgba(233,156,5,0.2)]">
+                  <ShieldAlertIcon className="w-8 h-8 text-amber-400" />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight font-outfit">
+                <h2 className="text-xl sm:text-2xl font-bold text-white uppercase tracking-tight font-outfit">
                   You Are Already Registered!
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">
@@ -393,7 +394,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   }}
                   className="w-full py-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_25px_rgba(233,156,5,0.4)] transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <span>👤 GO TO ACCOUNT PAGE TO CHECK REGISTERED EVENTS</span>
+                  <UserIcon className="w-4 h-4 text-black" />
+                  <span>GO TO ACCOUNT PAGE TO CHECK REGISTERED EVENTS</span>
                 </button>
 
                 <button
@@ -546,7 +548,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   }}
                   className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs tracking-wider uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center flex items-center justify-center gap-2"
                 >
-                  <span>GO TO ACCOUNT PAGE TO PAY 💳</span>
+                  <CreditCardIcon className="w-4 h-4 text-black" />
+                  <span>GO TO ACCOUNT PAGE TO PAY</span>
                 </button>
                 <button
                   type="button"
