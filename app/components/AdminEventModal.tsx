@@ -34,6 +34,7 @@ export default function AdminEventModal({
   const [rules, setRules] = useState('');
   const [isLocked, setIsLocked] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
+  const [whatsappLink, setWhatsappLink] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export default function AdminEventModal({
       setMaxTeamSize(eventToEdit.maxTeamSize ?? (eventToEdit.type === 'duo' ? 2 : 5));
       setMaxSubstitutes(eventToEdit.maxSubstitutes ?? 0);
       setPrice(eventToEdit.price ?? 150);
+      setWhatsappLink(eventToEdit.whatsappLink || '');
       
       // Parse description and optional posterUrl
       let rawDesc = eventToEdit.description || '';
@@ -88,6 +90,7 @@ export default function AdminEventModal({
       setDescription('');
       setPosterUrl('');
       setRules('');
+      setWhatsappLink('');
       setIsLocked(false);
       setIsVisible(true);
     }
@@ -143,7 +146,8 @@ export default function AdminEventModal({
         description: serializedDescription,
         rules: rules.split('\n').map(r => r.trim()).filter(Boolean),
         isLocked,
-        isVisible
+        isVisible,
+        whatsappLink
       };
 
       const res = await fetch(endpoint, {
@@ -395,7 +399,23 @@ export default function AdminEventModal({
             </div>
           </div>
 
-
+          {/* WhatsApp Group Link */}
+          <div>
+            <label htmlFor="event-whatsapp-input" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">
+              WhatsApp Group Link (Optional)
+            </label>
+            <input
+              id="event-whatsapp-input"
+              type="url"
+              value={whatsappLink}
+              onChange={e => setWhatsappLink(e.target.value)}
+              placeholder="e.g. https://chat.whatsapp.com/..."
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
+            />
+            <p className="text-[11px] text-zinc-400 mt-1">
+              Used to join the event group. Only visible to students once they have successfully paid.
+            </p>
+          </div>
 
           {/* Row 4: Event Lock & Visibility Controls */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getPaymentSettingsFromDb } from '../../../lib/db';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const settings = await getPaymentSettingsFromDb();

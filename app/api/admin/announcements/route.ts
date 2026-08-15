@@ -3,6 +3,8 @@ import { getAnnouncementsFromDb, saveAnnouncementToDb, deleteAnnouncementFromDb 
 import { Announcement } from '../../../lib/mockDb';
 import { verifyAdminAuth } from '../../../lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const announcements = await getAnnouncementsFromDb();

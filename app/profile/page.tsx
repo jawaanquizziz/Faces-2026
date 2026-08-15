@@ -65,25 +65,49 @@ function getDisplayPassword(session: UserSession): string {
   return `${letter}${paddedDigits}!`;
 }
 
+function getFacesId(email: string = '', rollNo: string = ''): string {
+  let hash = 0;
+  const str = (email + rollNo).toLowerCase();
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const idValue = Math.abs(hash % 90000) + 10000;
+  return `FACES-${idValue}`;
+}
+
 export default function ProfilePage() {
   const router = useRouter();
-  const [session, setSession] = useState<UserSession | null>(() => {
-    if (typeof window !== 'undefined') {
-      return getUserSession();
-    }
-    return null;
-  });
+  const [session, setSession] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [allUsers, setAllUsers] = useState<UserSession[]>([]);
   const [copied, setCopied] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [receiptData, setReceiptData] = useState<any>(null);
+  const [receiptTheme, setReceiptTheme] = useState<'light' | 'dark' | 'system'>('system');
+  const [themePreference, setThemePreference] = useState<'light' | 'dark'>('dark');
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [offlineModalData, setOfflineModalData] = useState<any>(null);
+
+  useEffect(() => {
+    if (receiptTheme === 'system') {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setThemePreference(isDark ? 'dark' : 'light');
+
+      const mediaQueryHandler = (e: MediaQueryListEvent) => {
+        setThemePreference(e.matches ? 'dark' : 'light');
+      };
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+      mql.addEventListener('change', mediaQueryHandler);
+      return () => mql.removeEventListener('change', mediaQueryHandler);
+    } else {
+      setThemePreference(receiptTheme);
+    }
+  }, [receiptTheme, showReceiptModal]);
 
   const [avatarUrl, setAvatarUrl] = useState<string>('');
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
+  const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
 
   useEffect(() => {
     fetch('/api/settings/payment')
@@ -91,6 +115,7 @@ export default function ProfilePage() {
       .then((data) => {
         if (data.success) {
           setEnableOnlinePayment(Boolean(data.enableOnlinePayment));
+          setPreRegistrationOnly(Boolean(data.preRegistrationOnly));
         }
       })
       .catch(() => {});
@@ -184,6 +209,29 @@ export default function ProfilePage() {
         theme: {
           color: "#E99C05"
         },
+        modal: {
+          ondismiss: async function () {
+            try {
+              const res = await fetch('/api/events/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  eventId: eventItem.id,
+                  email: session?.email,
+                  mode: 'unregister'
+                })
+              });
+              if (res.ok) {
+                const updated = await res.json();
+                setSession(updated);
+                sessionStorage.setItem('faces_session', JSON.stringify(updated));
+                alert('Payment cancelled / closed. Your registration for this event has been cancelled.');
+              }
+            } catch (err: any) {
+              console.error('Failed to auto-unregister on payment close:', err);
+            }
+          }
+        },
         handler: async function (response: any) {
           try {
             const res = await fetch('/api/events/register', {
@@ -225,6 +273,7 @@ export default function ProfilePage() {
       router.push('/auth');
       return;
     }
+    setSession(activeSession);
 
     const loadData = async () => {
       try {
@@ -273,6 +322,20 @@ export default function ProfilePage() {
     return sum + (detail?.paymentStatus === 'paid' ? (e.price ?? 150) : 0);
   }, 0);
   const totalPending = totalCost - totalPaid;
+
+  const isDark = themePreference === 'dark';
+
+  const userEventIds = session?.registeredEvents || [];
+  const registeredDetailsList = userEventIds.map(id => {
+    const ev = events.find(e => e.id === id);
+    const detail = session?.registrationDetails?.[id];
+    return {
+      id,
+      event: ev,
+      detail,
+      isPaid: detail?.paymentStatus === 'paid'
+    };
+  }).filter(item => item.event !== undefined);
 
   return (
     <div className="min-h-screen bg-[#07080a] text-white font-sans flex flex-col relative selection:bg-brand-gold selection:text-black">
@@ -362,6 +425,9 @@ export default function ProfilePage() {
                   <h3 className="text-lg font-black text-white uppercase tracking-wide truncate font-fahkwang">
                     {session.fullName}
                   </h3>
+                  <p className="text-[10px] font-bold text-brand-gold uppercase tracking-widest font-mono select-all">
+                    {getFacesId(session.email, session.rollNo)}
+                  </p>
                 </div>
               </div>
 
@@ -416,6 +482,10 @@ export default function ProfilePage() {
               {/* Details list block */}
               <div className="bg-zinc-950/50 border border-zinc-900/80 rounded-2xl p-4.5 space-y-3.5 text-xs shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
                 <div className="flex justify-between items-center py-1 border-b border-zinc-900/30">
+                  <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">FACES ID</span>
+                  <span className="text-sm font-extrabold text-brand-gold font-mono select-all">{getFacesId(session.email, session.rollNo)}</span>
+                </div>
+                <div className="flex justify-between items-center py-1 border-b border-zinc-900/30">
                   <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Full Name</span>
                   <span className="text-sm font-extrabold text-white">{session.fullName}</span>
                 </div>
@@ -466,20 +536,31 @@ export default function ProfilePage() {
                   Payment Fee Summary
                 </h4>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="bg-zinc-950/60 border border-zinc-900/80 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
-                  <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block leading-tight">Total</span>
-                  <span className="text-sm sm:text-base font-black text-white font-mono block">₹{totalCost}</span>
+              {preRegistrationOnly ? (
+                <div className="bg-amber-500/5 border border-amber-500/20 p-4.5 rounded-2xl text-center">
+                  <span className="text-[10px] text-brand-gold font-bold uppercase tracking-widest block font-mono mb-1.5">
+                    Pre-Registration Mode Active
+                  </span>
+                  <p className="text-[10px] text-zinc-400 leading-normal">
+                    Online payments are disabled. Registered slot entries do not require checkout.
+                  </p>
                 </div>
-                <div className="bg-emerald-500/5 border border-emerald-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
-                  <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider block leading-tight">Paid</span>
-                  <span className="text-sm sm:text-base font-black text-emerald-400 font-mono block">₹{totalPaid}</span>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-zinc-950/60 border border-zinc-900/80 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                    <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block leading-tight">Total</span>
+                    <span className="text-sm sm:text-base font-black text-white font-mono block">₹{totalCost}</span>
+                  </div>
+                  <div className="bg-emerald-500/5 border border-emerald-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                    <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider block leading-tight">Paid</span>
+                    <span className="text-sm sm:text-base font-black text-emerald-400 font-mono block">₹{totalPaid}</span>
+                  </div>
+                  <div className="bg-amber-500/5 border border-amber-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                    <span className="text-[9px] text-brand-gold font-bold uppercase tracking-wider block leading-tight">Pending</span>
+                    <span className="text-sm sm:text-base font-black text-brand-gold font-mono block">₹{totalPending}</span>
+                  </div>
                 </div>
-                <div className="bg-amber-500/5 border border-amber-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
-                  <span className="text-[9px] text-brand-gold font-bold uppercase tracking-wider block leading-tight">Pending</span>
-                  <span className="text-sm sm:text-base font-black text-brand-gold font-mono block">₹{totalPending}</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -581,7 +662,7 @@ export default function ProfilePage() {
                             <div className="flex flex-col gap-0.5">
                               <span className="text-zinc-500 uppercase text-[8px] font-semibold">Registration ID</span>
                               <span className="text-white font-bold tracking-tight select-all truncate">
-                                {`REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`}
+                                {`REG-${event.id.slice(0, 3).toUpperCase()}-${(teamCode || session.rollNo.slice(-4)).toUpperCase()}`}
                               </span>
                             </div>
                             <div className="flex flex-col gap-0.5">
@@ -681,6 +762,16 @@ export default function ProfilePage() {
                               <div className="w-full py-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-[10px] font-black uppercase tracking-widest font-mono">
                                 PAID (CONFIRMED)
                               </div>
+                              {event.whatsappLink && (
+                                <a
+                                  href={event.whatsappLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider font-outfit shadow-[0_4px_12px_rgba(16,185,129,0.3)] hover:scale-[1.02] active:scale-[0.98] text-center"
+                                >
+                                  💬 Join WhatsApp Group
+                                </a>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => {
@@ -711,7 +802,7 @@ export default function ProfilePage() {
                                     rollNo: session.rollNo,
                                     eventName: event.title,
                                     eventType: event.type === 'solo' ? 'Solo' : event.type === 'duo' ? 'Duo' : 'Team',
-                                    registrationId: `REG-${event.id.toUpperCase()}-${(teamCode || session.rollNo).toUpperCase()}`,
+                                    registrationId: `REG-${event.id.slice(0, 3).toUpperCase()}-${(teamCode || session.rollNo.slice(-4)).toUpperCase()}`,
                                     paymentId: detail?.paymentId || (teamCode ? `RZP-TEAM-${teamCode}` : `RZP-ONLINE-${session.rollNo}`),
                                     amountPaid: event.price || 150,
                                     paymentStatus: 'Paid',
@@ -726,6 +817,23 @@ export default function ProfilePage() {
                               >
                                 View Receipt
                               </button>
+                            </div>
+                          ) : preRegistrationOnly ? (
+                            <div className="space-y-2">
+                              {!isTeamComplete ? (
+                                <div className="bg-[#141724] border border-amber-500/30 p-3 rounded-2xl space-y-1 text-center">
+                                  <div className="text-[11px] font-black text-amber-400 uppercase tracking-wide flex items-center justify-center gap-1.5 font-mono">
+                                    <span>Waiting for Teammates ({totalJoined}/{reqTeamSize})</span>
+                                  </div>
+                                  <p className="text-[10px] text-zinc-400 leading-normal">
+                                    Roster incomplete. Share Team Code <strong className="text-amber-300 font-mono select-all">{teamCode}</strong> with your teammates to complete your team.
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="w-full py-2.5 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-[10px] font-black uppercase tracking-widest font-mono">
+                                  PRE-REGISTERED (CONFIRMED)
+                                </div>
+                              )}
                             </div>
                           ) : !isTeamComplete ? (
                             <div className="bg-[#141724] border border-amber-500/30 p-3 rounded-2xl space-y-1 text-center">
@@ -747,18 +855,31 @@ export default function ProfilePage() {
                             </div>
                           ) : (
                             <div className="space-y-2">
-                              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider font-mono">
-                                <span className="text-emerald-400">{event.type === 'solo' ? 'Ready to Pay' : 'Team Complete'}</span>
-                                <span className="text-amber-400">Secure Online Payment</span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handlePayNow(event, detail)}
-                                className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(233,156,5,0.35)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-2"
-                              >
-                                <CreditCardIcon className="w-4 h-4 text-black" />
-                                <span>Click to Pay</span>
-                              </button>
+                              {enableOnlinePayment ? (
+                                <>
+                                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider font-mono">
+                                    <span className="text-emerald-400">{event.type === 'solo' ? 'Ready to Pay' : 'Team Complete'}</span>
+                                    <span className="text-amber-400">Secure Online Payment</span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePayNow(event, detail)}
+                                    className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(233,156,5,0.35)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] active:scale-95 transition-all cursor-pointer font-outfit flex items-center justify-center gap-2"
+                                  >
+                                    <CreditCardIcon className="w-4 h-4 text-black" />
+                                    <span>Click to Pay</span>
+                                  </button>
+                                </>
+                              ) : (
+                                <div className="bg-amber-500/10 border border-amber-500/35 p-4 rounded-2xl text-center space-y-2">
+                                  <span className="text-[11px] font-black text-amber-400 uppercase tracking-widest block font-mono">
+                                    Offline Payment Required
+                                  </span>
+                                  <p className="text-[10px] text-zinc-300 leading-normal font-medium">
+                                    Online payment is currently disabled. Please pay <strong className="text-amber-300 font-bold">₹{event.price || 150}</strong> in cash at the registration desk (Degree Foyer, Ground Floor).
+                                  </p>
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -789,156 +910,240 @@ export default function ProfilePage() {
 
       </main>
 
-      {/* Clean Physical Paper Ticket Invoice Receipt Modal */}
-      {showReceiptModal && receiptData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fadeIn selection:bg-amber-400 selection:text-black">
-          <div className="w-full max-w-md bg-white border-4 border-zinc-900 rounded-3xl p-6 sm:p-8 text-left relative flex flex-col justify-between shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] animate-scaleUp text-zinc-900">
+      {/* Dynamic Theme Choice Receipt Modal */}
+      {showReceiptModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md animate-fadeIn selection:bg-brand-gold selection:text-black overflow-y-auto">
+          <div className={`w-full max-w-lg rounded-3xl p-6 sm:p-8 text-left relative flex flex-col justify-between tracking-normal font-sans transition-all duration-300 shadow-2xl border-4 ${
+            isDark 
+              ? 'bg-[#0f111a] border-amber-500/30 text-zinc-100 shadow-amber-500/5' 
+              : 'bg-white border-zinc-900 text-zinc-900 shadow-black/30'
+          }`}>
             
-            {/* Top Paper Header Bar */}
-            <div className="pb-4 mb-3 border-b-2 border-zinc-900 flex justify-between items-start">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-zinc-900 text-amber-400 border-2 border-zinc-900 flex items-center justify-center text-[10px] font-black tracking-wider shadow-md shrink-0">
-                  PASS
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-zinc-600 uppercase tracking-widest font-outfit">
-                      INVICTUS FESTIVAL PASS
-                    </span>
-                    <span className="bg-emerald-100 text-emerald-800 border border-emerald-400 text-[9px] font-black uppercase font-mono px-2 py-0.5 rounded-full">
-                      ✓ PAID & VERIFIED
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-black text-black uppercase tracking-tight font-outfit mt-0.5">
-                    FACES 2026 INVICTUS RECEIPT
-                  </h3>
-                </div>
+            {/* Header Section */}
+            <div className={`pb-4 mb-4 border-b-2 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 ${
+              isDark ? 'border-zinc-800' : 'border-zinc-900'
+            }`}>
+              <div>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${isDark ? 'text-amber-400' : 'text-zinc-600'}`}>
+                  FACES 2026 INVICTUS PASS
+                </span>
+                <h3 className={`text-xl sm:text-2xl font-black uppercase tracking-tight font-outfit ${isDark ? 'text-white' : 'text-black'}`}>
+                  Consolidated Bill
+                </h3>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowReceiptModal(false)}
-                className="text-zinc-500 hover:text-black p-2 hover:bg-zinc-100 border border-zinc-300 rounded-xl transition-colors cursor-pointer"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+              {/* Theme Switcher Toggle */}
+              <div className={`flex items-center rounded-xl p-1 gap-0.5 border ${
+                isDark ? 'bg-[#07080a] border-zinc-800' : 'bg-zinc-100 border-zinc-300'
+              }`}>
+                {(['light', 'dark', 'system'] as const).map(t => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setReceiptTheme(t)}
+                    className={`text-[9px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
+                      receiptTheme === t
+                        ? (isDark 
+                            ? 'bg-amber-400 text-black font-extrabold shadow' 
+                            : 'bg-[#0f111a] text-white font-extrabold shadow')
+                        : (isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-650 hover:text-black')
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Real Ticket Stub Notch Divider */}
-            <div className="relative border-b-2 border-dashed border-zinc-400 my-2">
-              <div className="absolute -left-10 -top-3 h-6 w-6 rounded-full bg-black" />
-              <div className="absolute -right-10 -top-3 h-6 w-6 rounded-full bg-black" />
+            {/* Receipt notched divider stub */}
+            <div className="relative my-1">
+              <div className={`border-b-2 border-dashed ${isDark ? 'border-zinc-850' : 'border-zinc-300'}`} />
+              <div className={`absolute -left-10 sm:-left-12 -top-3 h-6 w-6 rounded-full ${isDark ? 'bg-black' : 'bg-black/90'}`} />
+              <div className={`absolute -right-10 sm:-right-12 -top-3 h-6 w-6 rounded-full ${isDark ? 'bg-black' : 'bg-black/90'}`} />
             </div>
 
-            {/* Clean Paper Receipt Body - Large High-Visibility Typography */}
-            <div className="bg-zinc-50 border-2 border-zinc-200 rounded-2xl p-5 space-y-3.5 font-mono text-sm text-zinc-900 shadow-inner">
-
-              {receiptData.teamName ? (
-                <>
-                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Team Name</span>
-                    <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.teamName}</span>
-                  </div>
-                  {receiptData.teamCode && (
-                    <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                      <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Team Code</span>
-                      <span className="text-base font-black tracking-widest text-black bg-amber-200 px-3 py-1 rounded-xl border border-zinc-900 font-mono">{receiptData.teamCode}</span>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Participant</span>
-                    <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.userName}</span>
-                  </div>
-                  <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                    <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Roll Number</span>
-                    <span className="text-base font-black text-black font-mono">{receiptData.rollNo}</span>
-                  </div>
-                </>
-              )}
-
-              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Event Name</span>
-                <span className="text-base sm:text-lg font-black uppercase text-black">{receiptData.eventName}</span>
+            {/* Main Pass Invoice Scrollable Body */}
+            <div className={`mt-3 space-y-4 max-h-[360px] overflow-y-auto pr-1 ${
+              isDark ? 'scrollbar-thin scrollbar-thumb-zinc-800' : 'scrollbar-thin scrollbar-thumb-zinc-300'
+            }`}>
+              
+              {/* Student Details Card */}
+              <div className={`rounded-2xl p-4.5 border space-y-2.5 font-mono text-xs ${
+                isDark ? 'bg-zinc-950/70 border-zinc-800/80 text-zinc-300' : 'bg-zinc-50 border-zinc-200 text-zinc-800'
+              }`}>
+                <div className="flex justify-between items-center border-b pb-1.5 border-dashed border-zinc-700/30">
+                  <span className="font-outfit uppercase tracking-wider font-black opacity-70">Student Candidate</span>
+                  <strong className={`font-mono text-sm ${isDark ? 'text-white' : 'text-black'}`}>{session?.fullName}</strong>
+                </div>
+                <div className="flex justify-between items-center border-b pb-1.5 border-dashed border-zinc-700/30">
+                  <span className="font-outfit uppercase tracking-wider font-black opacity-70">FACES UID</span>
+                  <strong className="font-mono text-sm text-brand-gold select-all">{session && getFacesId(session.email, session.rollNo)}</strong>
+                </div>
+                <div className="flex justify-between items-center border-b pb-1.5 border-dashed border-zinc-700/30">
+                  <span className="font-outfit uppercase tracking-wider font-black opacity-70">Roll Number / ID</span>
+                  <strong className={`font-mono text-sm ${isDark ? 'text-white' : 'text-black'}`}>{session?.rollNo}</strong>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-outfit uppercase tracking-wider font-black opacity-70">Branch Major</span>
+                  <strong className={`font-mono text-sm uppercase ${isDark ? 'text-white' : 'text-black'}`}>{session?.branch || 'GENERAL'}</strong>
+                </div>
               </div>
 
-              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Event Format</span>
-                <span className="text-xs sm:text-sm font-black text-zinc-900 bg-zinc-200 px-3 py-1 rounded-xl border border-zinc-400 tracking-wider">{receiptData.eventType.toUpperCase()}</span>
-              </div>
+              {/* Registered Events Summary Detail */}
+              <div className="space-y-3">
+                <h4 className={`text-xs font-black uppercase tracking-widest font-outfit ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                  Registered Activities Details
+                </h4>
 
-              {receiptData.members && receiptData.members.length > 0 && (
-                <div className="border-b border-zinc-300 pb-3 space-y-2">
-                  <span className="text-xs font-black uppercase text-zinc-700 font-outfit tracking-wider block">Team Playing Roster</span>
-                  <div className="bg-white rounded-2xl p-3.5 space-y-2 border-2 border-zinc-300">
-                    {receiptData.members.map((m: any, idx: number) => (
-                      <div key={idx} className="flex justify-between text-xs sm:text-sm items-center">
-                        <span className="text-black font-black">
-                          Player {idx + 1}: {m.name} <span className="text-zinc-600 text-xs font-medium">({m.role})</span>
-                        </span>
-                        <span className="text-zinc-900 font-mono font-bold text-xs">{m.rollNo}</span>
+                {registeredDetailsList.length === 0 ? (
+                  <p className="text-xs text-zinc-500 font-mono italic">No registered events found.</p>
+                ) : (
+                  registeredDetailsList.map((item, idx) => {
+                    const ev = item.event;
+                    const detail = item.detail;
+                    if (!ev) return null;
+                    
+                    return (
+                      <div
+                        key={ev.id}
+                        className={`rounded-2xl border p-4.5 relative space-y-3 shadow-sm ${
+                          item.isPaid
+                            ? (isDark 
+                                ? 'bg-emerald-950/20 border-emerald-500/20' 
+                                : 'bg-emerald-50/50 border-emerald-250')
+                            : (isDark 
+                                ? 'bg-amber-950/20 border-amber-500/20' 
+                                : 'bg-amber-50/40 border-amber-250')
+                        }`}
+                      >
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h5 className={`font-black text-sm uppercase tracking-tight ${isDark ? 'text-white' : 'text-black'}`}>
+                              {idx + 1}. {ev.title}
+                            </h5>
+                            <span className="text-[10px] font-mono tracking-widest uppercase opacity-75 font-semibold">
+                              {ev.category} • {ev.type} Entry
+                            </span>
+                          </div>
+                          <span className={`text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded-full border ${
+                            item.isPaid
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                              : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                          }`}>
+                            {item.isPaid ? 'PAID' : 'PENDING'}
+                          </span>
+                        </div>
+
+                        <div className={`grid grid-cols-2 gap-2 text-xs font-mono pt-2 border-t border-dashed ${
+                          isDark ? 'border-zinc-800' : 'border-zinc-200'
+                        } ${isDark ? 'text-zinc-400' : 'text-zinc-650'}`}>
+                          <div>
+                            <span className="block text-[10px] uppercase opacity-70">Schedule / Date</span>
+                            <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{ev.date || 'TBA'}</strong>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] uppercase opacity-70">Reporting Venue</span>
+                            <strong className={isDark ? 'text-zinc-200' : 'text-zinc-800'}>{ev.venue || 'TBA'}</strong>
+                          </div>
+                          {detail?.teamName && (
+                            <div className="col-span-2 mt-1">
+                              <span className="block text-[10px] uppercase opacity-70">Team / Code</span>
+                              <strong className={isDark ? 'text-white' : 'text-black'}>
+                                {detail.teamName} {detail.teamCode ? `(Code: ${detail.teamCode})` : ''}
+                              </strong>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* WhatsApp link strictly gated behind payment confirmation */}
+                        {item.isPaid && ev.whatsappLink && (
+                          <div className="pt-1.5">
+                            <a
+                              href={ev.whatsappLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-md hover:scale-[1.02] active:scale-[0.98]"
+                            >
+                              💬 Join WhatsApp Group
+                            </a>
+                          </div>
+                        )}
                       </div>
-                    ))}
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Receipt Billing Pass invoice summary */}
+              <div className={`rounded-2xl p-4.5 border space-y-3 ${
+                isDark ? 'bg-zinc-950/70 border-zinc-800/80' : 'bg-zinc-50 border-zinc-200'
+              }`}>
+                <h4 className={`text-xs font-black uppercase tracking-widest font-outfit ${isDark ? 'text-zinc-450' : 'text-zinc-600'}`}>
+                  Consolidated Bill Invoice
+                </h4>
+                
+                <div className="space-y-1.5 font-mono text-xs">
+                  {registeredDetailsList.map(item => {
+                    const ev = item.event;
+                    if (!ev) return null;
+                    return (
+                      <div key={ev.id} className="flex justify-between items-center text-zinc-450">
+                        <span className="truncate max-w-[240px]">{ev.title}</span>
+                        <span className={isDark ? 'text-zinc-250' : 'text-zinc-900 font-bold'}>₹{ev.price || 150}</span>
+                      </div>
+                    );
+                  })}
+                  
+                  <div className={`pt-2 mt-2 border-t border-dashed ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+                    <div className="flex justify-between items-center text-emerald-400 font-extrabold">
+                      <span>Total Paid:</span>
+                      <span className={isDark ? 'text-emerald-400' : 'text-emerald-700'}>₹{totalPaid}</span>
+                    </div>
+                    {totalPending > 0 && (
+                      <div className="flex justify-between items-center text-amber-500 font-extrabold mt-1">
+                        <span>Pending Balance:</span>
+                        <span>₹{totalPending}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
-
-              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment / Txn ID</span>
-                <span className="text-xs sm:text-sm font-bold text-zinc-900 bg-amber-100/90 text-amber-900 px-3 py-1 rounded-xl border border-amber-400 font-mono tracking-wider select-all">
-                  {receiptData.paymentId || `pay_${receiptData.registrationId}`}
-                </span>
               </div>
 
-              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment Date</span>
-                <span className="text-sm sm:text-base font-black text-black">{receiptData.date}</span>
-              </div>
-
-              <div className="flex justify-between items-center border-b border-zinc-300 pb-2.5">
-                <span className="text-xs font-black uppercase text-zinc-600 font-outfit tracking-wider">Payment Status</span>
-                <span className="text-xs sm:text-sm font-black uppercase bg-emerald-100 text-emerald-900 px-3 py-1.5 rounded-xl border-2 border-emerald-500 shadow-sm">
-                  ✓ {receiptData.paymentStatus}
-                </span>
-              </div>
-
-              {/* Total Paid Prominent High-Contrast Box */}
-              <div className="flex justify-between items-center pt-3 text-base font-black border-t-2 border-dashed border-zinc-400">
-                <span className="text-zinc-800 uppercase font-outfit text-xs sm:text-sm tracking-widest">TOTAL AMOUNT PAID</span>
-                <span className="text-3xl sm:text-4xl font-black text-black font-mono bg-amber-300 px-4 py-1.5 rounded-2xl border-2 border-zinc-900 shadow-md">
-                  ₹{receiptData.amountPaid}
-                </span>
-              </div>
             </div>
 
-            {/* Official Stamp Security Badge */}
-            <div className="pt-3 pb-1 flex items-center justify-center gap-2 text-zinc-700 font-mono text-[11px] uppercase font-black tracking-widest">
-              <span>★ OFFICIAL FACES 2026 RECEIPT ★</span>
+            {/* Footer official stamp badge */}
+            <div className={`mt-4 pt-3 border-t text-center font-mono text-[9px] uppercase tracking-widest ${
+              isDark ? 'border-zinc-800 text-zinc-500' : 'border-zinc-300 text-zinc-550'
+            }`}>
+              ★ OFFICIAL INTEGRATED INVICTUS BILL PASS ★
             </div>
 
-            {/* Actions */}
-            <div className="flex gap-3 mt-4">
+            {/* Action Buttons */}
+            <div className="flex gap-2.5 mt-5">
               <button
                 type="button"
                 onClick={() => {
                   window.print();
                 }}
-                className="flex-1 py-3.5 bg-zinc-900 hover:bg-black text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95 border-2 border-zinc-900"
+                className={`flex-1 py-3 bg-[#0d0e15] hover:bg-black text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition-all cursor-pointer text-center flex items-center justify-center gap-1.5 border-2 border-[#0d0e15] ${
+                  !isDark && 'bg-zinc-900 border-zinc-900 hover:bg-black font-extrabold'
+                }`}
               >
-                <span>PRINT / DOWNLOAD RECEIPT</span>
+                <span>Print Receipt</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowReceiptModal(false)}
-                className="py-3.5 px-5 bg-zinc-200 hover:bg-zinc-300 text-zinc-900 border-2 border-zinc-400 rounded-2xl transition-all cursor-pointer font-outfit text-center text-xs uppercase font-black active:scale-95"
+                className={`py-3 px-5 text-center font-outfit text-xs font-black uppercase tracking-wider rounded-2xl transition-all cursor-pointer border ${
+                  isDark 
+                    ? 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:bg-zinc-850 hover:text-white' 
+                    : 'bg-zinc-100 border-zinc-350 text-zinc-800 hover:bg-zinc-200 hover:text-zinc-950'
+                }`}
               >
-                CLOSE
+                Close
               </button>
             </div>
+
           </div>
         </div>
       )}

@@ -423,16 +423,6 @@ export default function HomePage() {
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight transition-colors group-hover:text-brand-gold">
                         {event.title}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                        <span className={`inline-flex text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md border items-center gap-1.5 shadow-sm ${
-                          isRegistered
-                            ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                            : 'bg-zinc-900/60 text-zinc-400 border-zinc-800'
-                        }`}>
-                          <ShieldCheckIcon className="w-3.5 h-3.5" />
-                          {isRegistered ? '1/1 Registered' : '0/1 Registered'}
-                        </span>
-                      </div>
                     </div>
 
                     {/* Slots in right top of card stacked vertically */}

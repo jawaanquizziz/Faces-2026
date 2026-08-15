@@ -141,7 +141,9 @@ export async function forceSyncLocalDbToSupabase(): Promise<{
       description: e.description || '',
       rules: e.rules || [],
       price: e.price || 0,
-      is_locked: e.isLocked || false
+      is_locked: e.isLocked || false,
+      max_team_size: e.maxTeamSize !== undefined ? Number(e.maxTeamSize) : (e.type === 'duo' ? 2 : e.type === 'team' ? 5 : 1),
+      max_substitutes: e.maxSubstitutes !== undefined ? Number(e.maxSubstitutes) : 0
     }, { onConflict: 'id' });
     eventsSynced++;
   }
@@ -236,7 +238,10 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
           rules: row.rules || [],
           price: Number(row.price || 0),
           isLocked: row.is_locked || false,
-          isVisible: row.is_visible !== false
+          isVisible: row.is_visible !== false,
+          maxTeamSize: row.max_team_size !== undefined ? Number(row.max_team_size) : (row.type === 'duo' ? 2 : row.type === 'team' ? 5 : 1),
+          maxSubstitutes: row.max_substitutes !== undefined ? Number(row.max_substitutes) : 0,
+          whatsappLink: row.whatsapp_link || ''
         }));
 
         await setCache(cacheKey, events, 300); // 5 minutes TTL
@@ -278,14 +283,25 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
         rules: event.rules,
         price: event.price,
         is_locked: event.isLocked,
-        is_visible: event.isVisible !== false
+        is_visible: event.isVisible !== false,
+        max_team_size: event.maxTeamSize !== undefined ? Number(event.maxTeamSize) : (event.type === 'duo' ? 2 : event.type === 'team' ? 5 : 1),
+        max_substitutes: event.maxSubstitutes !== undefined ? Number(event.maxSubstitutes) : 0,
+        whatsapp_link: event.whatsappLink || ''
       };
 
       let { error } = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
 
-      if (error && (error.message?.includes('is_locked') || error.message?.includes('is_visible'))) {
+      if (error && (
+        error.message?.includes('is_locked') || 
+        error.message?.includes('is_visible') ||
+        error.message?.includes('max_team_size') || 
+        error.message?.includes('max_substitutes') ||
+        error.message?.includes('column')
+      )) {
         delete eventPayload.is_locked;
         delete eventPayload.is_visible;
+        delete eventPayload.max_team_size;
+        delete eventPayload.max_substitutes;
         const fallback = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
         error = fallback.error;
       }
@@ -892,11 +908,38 @@ export async function getPaymentSettingsFromDb(): Promise<{
   if (cached) return cached;
 
   const db = readDb();
+  let enableOnlinePayment = db.settings?.enableOnlinePayment ?? false;
+  let preRegistrationOnly = db.settings?.preRegistrationOnly ?? false;
+  let razorpayKeyId = db.settings?.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
+  let razorpayKeySecret = db.settings?.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '';
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('settings')
+        .select('key, value');
+
+      if (!error && Array.isArray(data)) {
+        const enableOnlineObj = data.find(item => item.key === 'enable_online_payment');
+        const preRegObj = data.find(item => item.key === 'pre_registration_only');
+        const rzpIdObj = data.find(item => item.key === 'razorpay_key_id');
+        const rzpSecretObj = data.find(item => item.key === 'razorpay_key_secret');
+
+        if (enableOnlineObj) enableOnlinePayment = enableOnlineObj.value === 'true';
+        if (preRegObj) preRegistrationOnly = preRegObj.value === 'true';
+        if (rzpIdObj) razorpayKeyId = rzpIdObj.value;
+        if (rzpSecretObj) razorpayKeySecret = rzpSecretObj.value;
+      }
+    } catch (err) {
+      console.error('Error fetching settings from Supabase:', err);
+    }
+  }
+
   const settings = {
-    enableOnlinePayment: db.settings?.enableOnlinePayment ?? false,
-    preRegistrationOnly: db.settings?.preRegistrationOnly ?? false,
-    razorpayKeyId: db.settings?.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
-    razorpayKeySecret: db.settings?.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '',
+    enableOnlinePayment,
+    preRegistrationOnly,
+    razorpayKeyId,
+    razorpayKeySecret
   };
 
   await setCache(cacheKey, settings);
@@ -921,7 +964,7 @@ export async function savePaymentSettingsToDb(newSettings: {
 
   if (isSupabaseConfigured) {
     try {
-      await supabaseAdmin.from('settings').upsert(
+      const { error } = await supabaseAdmin.from('settings').upsert(
         [
           { key: 'enable_online_payment', value: String(newSettings.enableOnlinePayment), updated_at: new Date().toISOString() },
           ...(newSettings.preRegistrationOnly !== undefined ? [{ key: 'pre_registration_only', value: String(newSettings.preRegistrationOnly), updated_at: new Date().toISOString() }] : []),
@@ -930,13 +973,22 @@ export async function savePaymentSettingsToDb(newSettings: {
         ],
         { onConflict: 'key' }
       );
+      if (error) {
+        console.error('Supabase settings upsert error:', error);
+      }
     } catch (err) {
       console.error('Failed to sync payment settings to Supabase:', err);
     }
   }
 
   const cacheKey = 'cache:settings:payment_settings';
-  await invalidateCache(cacheKey);
+  // Update cache directly to prevent race conditions or cache latency
+  await setCache(cacheKey, {
+    enableOnlinePayment: db.settings.enableOnlinePayment,
+    preRegistrationOnly: db.settings.preRegistrationOnly ?? false,
+    razorpayKeyId: db.settings.razorpayKeyId || '',
+    razorpayKeySecret: db.settings.razorpayKeySecret || '',
+  });
 }
 
 export async function getSmtpSettingsFromDb(): Promise<{

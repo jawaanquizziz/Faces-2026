@@ -40,7 +40,8 @@ export async function POST(request: Request) {
       coordinators, 
       maxParticipants, 
       description, 
-      rules 
+      rules,
+      whatsappLink
     } = body;
 
     if (!title || !category || !day || !type || !venue || !time) {
@@ -69,7 +70,8 @@ export async function POST(request: Request) {
       maxTeamSize: body.maxTeamSize !== undefined ? Number(body.maxTeamSize) : (type === 'duo' ? 2 : type === 'team' ? 5 : 1),
       maxSubstitutes: body.maxSubstitutes !== undefined ? Number(body.maxSubstitutes) : 0,
       timeSlots: body.timeSlots || [],
-      club: club || 'Council'
+      club: club || 'Council',
+      whatsappLink: whatsappLink || ''
     };
 
     await saveEventToDb(newEvent);

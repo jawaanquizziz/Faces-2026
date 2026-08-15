@@ -242,7 +242,7 @@ export default function AuthPage() {
           autoComplete="username" 
           value={rollNo} 
           readOnly 
-          style={{ position: 'absolute', opacity: 0, width: 0, height: 0, pointerEvents: 'none' }} 
+          style={{ position: 'absolute', opacity: 0.01, left: '-999px', top: '-999px', width: '10px', height: '10px' }} 
           tabIndex={-1}
         />
         <input 
@@ -251,7 +251,7 @@ export default function AuthPage() {
           autoComplete="new-password" 
           value={generatedPassword} 
           readOnly 
-          style={{ position: 'absolute', opacity: 0, width: 0, height: 0, pointerEvents: 'none' }} 
+          style={{ position: 'absolute', opacity: 0.01, left: '-999px', top: '-999px', width: '10px', height: '10px' }} 
           tabIndex={-1}
         />
 
@@ -528,6 +528,8 @@ export default function AuthPage() {
                 </label>
                 <input
                   type="text"
+                  name="name"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value.replace(/[0-9]/g, ''))}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
@@ -542,6 +544,8 @@ export default function AuthPage() {
                 </label>
                 <input
                   type="text"
+                  name="username"
+                  autoComplete="username"
                   maxLength={7}
                   value={rollNo}
                   onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
@@ -624,6 +628,16 @@ export default function AuthPage() {
                   required
                 />
               </div>
+
+              <input
+                type="password"
+                name="password"
+                autoComplete="new-password"
+                value={generatedPassword}
+                readOnly
+                style={{ position: 'absolute', opacity: 0.01, left: '-999px', top: '-999px', width: '10px', height: '10px' }}
+                tabIndex={-1}
+              />
 
               <button
                 type="submit"

@@ -54,6 +54,9 @@ CREATE TABLE IF NOT EXISTS public.events (
     rules TEXT[] DEFAULT '{}',
     price NUMERIC DEFAULT 0,
     is_locked BOOLEAN DEFAULT FALSE,
+    is_visible BOOLEAN DEFAULT TRUE,
+    max_team_size INTEGER DEFAULT 5,
+    max_substitutes INTEGER DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -153,7 +156,18 @@ ALTER TABLE public.login_registrations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow full access to login_registrations" ON public.login_registrations;
 CREATE POLICY "Allow full access to login_registrations" ON public.login_registrations FOR ALL USING (true);
 
--- 11. GRANT PERMISSIONS ON ALL TABLES TO PUBLIC & SERVICE ROLES
+-- 11. GLOBAL SETTINGS TABLE
+CREATE TABLE IF NOT EXISTS public.settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow full access to settings" ON public.settings;
+CREATE POLICY "Allow full access to settings" ON public.settings FOR ALL USING (true);
+
+-- 12. GRANT PERMISSIONS ON ALL TABLES TO PUBLIC & SERVICE ROLES
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;

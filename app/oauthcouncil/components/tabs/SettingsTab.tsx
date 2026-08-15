@@ -74,8 +74,12 @@ export default function SettingsTab() {
     }
   };
 
-  const handleUpdatePaymentSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePaymentToggle = async (newOnline: boolean, newPreReg: boolean) => {
+    const prevOnline = enableOnlinePayment;
+    const prevPreReg = preRegistrationOnly;
+
+    setEnableOnlinePayment(newOnline);
+    setPreRegistrationOnly(newPreReg);
     setSavingPayment(true);
     setMessage(null);
 
@@ -84,8 +88,8 @@ export default function SettingsTab() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          enableOnlinePayment,
-          preRegistrationOnly,
+          enableOnlinePayment: newOnline,
+          preRegistrationOnly: newPreReg,
         }),
       });
       const data = await res.json();
@@ -93,12 +97,16 @@ export default function SettingsTab() {
       if (res.ok && data.success) {
         setMessage({
           type: 'success',
-          text: `Payment Mode settings saved! Online Payments are ${enableOnlinePayment ? 'ON' : 'OFF'} and Pre-Registration Mode is ${preRegistrationOnly ? 'ACTIVE' : 'INACTIVE'}.`,
+          text: `Payment Mode settings auto-saved! Online Payments are ${newOnline ? 'ON' : 'OFF'} and Pre-Registration Mode is ${newPreReg ? 'ACTIVE' : 'INACTIVE'}.`,
         });
       } else {
+        setEnableOnlinePayment(prevOnline);
+        setPreRegistrationOnly(prevPreReg);
         setMessage({ type: 'error', text: data.error || 'Failed to update payment settings.' });
       }
     } catch (err: any) {
+      setEnableOnlinePayment(prevOnline);
+      setPreRegistrationOnly(prevPreReg);
       setMessage({ type: 'error', text: err.message || 'Error saving payment settings.' });
     } finally {
       setSavingPayment(false);
@@ -175,7 +183,7 @@ export default function SettingsTab() {
           </div>
         </div>
 
-        <form onSubmit={handleUpdatePaymentSettings} className="space-y-6">
+        <div className="space-y-6">
           {/* Toggle Switch: Payments */}
           <div className="flex items-center justify-between p-4 rounded-xl border border-white/10 bg-black/40">
             <div>
@@ -191,8 +199,9 @@ export default function SettingsTab() {
 
             <button
               type="button"
-              onClick={() => setEnableOnlinePayment(!enableOnlinePayment)}
-              className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              disabled={savingPayment}
+              onClick={() => handlePaymentToggle(!enableOnlinePayment, preRegistrationOnly)}
+              className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-205 ease-in-out focus:outline-none disabled:opacity-50 ${
                 enableOnlinePayment ? 'bg-emerald-500' : 'bg-zinc-700'
               }`}
             >
@@ -219,8 +228,9 @@ export default function SettingsTab() {
 
             <button
               type="button"
-              onClick={() => setPreRegistrationOnly(!preRegistrationOnly)}
-              className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              disabled={savingPayment}
+              onClick={() => handlePaymentToggle(enableOnlinePayment, !preRegistrationOnly)}
+              className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-205 ease-in-out focus:outline-none disabled:opacity-50 ${
                 preRegistrationOnly ? 'bg-emerald-500' : 'bg-zinc-700'
               }`}
             >
@@ -232,16 +242,22 @@ export default function SettingsTab() {
             </button>
           </div>
 
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={savingPayment}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider text-black bg-[#E99C05] hover:bg-[#d48d04] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-[#E99C05]/20 cursor-pointer"
-            >
-              {savingPayment ? 'Saving Payment Settings…' : 'Save Payment Mode Setting'}
-            </button>
+          <div className="pt-2 flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <span className="flex items-center gap-1.5 select-none">
+              {savingPayment ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-[#E99C05] border-t-transparent rounded-full animate-spin grow-0 shrink-0" />
+                  <span>Saving payment settings...</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-emerald-400 font-extrabold">✓</span>
+                  <span>Changes auto-saved instantly</span>
+                </>
+              )}
+            </span>
           </div>
-        </form>
+        </div>
       </div>
 
       {/* CARD 2: OFFLINE DESK PASSCODE CONFIGURATION */}

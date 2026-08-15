@@ -17,10 +17,29 @@
       "price": 1,
       "isLocked": false,
       "isVisible": true,
-      "maxTeamSize": 3,
-      "maxSubstitutes": 1,
-      "timeSlots": [],
+      "maxTeamSize": 2,
+      "maxSubstitutes": 0,
       "club": "Council"
+    },
+    {
+      "id": "c-soloeventmain2-4579",
+      "title": "solo event main 2",
+      "category": "cultural",
+      "day": 1,
+      "type": "solo",
+      "date": "Day 1 - Aug 19",
+      "time": "8:30 am - 02:00 pm",
+      "venue": "Agnels Athletic Turf",
+      "coordinators": [],
+      "maxParticipants": 1,
+      "registeredCount": 1,
+      "description": "",
+      "rules": [],
+      "price": 1,
+      "isLocked": false,
+      "isVisible": true,
+      "maxTeamSize": 1,
+      "maxSubstitutes": 0
     }
   ],
   "users": [
@@ -105,11 +124,34 @@
       "password": "S239!",
       "registeredEvents": [],
       "registrationDetails": {}
+    },
+    {
+      "fullName": "Jawaan Santh",
+      "rollNo": "5024125",
+      "branch": "CSE/IT",
+      "email": "jawaan25fcrit@gmail.com",
+      "phoneNo": "+919004845382",
+      "password": "e109eb89df111ef08f51821b538a3ba6:950798e46fc2924b84b29d0a988fadbb671f8db604fd73627652cd404927427b9996643e5bd7c55a603ee7d4fdd2fdb4bf802617342282b1172957f6bd0ec9a4",
+      "plainPassword": "J125!",
+      "registeredEvents": [
+        "c-soloeventmain2-4579"
+      ],
+      "registrationDetails": {
+        "plainPassword": "J125!",
+        "c-soloeventmain2-4579": {
+          "phoneNo": "9004845382",
+          "status": "pending_payment",
+          "paymentStatus": "unpaid"
+        }
+      },
+      "lastLoginAt": "2026-08-15T10:19:53.621Z"
     }
   ],
   "announcements": [],
   "teams": [],
   "settings": {
-    "offlinePassword": "OFFLINE2026"
+    "offlinePassword": "OFFLINE2026",
+    "enableOnlinePayment": false,
+    "preRegistrationOnly": true
   }
 }

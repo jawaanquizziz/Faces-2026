@@ -66,7 +66,9 @@ export async function POST(request: Request) {
           teamName: detail?.teamName,
           teamCode: detail?.teamCode,
           status: detail?.status || 'confirmed',
-          paymentStatus: detail?.paymentStatus || 'paid',
+          paymentStatus: detail?.paymentStatus || 'unpaid',
+          price: ev?.price,
+          whatsappLink: ev?.whatsappLink
         };
       });
 

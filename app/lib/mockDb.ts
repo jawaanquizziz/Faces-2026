@@ -61,6 +61,7 @@ export interface EventItem {
   maxSubstitutes?: number; // Configurable substitutes count per team (default = 0 or 2)
   timeSlots?: TimeSlot[]; // Configurable event batches / time slots
   club?: string; // Storing the club associated with the event
+  whatsappLink?: string;
 }
 
 export interface UserSession {
@@ -128,7 +129,7 @@ export const FOOTBALL_BRACKET: MatchBracket[] = [
 const isClient = typeof window !== 'undefined';
 let cachedEventsInMemory: EventItem[] | null = null;
 
-export async function getEvents(forceRefresh = false): Promise<EventItem[]> {
+export async function getEvents(forceRefresh = true): Promise<EventItem[]> {
   if (!isClient) return INITIAL_EVENTS;
   if (!forceRefresh && cachedEventsInMemory && cachedEventsInMemory.length > 0) {
     return cachedEventsInMemory;

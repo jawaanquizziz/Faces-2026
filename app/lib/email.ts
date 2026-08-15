@@ -279,6 +279,8 @@ export interface RegisteredEventDetailItem {
   teamCode?: string;
   status?: string;
   paymentStatus?: string;
+  price?: number;
+  whatsappLink?: string;
 }
 
 export interface RegisteredEventsEmailParams {
@@ -297,7 +299,9 @@ export async function sendRegisteredEventsEmail({ to, fullName, rollNo, branch, 
   const subject = `FACES 2026 INVICTUS – Your Registered Events Summary (${rollNo})`;
 
   const eventsHtml = eventsList.length > 0
-    ? eventsList.map((e, idx) => `
+    ? eventsList.map((e, idx) => {
+        const isPaid = e.paymentStatus === 'paid';
+        return `
         <div style="background-color:#12141c;border:1px solid rgba(233,156,5,0.3);border-radius:12px;padding:16px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:15px;font-weight:700;color:#ffffff;">${idx + 1}. ${e.title}</span>
@@ -308,34 +312,93 @@ export async function sendRegisteredEventsEmail({ to, fullName, rollNo, branch, 
             ${e.venue ? `<tr><td style="color:#71717a;">Venue:</td><td style="color:#ffffff;font-weight:600;">${e.venue}</td></tr>` : ''}
             ${e.teamName ? `<tr><td style="color:#71717a;">Team:</td><td style="color:#E99C05;font-weight:700;">${e.teamName} ${e.teamCode ? `(Code: ${e.teamCode})` : ''}</td></tr>` : ''}
             ${e.status ? `<tr><td style="color:#71717a;">Status:</td><td style="color:#10b981;font-weight:700;text-transform:uppercase;">${e.status.replace('_', ' ')}</td></tr>` : ''}
+            <tr>
+              <td style="color:#71717a;">Payment:</td>
+              <td style="font-weight:700;text-transform:uppercase;color:${isPaid ? '#10b981' : '#f59e0b'};">
+                ${isPaid ? 'PAID & CONFIRMED' : 'UNPAID / PENDING'}
+              </td>
+            </tr>
+            ${isPaid && e.whatsappLink ? `
+            <tr>
+              <td style="color:#71717a;vertical-align:middle;padding-top:8px;">Group Link:</td>
+              <td style="padding-top:8px;">
+                <a href="${e.whatsappLink}" style="display:inline-block;background-color:#10b981;color:#ffffff;text-decoration:none;font-weight:bold;font-size:11px;padding:6px 12px;border-radius:6px;" target="_blank">
+                  💬 Join WhatsApp Group
+                </a>
+              </td>
+            </tr>
+            ` : ''}
           </table>
         </div>
-      `).join('')
+      `;
+      }).join('')
     : `<div style="padding:20px;text-align:center;color:#71717a;font-size:13px;background-color:#12141c;border-radius:12px;border:1px dashed #27272a;">You have not registered for any events yet. Visit the portal to explore and register!</div>`;
+
+  // Filter paid events to show final receipt invoice
+  const paidEvents = eventsList.filter(e => e.paymentStatus === 'paid');
+  const hasPaidEvents = paidEvents.length > 0;
+  const totalPaidAmount = paidEvents.reduce((sum, e) => sum + (e.price || 150), 0);
+
+  let invoiceHtml = '';
+  if (hasPaidEvents) {
+    const invoiceRows = paidEvents.map(e => `
+      <tr style="border-bottom:1px solid #1e1e2a;">
+        <td style="padding:10px 0;color:#ffffff;font-weight:600;">${e.title}</td>
+        <td style="padding:10px 0;color:#a1a1aa;text-transform:capitalize;" align="center">${e.teamName ? 'Team Entry' : 'Solo Entry'}</td>
+        <td style="padding:10px 0;color:#e99c05;font-weight:700;" align="right">₹${e.price || 150}</td>
+      </tr>
+    `).join('');
+
+    invoiceHtml = `
+      <div style="margin-top:24px;border:1.5px solid rgba(233,156,5,0.4);border-radius:16px;overflow:hidden;background-color:#0d0e15;box-shadow:0 4px 20px rgba(0,0,0,0.25);">
+        <div style="background:linear-gradient(135deg, #e99c05 0%, #d48a04 100%);padding:14px 20px;color:#000000;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;font-family:'Outfit','Helvetica Neue',Helvetica,sans-serif;">
+          🧾 Official Payment Receipt & Invoice
+        </div>
+        <div style="padding:20px;">
+          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size:12px;color:#ffffff;border-collapse:collapse;">
+            <tr style="color:#71717a;border-bottom:1px solid #27272a;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:0.5px;">
+              <th align="left" style="padding-bottom:8px;">Registered Event</th>
+              <th align="center" style="padding-bottom:8px;width:100px;">Format</th>
+              <th align="right" style="padding-bottom:8px;width:80px;">Amount</th>
+            </tr>
+            ${invoiceRows}
+            <tr style="font-weight:800;color:#ffffff;font-size:14px;">
+              <td colspan="2" align="left" style="padding-top:16px;color:#ffffff;font-weight:800;">GRAND TOTAL PAID:</td>
+              <td align="right" style="padding-top:16px;color:#e99c05;font-weight:900;font-size:16px;">₹${totalPaidAmount}</td>
+            </tr>
+          </table>
+          <div style="margin-top:16px;padding-top:12px;border-top:1px dashed #27272a;font-size:10px;color:#71717a;text-align:center;font-style:italic;">
+            Transaction Verified • Status: CONFIRMED & SLOTS ALLOCATED
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   const html = emailShell(`
     <p class="body-heading" style="font-size:18px;margin:0 0 4px 0;font-weight:700;">
       Hello, <span style="color:#E99C05;">${fullName}</span>
     </p>
     <p class="body-text" style="font-size:14px;line-height:1.7;margin:12px 0 0 0;">
-      Here is your official <strong>FACES 2026 INVICTUS</strong> registered events pass & schedule:
+      Thank you for registering at <strong>FACES 2026 INVICTUS</strong>. Here is your official pass details and schedule:
     </p>
 
     <div style="margin:20px 0;">
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#71717a;margin-bottom:10px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#71717a;margin-bottom:12px;">
         Student Details: ${fullName} (${rollNo} • ${branch.toUpperCase()})
       </div>
       ${eventsHtml}
+      ${invoiceHtml}
     </div>
 
     <div class="tip-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="tip-border">
       <p class="tip-text" style="font-size:13px;margin:0;line-height:1.6;">
-        <strong style="color:#E99C05;">Important:</strong> Please present your Roll Number (<strong>${rollNo}</strong>) or this email at the event venue before reporting time.
+        <strong style="color:#E99C05;">Important Note:</strong> WhatsApp groups are only accessible after successful payment. In case of offline payments, please pay your desk dues to activate benefits. Share your roll number (<strong>${rollNo}</strong>) or this email receipt at the Degree Foyer desk if you have any questions.
       </p>
     </div>
   `);
 
-  const text = `Hello ${fullName},\n\nYour FACES 2026 INVICTUS Registered Events Summary:\n\nStudent: ${fullName} (${rollNo})\nTotal Events: ${eventsList.length}\n\n${eventsList.map((e, i) => `${i + 1}. ${e.title} (${e.category}) - Venue: ${e.venue || 'TBA'}`).join('\n')}\n\n— FACES 2026 INVICTUS Team`;
+  const text = `Hello ${fullName},\n\nYour FACES 2026 INVICTUS Registered Events Summary:\n\nStudent: ${fullName} (${rollNo})\nTotal Events: ${eventsList.length}\n\n${eventsList.map((e, i) => `${i + 1}. ${e.title} (${e.category}) - ${e.paymentStatus === 'paid' ? 'PAID' : 'PENDING PAYMENT'} ${e.paymentStatus === 'paid' && e.whatsappLink ? `\nWhatsApp Group: ${e.whatsappLink}` : ''}`).join('\n')}\n\nInvoice Total: ₹${totalPaidAmount}\n\n— FACES 2026 INVICTUS Team`;
 
   return sendMail({ from: emailFrom, to, subject, html, text });
 }

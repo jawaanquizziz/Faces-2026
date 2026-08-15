@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getUsersFromDb, getTeamsFromDb, saveUserToDb, saveTeamToDb, updateEventPaymentInSupabase, sanitizeInput } from '../../../lib/db';
+import { getUsersFromDb, getTeamsFromDb, saveUserToDb, saveTeamToDb, updateEventPaymentInSupabase, sanitizeInput, getEventsFromDb } from '../../../lib/db';
 import { verifyOfflineDeskAuth } from '../../../lib/auth';
+import { sendRegisteredEventsEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -101,6 +102,42 @@ export async function POST(request: Request) {
           }
         }
       }
+    }
+
+    // Automatically send registered events status summary email to user
+    try {
+      const allEvents = await getEventsFromDb();
+      const userEventIds = user.registeredEvents || [];
+      const eventsList = userEventIds.map((eventId) => {
+        const ev = allEvents.find((e) => e.id === eventId);
+        const detail = user.registrationDetails?.[eventId];
+        return {
+          id: eventId,
+          title: ev?.title || eventId,
+          category: ev?.category || 'Event',
+          day: ev?.day,
+          date: ev?.date,
+          time: ev?.time,
+          venue: ev?.venue,
+          teamName: detail?.teamName,
+          teamCode: detail?.teamCode,
+          status: detail?.status || 'confirmed',
+          paymentStatus: detail?.paymentStatus || 'unpaid',
+          price: ev?.price,
+          whatsappLink: ev?.whatsappLink
+        };
+      });
+
+      // Fire and forget email dispatch in background
+      void sendRegisteredEventsEmail({
+        to: user.email,
+        fullName: user.fullName,
+        rollNo: user.rollNo,
+        branch: user.branch || 'GENERAL',
+        eventsList
+      });
+    } catch (emailErr) {
+      console.error('Failed to trigger automatic payment email:', emailErr);
     }
 
     return NextResponse.json({ success: true, message: 'Payment status updated to paid.' });
