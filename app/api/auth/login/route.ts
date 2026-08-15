@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   getUsersFromDb,
+  getUserProfileFromDb,
   saveUserToDb,
   saveToLoginRegistrations,
   getOfflineDeskPasswordFromDb,
@@ -172,9 +173,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Roll number and password are required!' }, { status: 400 });
     }
 
-    const users = await getUsersFromDb();
     const rollNoUpper = rollNo.toUpperCase();
-    const user = users.find((u) => u.rollNo?.toUpperCase() === rollNoUpper);
+    const user = await getUserProfileFromDb(rollNoUpper);
 
     if (!user) {
       return NextResponse.json(

@@ -24,7 +24,7 @@ export type {
 };
 
 /** Top-level admin tab identifiers. */
-export type AdminTabId = 'events' | 'clubs' | 'students' | 'registrations' | 'settings';
+export type AdminTabId = 'events' | 'students' | 'registrations' | 'settings';
 
 /** Visual accent for KPI cards, pills, and section headers. */
 export type AccentTone =

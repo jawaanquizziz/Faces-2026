@@ -7,7 +7,6 @@ import AdminSlotModal from '../components/AdminSlotModal';
 import AdminHeader from './components/AdminHeader';
 import AdminTabs from './components/AdminTabs';
 import KpiGrid from './components/KpiGrid';
-import ClubsTab from './components/tabs/ClubsTab';
 import EventsTab from './components/tabs/EventsTab';
 import RegistrationsTab from './components/tabs/RegistrationsTab';
 import StudentsTab from './components/tabs/StudentsTab';
@@ -125,7 +124,7 @@ export default function AdminPage() {
               onManageSlots={event => setSlotsFor(event)}
             />
           )}
-          {activeTab === 'clubs' && <ClubsTab events={events} />}
+
           {activeTab === 'students' && (
             <StudentsTab users={users} onRefresh={() => void refresh()} />
           )}

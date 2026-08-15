@@ -428,8 +428,17 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
 
   if (isSupabaseConfigured) {
     try {
-      // 1. Fetch profiles
-      const { data: profilesData } = await supabaseAdmin.from('profiles').select('*');
+      // Fetch profiles, login_registrations, and event_registrations in parallel
+      const [profilesResult, loginRegsResult, eventRegsResult] = await Promise.all([
+        supabaseAdmin.from('profiles').select('*'),
+        supabaseAdmin.from('login_registrations').select('*'),
+        supabaseAdmin.from('event_registrations').select('*')
+      ]);
+
+      const profilesData = profilesResult.data;
+      const loginRegsData = loginRegsResult.data;
+      const eventRegsData = eventRegsResult.data;
+
       if (profilesData && Array.isArray(profilesData)) {
         profilesData.forEach((row: any) => {
           const regDetails = row.registration_details || {};
@@ -450,8 +459,6 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
         });
       }
 
-      // 2. Fetch login_registrations to ensure all registered user credentials are loaded
-      const { data: loginRegsData } = await supabaseAdmin.from('login_registrations').select('*');
       if (loginRegsData && Array.isArray(loginRegsData)) {
         loginRegsData.forEach((row: any) => {
           const isHashed = row.password && (row.password.startsWith('$2') || row.password.includes(':'));
@@ -469,8 +476,6 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
         });
       }
 
-      // 3. Fetch event_registrations to ensure event registrations are linked to student profiles
-      const { data: eventRegsData } = await supabaseAdmin.from('event_registrations').select('*');
       if (eventRegsData && Array.isArray(eventRegsData)) {
         eventRegsData.forEach((row: any) => {
           if (!row.user_email || !row.event_id) return;
@@ -523,11 +528,137 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
 
 // Fetch a single user profile by roll number
 export async function getUserProfileFromDb(rollNo: string): Promise<UserSession | undefined> {
-  const users = await getUsersFromDb();
   const rollUpper = rollNo.trim().toUpperCase();
+  
+  // Try to use the cached all users first if available
+  const cacheKeyAll = 'cache:users:all';
+  const cachedUsers = await getCache<UserSession[]>(cacheKeyAll);
+  if (cachedUsers && Array.isArray(cachedUsers)) {
+    return cachedUsers.find(u => u.rollNo?.toUpperCase() === rollUpper);
+  }
+
+  // Try to use individual cache
+  const cacheKeyIndividual = `cache:user:roll:${rollUpper}`;
+  const cachedUser = await getCache<UserSession>(cacheKeyIndividual);
+  if (cachedUser) {
+    return cachedUser;
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      // Query single profile
+      const { data: profileRow } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .eq('roll_no', rollUpper)
+        .maybeSingle();
+
+      if (profileRow) {
+        const regDetails = profileRow.registration_details || {};
+        const emailLower = profileRow.email.toLowerCase();
+
+        // Query login registrations, and event registrations for this user email in parallel
+        const [loginRegsResult, eventRegsResult] = await Promise.all([
+          supabaseAdmin.from('login_registrations').select('*').eq('email', emailLower),
+          supabaseAdmin.from('event_registrations').select('*').eq('user_email', emailLower)
+        ]);
+
+        const loginRegsData = loginRegsResult.data || [];
+        const eventRegsData = eventRegsResult.data || [];
+
+        // Build UserSession object
+        const derivedPlainPassword = regDetails.plainPassword || '';
+        const user: UserSession = {
+          fullName: profileRow.full_name,
+          rollNo: profileRow.roll_no,
+          branch: profileRow.branch,
+          email: profileRow.email,
+          role: profileRow.role || 'student',
+          phoneNo: profileRow.phone_no,
+          password: profileRow.password_hash,
+          plainPassword: derivedPlainPassword,
+          registeredEvents: profileRow.registered_events || [],
+          registrationDetails: regDetails,
+          lastLoginAt: profileRow.last_login_at || undefined
+        };
+
+        // Merge login regs if any
+        loginRegsData.forEach((row: any) => {
+          const isHashed = row.password && (row.password.startsWith('$2') || row.password.includes(':'));
+          if (row.full_name && (!user.fullName || user.fullName === 'Student')) user.fullName = row.full_name;
+          if (row.phone_no && !user.phoneNo) user.phoneNo = row.phone_no;
+          if (isHashed && !user.password) user.password = row.password;
+          if (!isHashed && !user.plainPassword) user.plainPassword = row.password;
+        });
+
+        // Merge event registrations
+        eventRegsData.forEach((row: any) => {
+          if (!user.registeredEvents.includes(row.event_id)) {
+            user.registeredEvents.push(row.event_id);
+          }
+          if (!user.registrationDetails) {
+            user.registrationDetails = {};
+          }
+          if (!user.registrationDetails[row.event_id]) {
+            user.registrationDetails[row.event_id] = {
+              phoneNo: row.phone_no || user.phoneNo || '',
+              teamName: row.team_name || undefined,
+              status: row.status || 'confirmed',
+              teammates: row.teammates || []
+            };
+          }
+        });
+
+        await setCache(cacheKeyIndividual, user, 180);
+        return user;
+      }
+    } catch (err) {
+      console.warn('Supabase fetch single user failed, falling back to full users fetch:', err);
+    }
+  }
+
+  // Fallback to fetch all users and filter
+  const users = await getUsersFromDb();
   return users.find(u => u.rollNo?.toUpperCase() === rollUpper);
 }
 
+// Fetch user profile by email or roll number
+export async function getUserByEmailOrRollNo(email: string, rollNo: string): Promise<UserSession | undefined> {
+  const emailLower = email.trim().toLowerCase();
+  const rollUpper = rollNo.trim().toUpperCase();
+
+  // Try to use the cached all users first if available
+  const cacheKeyAll = 'cache:users:all';
+  const cachedUsers = await getCache<UserSession[]>(cacheKeyAll);
+  if (cachedUsers && Array.isArray(cachedUsers)) {
+    return cachedUsers.find(u => u.email?.toLowerCase() === emailLower || u.rollNo?.toUpperCase() === rollUpper);
+  }
+
+  // Try to check by roll first
+  const cachedUserByRoll = await getCache<UserSession>(`cache:user:roll:${rollUpper}`);
+  if (cachedUserByRoll) {
+    return cachedUserByRoll;
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data: profileRow } = await supabaseAdmin
+        .from('profiles')
+        .select('roll_no')
+        .or(`email.eq.${emailLower},roll_no.eq.${rollUpper}`)
+        .maybeSingle();
+
+      if (profileRow) {
+        return await getUserProfileFromDb(profileRow.roll_no);
+      }
+    } catch (err) {
+      console.warn('Supabase fetch user by email/roll failed, falling back:', err);
+    }
+  }
+
+  const users = await getUsersFromDb();
+  return users.find(u => u.email?.toLowerCase() === emailLower || u.rollNo?.toUpperCase() === rollUpper);
+}
 
 export async function saveUserToDb(user: UserSession): Promise<void> {
   const updatedUser: UserSession = {
@@ -581,6 +712,9 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
   }
 
   await invalidateCache('cache:users:all');
+  if (user.rollNo) {
+    await invalidateCache(`cache:user:roll:${user.rollNo.trim().toUpperCase()}`);
+  }
 }
 
 export async function deleteUserFromDb(email: string, rollNo?: string): Promise<void> {
@@ -612,6 +746,9 @@ export async function deleteUserFromDb(email: string, rollNo?: string): Promise<
   }
 
   await invalidateCache('cache:users:all');
+  if (rollNo) {
+    await invalidateCache(`cache:user:roll:${rollNo.trim().toUpperCase()}`);
+  }
 }
 
 export async function saveToLoginRegistrations(

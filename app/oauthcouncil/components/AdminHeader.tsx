@@ -38,7 +38,7 @@ export default function AdminHeader({
               </span>
             </div>
             <p className="hidden text-[11px] text-zinc-400 sm:block">
-              Central operations for registrations & revenue
+              Central operations for registrations
             </p>
           </div>
         </div>
