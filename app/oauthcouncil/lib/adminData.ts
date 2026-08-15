@@ -29,14 +29,23 @@ export async function fetchEvents(): Promise<EventItem[]> {
   return res.json();
 }
 
+function getAdminHeaders(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const token = sessionStorage.getItem('faces_admin_token') || localStorage.getItem('faces_admin_token');
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
+
 /** Fetch all registered users (admin endpoint — bypasses student-facing RLS). */
 export async function fetchUsers(): Promise<UserSession[]> {
-  const res = await fetch('/api/admin/users', { cache: 'no-store' });
+  const res = await fetch('/api/admin/users', { 
+    headers: getAdminHeaders(),
+    cache: 'no-store' 
+  });
   if (!res.ok) {
     if (res.status === 401) {
       throw new Error('UNAUTHORIZED_ADMIN');
     }
-    throw new Error('Failed to fetch users from Supabase.');
+    throw new Error('Failed to fetch users.');
   }
   return res.json();
 }
@@ -69,7 +78,7 @@ export async function loginAdmin(passcode: string): Promise<AdminLoginResult> {
 export async function deleteEvent(eventId: string): Promise<void> {
   const res = await fetch(
     `/api/admin/events?id=${encodeURIComponent(eventId)}`,
-    { method: 'DELETE' },
+    { method: 'DELETE', headers: getAdminHeaders() },
   );
   if (!res.ok) {
     if (res.status === 401) {
@@ -87,7 +96,7 @@ export async function toggleEventLock(
 ): Promise<void> {
   const res = await fetch('/api/admin/events', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...getAdminHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: eventId, isLocked }),
   });
   if (!res.ok) {
@@ -104,7 +113,7 @@ export async function updateStudent(
 ): Promise<void> {
   const res = await fetch('/api/admin/users', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...getAdminHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
@@ -116,13 +125,16 @@ export async function updateStudent(
   }
 }
 
-/** Permanently delete a student from Supabase + local JSON by email or rollNo. */
+/** Permanently delete a student by email or rollNo. */
 export async function deleteStudent(email: string, rollNo?: string): Promise<void> {
   const query = rollNo
     ? `email=${encodeURIComponent(email || '')}&rollNo=${encodeURIComponent(rollNo)}`
     : `email=${encodeURIComponent(email || '')}`;
 
-  const res = await fetch(`/api/admin/users?${query}`, { method: 'DELETE' });
+  const res = await fetch(`/api/admin/users?${query}`, { 
+    method: 'DELETE',
+    headers: getAdminHeaders(),
+  });
   if (!res.ok) {
     if (res.status === 401) {
       throw new Error('UNAUTHORIZED_ADMIN');

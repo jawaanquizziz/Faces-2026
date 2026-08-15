@@ -36,9 +36,11 @@ export async function POST(request: Request) {
     }
 
     const emailLower = email.toLowerCase();
-    const users = await getUsersFromDb();
-    const events = await getEventsFromDb();
-    const teams = await getTeamsFromDb();
+    const [users, events, teams] = await Promise.all([
+      getUsersFromDb(),
+      getEventsFromDb(),
+      getTeamsFromDb()
+    ]);
 
     const userIndex = users.findIndex((u) => u.email.toLowerCase() === emailLower);
     if (userIndex === -1) {

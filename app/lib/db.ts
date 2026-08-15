@@ -5,11 +5,9 @@
  *
  * PRIMARY  : Docker PostgreSQL (via pg connection pool)
  * CACHE    : Redis (Docker ioredis or Upstash, handled in redis.ts)
- * BACKUP   : Supabase Cloud (batch-only, triggered via admin endpoint)
+ * BACKUP   : Supabase Cloud (batch-only, triggered via admin endpoint / cron)
  *
- * The flat-file db.json is NO LONGER used for data storage.
- * Supabase is NOT written to on every request; sync happens only
- * when forceSyncLocalDbToSupabase() is explicitly called.
+ * All live application reads/writes use Docker PostgreSQL directly.
  */
 
 import { EventItem, UserSession, Announcement, TeamItem } from './mockDb';
@@ -23,7 +21,7 @@ export function sanitizeInput(input: string): string {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// CLOUD BACKUP (Supabase) — batch-only, called from admin endpoint
+// CLOUD BACKUP (Supabase) — batch-only, called from admin endpoint / cron
 // ════════════════════════════════════════════════════════════════════
 
 export async function forceSyncLocalDbToSupabase(): Promise<{
@@ -256,6 +254,21 @@ export async function getUserByEmailFromDb(email: string): Promise<UserSession |
   return rows.length > 0 ? mapRowToUserSession(rows[0]) : undefined;
 }
 
+export async function getUserByEmailOrRollNo(email: string, rollNo?: string): Promise<UserSession | undefined> {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanRoll = (rollNo || '').trim().toUpperCase();
+
+  if (cleanEmail) {
+    const user = await getUserByEmailFromDb(cleanEmail);
+    if (user) return user;
+  }
+  if (cleanRoll) {
+    const user = await getUserProfileFromDb(cleanRoll);
+    if (user) return user;
+  }
+  return undefined;
+}
+
 export async function saveUserToDb(user: UserSession): Promise<void> {
   const registrationDetails = {
     ...(user.registrationDetails || {}),
@@ -462,7 +475,7 @@ export async function deleteAnnouncementFromDb(id: string): Promise<void> {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// 5. SETTINGS — PostgreSQL `settings` table
+// 5. SETTINGS — PostgreSQL settings table
 // ════════════════════════════════════════════════════════════════════
 
 async function getSetting(key: string): Promise<string | null> {
@@ -645,21 +658,17 @@ export async function updateEventPaymentInSupabase(params: {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// Legacy compatibility exports (previously used by several routes)
-// Kept to avoid breaking existing API route imports
+// Legacy compatibility exports
 // ════════════════════════════════════════════════════════════════════
 
-/** @deprecated — PostgreSQL is now primary. Use saveUserToDb instead. */
-export async function syncLocalDbToSupabase(): Promise<void> {
-  console.warn('[db] syncLocalDbToSupabase called — Supabase is now backup-only. Use /api/admin/backup/sync-cloud for explicit backup.');
-}
+/** @deprecated — PostgreSQL is primary. */
+export async function syncLocalDbToSupabase(): Promise<void> {}
 
-/** @deprecated — No longer used. Supabase sync is batch-only. */
+/** @deprecated — No longer used. */
 export function shouldRealtimeSyncToCloud(): boolean {
   return false;
 }
 
-// DbData interface kept for any remaining route compatibility
 export interface DbData {
   events: EventItem[];
   users: UserSession[];

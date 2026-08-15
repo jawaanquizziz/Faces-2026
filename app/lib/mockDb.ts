@@ -130,7 +130,7 @@ export const FOOTBALL_BRACKET: MatchBracket[] = [
 const isClient = typeof window !== 'undefined';
 let cachedEventsInMemory: EventItem[] | null = null;
 
-export async function getEvents(forceRefresh = true): Promise<EventItem[]> {
+export async function getEvents(forceRefresh = false): Promise<EventItem[]> {
   if (!isClient) return INITIAL_EVENTS;
   if (!forceRefresh && cachedEventsInMemory && cachedEventsInMemory.length > 0) {
     return cachedEventsInMemory;

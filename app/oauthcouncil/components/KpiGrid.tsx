@@ -1,11 +1,10 @@
 import {
   Users,
   CalendarCheck,
-  CircleDollarSign,
   Trophy,
 } from 'lucide-react';
 import KpiCard from './KpiCard';
-import { formatINR, totalRevenue, totalRegistrations } from '../lib/adminFilters';
+import { totalRegistrations } from '../lib/adminFilters';
 import type { EventItem, UserSession } from '../lib/adminTypes';
 
 interface KpiGridProps {
@@ -13,17 +12,16 @@ interface KpiGridProps {
   users: UserSession[];
 }
 
-/** Four headline metrics. Driven entirely by the data passed in — easy to
+/** Three headline metrics. Driven entirely by the data passed in — easy to
  *  unit-test by mocking the props. */
 export default function KpiGrid({ events, users }: KpiGridProps) {
   const studentCount = users.length;
   const registrationCount = totalRegistrations(users);
-  const revenue = totalRevenue(events);
   const sportsCount = events.filter(e => e.category === 'sports').length;
   const culturalCount = events.filter(e => e.category === 'cultural').length;
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <KpiCard
         label="Total Registered"
         value={studentCount}
@@ -37,13 +35,6 @@ export default function KpiGrid({ events, users }: KpiGridProps) {
         caption="Reserved festival seats"
         accent="gold"
         icon={<CalendarCheck className="h-3.5 w-3.5" />}
-      />
-      <KpiCard
-        label="Gross Revenue"
-        value={`₹${formatINR(revenue)}`}
-        caption="80% club / 20% fest split"
-        accent="emerald"
-        icon={<CircleDollarSign className="h-3.5 w-3.5" />}
       />
       <KpiCard
         label="Active Events"

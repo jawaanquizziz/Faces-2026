@@ -158,6 +158,9 @@ export default function AuthPage() {
         const data = await res.json();
         if (res.ok && data.success) {
           sessionStorage.setItem('faces_admin', 'true');
+          if (data.token) {
+            sessionStorage.setItem('faces_admin_token', data.token);
+          }
           await new Promise((resolve) => setTimeout(resolve, 2500));
           router.push('/oauthcouncil');
         } else {

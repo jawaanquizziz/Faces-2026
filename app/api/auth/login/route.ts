@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   getUsersFromDb,
+  getUserProfileFromDb,
   saveUserToDb,
   saveToLoginRegistrations,
   getOfflineDeskPasswordFromDb,
@@ -43,53 +44,53 @@ export async function POST(request: Request) {
 
       let authenticatedAdmin: { fullName: string; email: string; role: string } | null = null;
 
-      // Primary env-defined admin check
-      const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
-      const envAdminPassHash = process.env.ADMIN_PASSWORD_HASH || '';
-      const envAdminPlaintext = process.env.ADMIN_PASSWORD || '';
+      // 1. Primary check: Database (public.profiles) - single source of truth seeded by deploy.sh
+      const users = await getUsersFromDb();
+      const dbAdmin = users.find((u: any) => {
+        const isAdminRole = u.role === 'admin' || u.branch === 'ADMIN';
+        const matchEmail = u.email?.toLowerCase() === emailInput;
+        return isAdminRole && matchEmail;
+      });
 
-      if (envAdminEmail && emailInput === envAdminEmail) {
-        if (envAdminPlaintext && passwordInput === envAdminPlaintext) {
+      if (dbAdmin && dbAdmin.password) {
+        const authResult = verifyPassword(passwordInput, dbAdmin.password);
+        if (authResult.matches) {
+          if (authResult.isLegacy) {
+            dbAdmin.password = hashPassword(passwordInput);
+          }
+          dbAdmin.lastLoginAt = new Date().toISOString();
+          await saveUserToDb(dbAdmin);
+
           authenticatedAdmin = {
-            fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
-            email: envAdminEmail,
+            fullName: dbAdmin.fullName || 'Admin',
+            email: dbAdmin.email,
             role: 'admin',
           };
-        } else if (envAdminPassHash) {
-          const authResult = verifyPassword(passwordInput, envAdminPassHash);
-          if (authResult.matches) {
+        }
+      }
+
+      // 2. Fallback check: Environment variables (.env) if configured
+      if (!authenticatedAdmin) {
+        const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
+        const envAdminPassHash = process.env.ADMIN_PASSWORD_HASH || '';
+        const envAdminPlaintext = process.env.ADMIN_PASSWORD || '';
+
+        if (envAdminEmail && emailInput === envAdminEmail) {
+          if (envAdminPlaintext && passwordInput === envAdminPlaintext) {
             authenticatedAdmin = {
               fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
               email: envAdminEmail,
               role: 'admin',
             };
-          }
-        }
-      }
-
-      // Fallback database admin check
-      if (!authenticatedAdmin) {
-        const users = await getUsersFromDb();
-        const dbAdmin = users.find((u: any) => {
-          const isAdminRole = u.role === 'admin' || u.branch === 'ADMIN';
-          const matchEmail = u.email?.toLowerCase() === emailInput;
-          return isAdminRole && matchEmail;
-        });
-
-        if (dbAdmin && dbAdmin.password) {
-          const authResult = verifyPassword(passwordInput, dbAdmin.password);
-          if (authResult.matches) {
-            if (authResult.isLegacy) {
-              dbAdmin.password = hashPassword(passwordInput);
+          } else if (envAdminPassHash) {
+            const authResult = verifyPassword(passwordInput, envAdminPassHash);
+            if (authResult.matches) {
+              authenticatedAdmin = {
+                fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
+                email: envAdminEmail,
+                role: 'admin',
+              };
             }
-            dbAdmin.lastLoginAt = new Date().toISOString();
-            await saveUserToDb(dbAdmin);
-
-            authenticatedAdmin = {
-              fullName: dbAdmin.fullName || 'Admin',
-              email: dbAdmin.email,
-              role: 'admin',
-            };
           }
         }
       }
@@ -104,16 +105,19 @@ export async function POST(request: Request) {
         ADMIN_TOKEN_TTL_SECONDS
       );
 
+      const isHttps = request.url.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
+
       const response = NextResponse.json({
         success: true,
         message: 'Admin authenticated successfully.',
+        token,
         admin: authenticatedAdmin,
       });
 
       response.cookies.set('faces_admin_token', token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        secure: isHttps,
+        sameSite: 'lax',
         maxAge: ADMIN_TOKEN_TTL_SECONDS,
         path: '/',
       });
@@ -172,9 +176,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Roll number and password are required!' }, { status: 400 });
     }
 
-    const users = await getUsersFromDb();
     const rollNoUpper = rollNo.toUpperCase();
-    const user = users.find((u) => u.rollNo?.toUpperCase() === rollNoUpper);
+    const user = await getUserProfileFromDb(rollNoUpper);
 
     if (!user) {
       return NextResponse.json(
