@@ -1,53 +1,48 @@
 # Community 4
 
-> 49 nodes · cohesion 0.05
+> 43 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- [page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L1) (23 connections)
-- [page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx#L1) (12 connections)
-- [mockDb.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L1) (12 connections)
-- [SidebarDrawer.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx#L1) (5 connections)
-- [loginUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L155) (3 connections)
-- [logoutUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L196) (3 connections)
-- [registerUser()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L172) (3 connections)
-- [saveUserSession()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L134) (3 connections)
-- [[events, setEvents]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L63) (3 connections)
-- [handleLoginSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L81) (3 connections)
-- [handleLogout()](file:///C:/Project/Faces-2026/app/profile/page.tsx#L215) (3 connections)
-- [handleRegisterSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L114) (3 connections)
-- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L101) (3 connections)
-- [getUserSession()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L145) (2 connections)
-- [toggleEventRegistration()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L202) (2 connections)
-- [[activeTab, setActiveTab]](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx#L27) (2 connections)
-- [[copied, setCopied]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L65) (2 connections)
-- [[error, setError]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L102) (2 connections)
-- [generatePassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L65) (2 connections)
-- [handleCopyPassword()](file:///C:/Project/Faces-2026/app/profile/page.tsx#L102) (2 connections)
-- [handleFinalConfirm()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L143) (2 connections)
-- [isGoogleEmail()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L61) (2 connections)
-- [[users, setUsers]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L98) (2 connections)
-- [validatePassword()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx#L73) (2 connections)
-- [handleLogout()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx#L28) (2 connections)
-- *... and 24 more nodes in this community*
+- [RegisterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L1) (43 connections)
+- [handleRegistrationSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L266) (2 connections)
+- [handleSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L348) (2 connections)
+- [[branch, setBranch]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L57) (1 connections)
+- [cancelled](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L213) (1 connections)
+- [code](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L207) (1 connections)
+- [[copiedCode, setCopiedCode]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L157) (1 connections)
+- [[createdTeamCode, setCreatedTeamCode]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L159) (1 connections)
+- [data](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L225) (1 connections)
+- [[enableOnlinePayment, setEnableOnlinePayment]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L77) (1 connections)
+- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L76) (1 connections)
+- [fetchStudentSuggestions()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L98) (1 connections)
+- [[fullName, setFullName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L55) (1 connections)
+- [handleCopyCode()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L254) (1 connections)
+- [handleMainTeammateChange()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L242) (1 connections)
+- [handleShareWhatsApp()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L260) (1 connections)
+- [handleSubstituteChange()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L248) (1 connections)
+- [[hasInitialized, setHasInitialized]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L160) (1 connections)
+- [isSolo](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L53) (1 connections)
+- [[joinTeamInfo, setJoinTeamInfo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L72) (1 connections)
+- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L75) (1 connections)
+- [mainCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L184) (1 connections)
+- [[mainTeammates, setMainTeammates]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L66) (1 connections)
+- [[phoneNo, setPhoneNo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L58) (1 connections)
+- [[preRegistrationOnly, setPreRegistrationOnly]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx#L78) (1 connections)
+- *... and 18 more nodes in this community*
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [[Community 3]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\oauthcouncil\events\[id]\participants\page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx)
-- [C:\Project\Faces-2026\app\oauthcouncil\page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/page.tsx)
-- [C:\Project\Faces-2026\app\profile\page.tsx](file:///C:/Project/Faces-2026/app/profile/page.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\auth\page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/auth/page.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SidebarDrawer.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SidebarDrawer.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\mockDb.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\RegisterModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/RegisterModal.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 119 (94%)
-- INFERRED: 8 (6%)
+- EXTRACTED: 87 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

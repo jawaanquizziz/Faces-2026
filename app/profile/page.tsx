@@ -267,6 +267,13 @@ export default function ProfilePage() {
     Boolean(session.registrationDetails?.[e.id])
   );
 
+  const totalCost = registeredEvents.reduce((sum, e) => sum + (e.price ?? 150), 0);
+  const totalPaid = registeredEvents.reduce((sum, e) => {
+    const detail = session.registrationDetails?.[e.id];
+    return sum + (detail?.paymentStatus === 'paid' ? (e.price ?? 150) : 0);
+  }, 0);
+  const totalPending = totalCost - totalPaid;
+
   return (
     <div className="min-h-screen bg-[#07080a] text-white font-sans flex flex-col relative selection:bg-brand-gold selection:text-black">
       
@@ -450,15 +457,29 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Logout button */}
-            <div className="pt-2">
-              <button
-                onClick={handleLogout}
-                className="w-full py-4 px-4 bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 hover:from-red-900/90 hover:to-red-800/90 border border-red-800/85 hover:border-red-500/80 text-red-400 hover:text-white rounded-3xl font-black text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_4px_16px_rgba(239,68,68,0.2)] flex items-center justify-center gap-2.5 group active:scale-[0.98] cursor-pointer"
-              >
-                <LogOutIcon className="w-4 h-4 text-red-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
-                <span>Log Out Account</span>
-              </button>
+            {/* Financial Calculator Summary Card */}
+            <div className="p-5 sm:p-6 bg-[#111217]/40 border border-zinc-900 rounded-3xl space-y-4 shadow-2xl backdrop-blur-md relative overflow-hidden">
+              <div className="absolute -right-12 -top-12 w-24 h-24 bg-brand-gold/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="flex items-center gap-2 border-b border-zinc-900/60 pb-3">
+                <CreditCardIcon className="w-4.5 h-4.5 text-brand-gold shrink-0" />
+                <h4 className="text-xs font-black text-brand-gold uppercase tracking-widest">
+                  Payment Fee Summary
+                </h4>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-zinc-950/60 border border-zinc-900/80 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                  <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider block leading-tight">Total</span>
+                  <span className="text-sm sm:text-base font-black text-white font-mono block">₹{totalCost}</span>
+                </div>
+                <div className="bg-emerald-500/5 border border-emerald-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                  <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider block leading-tight">Paid</span>
+                  <span className="text-sm sm:text-base font-black text-emerald-400 font-mono block">₹{totalPaid}</span>
+                </div>
+                <div className="bg-amber-500/5 border border-amber-950/30 p-3 rounded-2xl text-center space-y-1.5 flex flex-col justify-between">
+                  <span className="text-[9px] text-brand-gold font-bold uppercase tracking-wider block leading-tight">Pending</span>
+                  <span className="text-sm sm:text-base font-black text-brand-gold font-mono block">₹{totalPending}</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -735,6 +756,17 @@ export default function ProfilePage() {
             )}
           </div>
 
+        </div>
+
+        {/* Relocated Logout button */}
+        <div className="pt-8 pb-4 flex justify-center">
+          <button
+            onClick={handleLogout}
+            className="w-full max-w-sm py-4 px-6 bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 hover:from-red-900/80 hover:to-red-800/80 border border-red-900/40 hover:border-red-500/50 text-red-400 hover:text-white rounded-3xl font-black text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_4px_16px_rgba(0,0,0,0.4)] flex items-center justify-center gap-2.5 group active:scale-[0.98] cursor-pointer"
+          >
+            <LogOutIcon className="w-4 h-4 text-red-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+            <span>Log Out Account</span>
+          </button>
         </div>
 
       </main>

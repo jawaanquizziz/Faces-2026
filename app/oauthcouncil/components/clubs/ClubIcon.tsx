@@ -2,19 +2,21 @@
 
 import type { ReactNode } from 'react';
 import type { ClubIconKey } from '../../lib/adminTypes';
-import { Building, Music2, Drama, Gamepad2, Brush, Trophy } from 'lucide-react';
+import { Building, Music2, Drama, Trophy, MessageSquare, Leaf, Users } from 'lucide-react';
 
 interface ClubIconProps {
   iconKey: ClubIconKey;
 }
 
 const ICONS: Record<ClubIconKey, ReactNode> = {
-  sports: <Trophy className="h-4 w-4 text-emerald-300" />,
-  music: <Music2 className="h-4 w-4 text-violet-300" />,
-  dance: <Drama className="h-4 w-4 text-pink-300" />,
-  dramatics: <Drama className="h-4 w-4 text-amber-300" />,
-  esports: <Gamepad2 className="h-4 w-4 text-sky-300" />,
-  finearts: <Brush className="h-4 w-4 text-rose-300" />,
+  council: <Users className="h-4 w-4 text-amber-300" />,
+  marathi_mandal: <Trophy className="h-4 w-4 text-emerald-300" />,
+  manthan: <Building className="h-4 w-4 text-violet-300" />,
+  nrityanation: <Music2 className="h-4 w-4 text-pink-300" />,
+  debate_club: <MessageSquare className="h-4 w-4 text-sky-400" />,
+  green_club: <Leaf className="h-4 w-4 text-emerald-400" />,
+  rhythm_club: <Music2 className="h-4 w-4 text-violet-300" />,
+  drama_club: <Drama className="h-4 w-4 text-rose-300" />,
 };
 
 /** Maps the club `iconKey` (a stable string from the data layer) to a

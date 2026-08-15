@@ -7,6 +7,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       enableOnlinePayment: settings.enableOnlinePayment,
+      preRegistrationOnly: settings.preRegistrationOnly,
       razorpayKeyId: settings.razorpayKeyId,
     });
   } catch (err: any) {

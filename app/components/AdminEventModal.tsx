@@ -18,6 +18,7 @@ export default function AdminEventModal({
 }: AdminEventModalProps) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<'sports' | 'cultural'>('sports');
+  const [club, setClub] = useState('Council');
   const [day, setDay] = useState<number>(1);
   const [type, setType] = useState<'solo' | 'duo' | 'team'>('solo');
   const [date, setDate] = useState('Day 1 - Aug 19');
@@ -40,6 +41,7 @@ export default function AdminEventModal({
     if (eventToEdit) {
       setTitle(eventToEdit.title);
       setCategory(eventToEdit.category);
+      setClub(eventToEdit.club || 'Council');
       setDay(eventToEdit.day);
       setType(eventToEdit.type);
       setDate(eventToEdit.date);
@@ -70,6 +72,7 @@ export default function AdminEventModal({
       // Reset defaults for creation
       setTitle('');
       setCategory('sports');
+      setClub('Council');
       setDay(1);
       setType('solo');
       setDate('Day 1 - Aug 19');
@@ -123,6 +126,7 @@ export default function AdminEventModal({
         ...(isEdit ? { id: eventToEdit.id } : {}),
         title,
         category,
+        club,
         day,
         type,
         date: date || `Day ${day} - Aug ${18 + Number(day)}`,
@@ -208,6 +212,26 @@ export default function AdminEventModal({
               className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 admin-focus"
               required
             />
+          </div>
+
+          {/* Club / Association Dropdown selector */}
+          <div>
+            <label htmlFor="event-club-select" className="text-zinc-200 font-bold block mb-1.5 text-xs uppercase tracking-wider">Club / Association *</label>
+            <select
+              id="event-club-select"
+              value={club}
+              onChange={e => setClub(e.target.value)}
+              className="w-full bg-[#08090d] border border-zinc-700/80 rounded-xl px-4 py-3 text-sm text-white font-bold admin-focus"
+            >
+              <option value="Council">Council</option>
+              <option value="Marathi Mandal">Marathi Mandal</option>
+              <option value="Manthan">Manthan</option>
+              <option value="Nrityanation">Nrityanation</option>
+              <option value="Debate Club">Debate Club</option>
+              <option value="Green Club">Green Club</option>
+              <option value="Rhythm Club">Rhythm Club</option>
+              <option value="Drama Club">Drama Club</option>
+            </select>
           </div>
 
           {/* Row 1: Category & Day */}

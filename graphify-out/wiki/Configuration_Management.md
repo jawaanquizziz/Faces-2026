@@ -1,25 +1,25 @@
 # Configuration Management
 
-> 3 nodes · cohesion 0.67
+> 4 nodes · cohesion 0.50
 
 ## Key Concepts
 
-- [eslint.config.mjs](file:///C:/Project/Faces-2026/eslint.config.mjs#L1) (2 connections)
-- [eslintConfig](file:///C:/Project/Faces-2026/eslint.config.mjs#L5) (1 connections)
-- [typescript](file:///C:/Project/Faces-2026/package.json#L30) (1 connections)
+- [adminPdfExport.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L1) (3 connections)
+- [exportAllEventsPDF()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L178) (1 connections)
+- [exportSingleEventPDF()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L14) (1 connections)
+- [formatTeammates()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L6) (1 connections)
 
 ## Relationships
 
-- [[Community 24]] (1 shared connections)
+- No strong cross-community connections detected
 
 ## Source Files
 
-- [C:\Project\Faces-2026\eslint.config.mjs](file:///C:/Project/Faces-2026/eslint.config.mjs)
-- [package.json](file:///C:/Project/Faces-2026/package.json)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminPdfExport.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminPdfExport.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 4 (100%)
+- EXTRACTED: 6 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

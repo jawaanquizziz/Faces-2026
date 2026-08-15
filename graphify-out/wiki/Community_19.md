@@ -1,14 +1,14 @@
 # Community 19
 
-> 5 nodes · cohesion 0.40
+> 5 nodes · cohesion 0.60
 
 ## Key Concepts
 
-- [client.ts](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L1) (4 connections)
-- [isSupabaseConfigured](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L6) (1 connections)
-- [supabase](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L14) (1 connections)
-- [supabaseAnonKey](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L4) (1 connections)
-- [supabaseUrl](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts#L3) (1 connections)
+- [adminCsv.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L1) (4 connections)
+- [downloadCsv()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L17) (3 connections)
+- [exportStudentsCSV()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L37) (3 connections)
+- [exportEventRegistrationsCSV()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L65) (2 connections)
+- [csv()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts#L9) (1 connections)
 
 ## Relationships
 
@@ -16,12 +16,12 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\lib\supabase\client.ts](file:///C:/Project/Faces-2026/app/lib/supabase/client.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminCsv.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminCsv.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 8 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 12 (92%)
+- INFERRED: 1 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

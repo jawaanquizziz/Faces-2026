@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     const { 
       title, 
       category, 
+      club,
       day, 
       type, 
       date, 
@@ -66,7 +67,8 @@ export async function POST(request: Request) {
       isLocked: body.isLocked !== undefined ? Boolean(body.isLocked) : false,
       maxTeamSize: body.maxTeamSize !== undefined ? Number(body.maxTeamSize) : (type === 'duo' ? 2 : type === 'team' ? 5 : 1),
       maxSubstitutes: body.maxSubstitutes !== undefined ? Number(body.maxSubstitutes) : 0,
-      timeSlots: body.timeSlots || []
+      timeSlots: body.timeSlots || [],
+      club: club || 'Council'
     };
 
     await saveEventToDb(newEvent);

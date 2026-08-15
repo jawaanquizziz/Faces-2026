@@ -85,12 +85,6 @@ export default function AdminLoginGate({
                 required
                 className="w-full rounded-xl border border-white/[0.08] bg-[#0a0b10] px-4 py-3 font-mono text-sm text-white placeholder-zinc-500 focus:border-[#E99C05]/60 focus:outline-none focus:ring-2 focus:ring-[#E99C05]/30"
               />
-              <p className="mt-1 text-[10px] text-zinc-500">
-                Default seed:{' '}
-                <code className="rounded border border-white/[0.08] bg-[#0a0b10] px-1.5 py-0.5 font-mono text-[#E99C05]">
-                  FACES2026ADMIN
-                </code>
-              </p>
             </div>
 
             <button

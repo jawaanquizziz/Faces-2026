@@ -1,45 +1,37 @@
 # Community 9
 
-> 20 nodes · cohesion 0.11
+> 14 nodes · cohesion 0.14
 
 ## Key Concepts
 
-- [adminData.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L1) (8 connections)
-- [StudentsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L1) (7 connections)
-- [RegistrationsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L1) (6 connections)
-- [updateStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L93) (3 connections)
-- [deleteStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L108) (2 connections)
-- [handleSaveStudent()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L41) (2 connections)
-- [handleDelete()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L30) (2 connections)
-- [handleSave()](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L48) (2 connections)
-- [deleteEvent()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L66) (1 connections)
-- [fetchAnnouncements()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L43) (1 connections)
-- [fetchEvents()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L24) (1 connections)
-- [fetchUsers()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L33) (1 connections)
-- [loginAdmin()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L55) (1 connections)
-- [toggleEventLock()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts#L78) (1 connections)
-- [[editingStudent, setEditingStudent]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L31) (1 connections)
-- [selected](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L39) (1 connections)
-- [[selectedId, setSelectedId]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx#L30) (1 connections)
-- [[editing, setEditing]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L26) (1 connections)
-- [[filters, setFilters]](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L25) (1 connections)
-- [visible](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx#L28) (1 connections)
+- [AuditLogsTab.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L1) (15 connections)
+- [adminCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L73) (1 connections)
+- [authCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L72) (1 connections)
+- [badgeStyle](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L201) (1 connections)
+- [[categoryFilter, setCategoryFilter]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L13) (1 connections)
+- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L11) (1 connections)
+- [exportCSV()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L48) (1 connections)
+- [fetchLogs()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L15) (1 connections)
+- [filteredLogs](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L36) (1 connections)
+- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L10) (1 connections)
+- [[logs, setLogs]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L9) (1 connections)
+- [paymentCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L74) (1 connections)
+- [[search, setSearch]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L12) (1 connections)
+- [totalLogsCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx#L71) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (2 shared connections)
-- [[Community 2]] (2 shared connections)
+- [[Community 3]] (1 shared connections)
+- [[Community 2]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\oauthcouncil\components\tabs\RegistrationsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/RegistrationsTab.tsx)
-- [C:\Project\Faces-2026\app\oauthcouncil\components\tabs\StudentsTab.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/tabs/StudentsTab.tsx)
-- [C:\Project\Faces-2026\app\oauthcouncil\lib\adminData.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminData.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\tabs\AuditLogsTab.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/tabs/AuditLogsTab.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 38 (86%)
-- INFERRED: 6 (14%)
+- EXTRACTED: 28 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

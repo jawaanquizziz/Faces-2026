@@ -7,6 +7,7 @@ export default function SettingsTab() {
   const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
+  const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -29,6 +30,7 @@ export default function SettingsTab() {
       const dataPay = await resPay.json();
       if (resPay.ok) {
         setEnableOnlinePayment(Boolean(dataPay.enableOnlinePayment));
+        setPreRegistrationOnly(Boolean(dataPay.preRegistrationOnly));
       }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error connecting to server.' });
@@ -83,6 +85,7 @@ export default function SettingsTab() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           enableOnlinePayment,
+          preRegistrationOnly,
         }),
       });
       const data = await res.json();
@@ -90,7 +93,7 @@ export default function SettingsTab() {
       if (res.ok && data.success) {
         setMessage({
           type: 'success',
-          text: `Online Payments are now ${enableOnlinePayment ? 'ENABLED (ON)' : 'DISABLED (OFF - Registrations proceed without Razorpay modal)'}!`,
+          text: `Payment Mode settings saved! Online Payments are ${enableOnlinePayment ? 'ON' : 'OFF'} and Pre-Registration Mode is ${preRegistrationOnly ? 'ACTIVE' : 'INACTIVE'}.`,
         });
       } else {
         setMessage({ type: 'error', text: data.error || 'Failed to update payment settings.' });
@@ -153,25 +156,27 @@ export default function SettingsTab() {
         </div>
       )}
 
-      {/* CARD 1: ONLINE PAYMENT TOGGLE */}
+      {/* CARD 1: ONLINE PAYMENT & REGISTRATION MODE */}
       <div className="rounded-2xl border border-amber-500/30 bg-[#0c0d12]/90 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
               <span className={`h-2 w-2 rounded-full ${enableOnlinePayment ? 'bg-emerald-400 animate-ping' : 'bg-zinc-500'}`} />
-              {enableOnlinePayment ? 'ONLINE PAYMENTS ENABLED (ON)' : 'ONLINE PAYMENTS DISABLED (OFF - DEFAULT)'}
+              {enableOnlinePayment 
+                ? (preRegistrationOnly ? 'ONLINE PAYMENTS ON + PRE-REGISTRATION ACTIVE' : 'ONLINE PAYMENTS ENABLED (ON)') 
+                : 'ONLINE PAYMENTS DISABLED (OFF - DEFAULT)'}
             </span>
             <h3 className="text-lg font-bold text-white mt-2">
-              Online Payment Mode Toggle
+              Online Payment & Registration Mode
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Turn online payments ON or OFF. When OFF, students register directly without opening online payment gateway modals.
+              Configure online payment activation and registration rules.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleUpdatePaymentSettings} className="space-y-6">
-          {/* Toggle Switch */}
+          {/* Toggle Switch: Payments */}
           <div className="flex items-center justify-between p-4 rounded-xl border border-white/10 bg-black/40">
             <div>
               <span className="text-sm font-bold text-white block">
@@ -194,6 +199,34 @@ export default function SettingsTab() {
               <span
                 className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
                   enableOnlinePayment ? 'translate-x-7' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Toggle Switch: Pre-Registration */}
+          <div className="flex items-center justify-between p-4 rounded-xl border border-white/10 bg-black/40">
+            <div>
+              <span className="text-sm font-bold text-white block">
+                Enable Pre-Registration Only Mode (Pay Later)
+              </span>
+              <span className="text-xs text-zinc-400 font-medium">
+                {preRegistrationOnly
+                  ? 'Students register now for free. Payments are postponed to a later date.'
+                  : 'Students pay immediately during or after registration (standard flow).'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPreRegistrationOnly(!preRegistrationOnly)}
+              className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                preRegistrationOnly ? 'bg-emerald-500' : 'bg-zinc-700'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  preRegistrationOnly ? 'translate-x-7' : 'translate-x-0'
                 }`}
               />
             </button>

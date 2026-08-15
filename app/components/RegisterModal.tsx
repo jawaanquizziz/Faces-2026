@@ -75,6 +75,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
+  const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -83,6 +84,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         .then((data) => {
           if (data.success) {
             setEnableOnlinePayment(Boolean(data.enableOnlinePayment));
+            setPreRegistrationOnly(Boolean(data.preRegistrationOnly));
           }
         })
         .catch(() => {});
@@ -333,7 +335,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         }
         setRegistrationSuccess(true);
 
-        if (chosenMethod === 'online' && (event.price ?? 0) > 0) {
+        if (!preRegistrationOnly && chosenMethod === 'online' && (event.price ?? 0) > 0) {
           setRazorpayOpen(true);
         }
       }
@@ -430,7 +432,16 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
               </div>
 
               {/* PAYMENT & ACCOUNT GUIDANCE ALERT */}
-              {selectedPaymentMethod === 'offline' ? (
+              {preRegistrationOnly ? (
+                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-left space-y-2">
+                  <div className="flex items-center gap-2 text-brand-gold font-bold text-xs uppercase font-mono tracking-wider">
+                    <span>Pre-Registration Confirmed</span>
+                  </div>
+                  <p className="text-xs text-zinc-300 leading-relaxed font-semibold">
+                    Pre-registration is active! Your slot has been secured. No payment is collected at this time. You can check your registration status on your <strong className="text-white underline">Account Page</strong>.
+                  </p>
+                </div>
+              ) : selectedPaymentMethod === 'offline' ? (
                 <div className="p-5 bg-amber-500/15 border-2 border-amber-500/40 rounded-2xl text-left space-y-2 shadow-lg">
                   <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase font-mono tracking-wider">
                     <span>Proceed to Offline Registration Desk</span>
@@ -478,7 +489,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   </div>
                   
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1 relative z-10">
-                    Go to your Account Page to pay online/offline and generate your individual entry ticket!
+                    {preRegistrationOnly
+                      ? 'Go to your Account Page to view your pass and details!'
+                      : 'Go to your Account Page to pay online/offline and generate your individual entry ticket!'}
                   </p>
                 </div>
               ) : registrationMode === 'create_team' && createdTeamCode ? (
@@ -516,7 +529,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     </button>
                   </div>
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1">
-                    Share this code with your teammates so they can select "Join a Team". Once everyone has joined, you can complete payment on your Account Page.
+                    {preRegistrationOnly
+                      ? 'Share this code with your teammates so they can select "Join a Team". Once everyone has joined, you can view your team on your Account Page.'
+                      : 'Share this code with your teammates so they can select "Join a Team". Once everyone has joined, you can complete payment on your Account Page.'}
                   </p>
                 </div>
               ) : registrationMode === 'join_team' ? (
@@ -524,6 +539,12 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider block font-mono">
                     Registration Status
                   </span>
+                  <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider block">
+                    Joined Team Successfully
+                  </span>
+                  <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
+                    Go to your Account Page to view team progress and passes.
+                  </p>
                 </div>
               ) : (
                 <div className="bg-zinc-950/40 border border-zinc-900 rounded-3xl p-6 space-y-2.5 shadow-[inset_0_1px_4px_rgba(0,0,0,0.6)]">
@@ -534,7 +555,9 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     Solo Registration Complete
                   </span>
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-1">
-                    Go to your Account Page to pay online/offline and generate your entry ticket!
+                    {preRegistrationOnly
+                      ? 'Go to your Account Page to view your pass and details!'
+                      : 'Go to your Account Page to pay online/offline and generate your entry ticket!'}
                   </p>
                 </div>
               )}
@@ -548,8 +571,12 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   }}
                   className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs tracking-wider uppercase rounded-2xl shadow-[0_0_20px_rgba(233,156,5,0.3)] hover:shadow-[0_0_30px_rgba(233,156,5,0.5)] transition-all duration-300 active:scale-[0.99] cursor-pointer font-outfit text-center flex items-center justify-center gap-2"
                 >
-                  <CreditCardIcon className="w-4 h-4 text-black" />
-                  <span>GO TO ACCOUNT PAGE TO PAY</span>
+                  {preRegistrationOnly ? (
+                    <UserIcon className="w-4 h-4 text-black" />
+                  ) : (
+                    <CreditCardIcon className="w-4 h-4 text-black" />
+                  )}
+                  <span>{preRegistrationOnly ? 'GO TO ACCOUNT PAGE' : 'GO TO ACCOUNT PAGE TO PAY'}</span>
                 </button>
                 <button
                   type="button"

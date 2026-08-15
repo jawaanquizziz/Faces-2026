@@ -1,6 +1,6 @@
 # readDb()
 
-> God node · 22 connections · [C:\Project\Faces-2026\app\lib\db.ts](file:///C:/Project/Faces-2026/app/lib/db.ts#L43)
+> God node · 22 connections · [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\db.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L44)
 
 ## Call Trace Diagram
 
@@ -16,40 +16,43 @@ sequenceDiagram
     participant P7 as verifyAdminAuth()
     participant P8 as getTeamsFromDb()
     participant P9 as saveTeamToDb()
-    participant P10 as saveEventToDb()
-    participant P11 as saveUserToDb()
-    participant P12 as getEventsFromDb()
-    participant P13 as saveAnnouncementToDb()
-    participant P14 as setOfflineDeskPasswordInDb()
-    participant P15 as savePaymentSettingsToDb()
-    participant P16 as verifyUserAuth()
-    participant P17 as getOfflineDeskPasswordFromDb()
-    participant P18 as verifyOfflineDeskAuth()
-    participant P19 as checkRateLimit()
-    participant P20 as saveSmtpSettingsToDb()
-    participant P21 as getSmtpSettingsFromDb()
-    participant P22 as removePlayerFromTeamInDb()
-    participant P23 as addPlayerToTeamInDb()
-    participant P24 as getClientIp()
-    participant P25 as hashPassword()
-    participant P26 as signToken()
-    participant P27 as getTransporter()
-    participant P28 as sendWelcomeEmail()
-    participant P29 as verifyPassword()
-    participant P30 as saveToLoginRegistrations()
-    participant P31 as sanitizeInput()
-    participant P32 as updateEventPaymentInSupabase()
-    participant P33 as setCache()
-    participant P34 as syncLocalDbToSupabase()
-    participant P35 as getUserProfileFromDb()
-    participant P36 as deleteEventFromDb()
-    participant P37 as deleteUserFromDb()
-    participant P38 as deleteAnnouncementFromDb()
-    participant P39 as getAnnouncementsFromDb()
-    participant P40 as getPaymentSettingsFromDb()
-    participant P41 as logAuditActivity()
-    participant P42 as initDb()
-    participant P43 as getAuditLogsFromDb()
+    participant P10 as forceSyncLocalDbToSupabase()
+    participant P11 as saveEventToDb()
+    participant P12 as saveUserToDb()
+    participant P13 as getEventsFromDb()
+    participant P14 as getSmtpSettingsFromDb()
+    participant P15 as saveAnnouncementToDb()
+    participant P16 as setOfflineDeskPasswordInDb()
+    participant P17 as sendMail()
+    participant P18 as savePaymentSettingsToDb()
+    participant P19 as sendWelcomeEmail()
+    participant P20 as verifyUserAuth()
+    participant P21 as getOfflineDeskPasswordFromDb()
+    participant P22 as verifyOfflineDeskAuth()
+    participant P23 as checkRateLimit()
+    participant P24 as saveSmtpSettingsToDb()
+    participant P25 as getTransporter()
+    participant P26 as removePlayerFromTeamInDb()
+    participant P27 as addPlayerToTeamInDb()
+    participant P28 as sendRegisteredEventsEmail()
+    participant P29 as getClientIp()
+    participant P30 as hashPassword()
+    participant P31 as signToken()
+    participant P32 as verifyPassword()
+    participant P33 as saveToLoginRegistrations()
+    participant P34 as sanitizeInput()
+    participant P35 as updateEventPaymentInSupabase()
+    participant P36 as setCache()
+    participant P37 as syncLocalDbToSupabase()
+    participant P38 as getUserProfileFromDb()
+    participant P39 as deleteEventFromDb()
+    participant P40 as deleteUserFromDb()
+    participant P41 as deleteAnnouncementFromDb()
+    participant P42 as getAnnouncementsFromDb()
+    participant P43 as getPaymentSettingsFromDb()
+    participant P44 as logAuditActivity()
+    participant P45 as initDb()
+    participant P46 as getAuditLogsFromDb()
     P0->>+ P1: calls
     P1-->>- P0: return
     P1->>+ P2: calls
@@ -116,58 +119,64 @@ sequenceDiagram
     P31-->>- P2: return
     P2->>+ P32: calls
     P32-->>- P2: return
+    P2->>+ P33: calls
+    P33-->>- P2: return
+    P2->>+ P34: calls
+    P34-->>- P2: return
+    P2->>+ P35: calls
+    P35-->>- P2: return
     P1->>+ P3: calls
     P3-->>- P1: return
     P1->>+ P0: calls
     P0-->>- P1: return
     P1->>+ P4: calls
     P4-->>- P1: return
-    P1->>+ P33: calls
-    P33-->>- P1: return
-    P1->>+ P34: calls
-    P34-->>- P1: return
-    P1->>+ P35: calls
-    P35-->>- P1: return
+    P1->>+ P36: calls
+    P36-->>- P1: return
+    P1->>+ P37: calls
+    P37-->>- P1: return
+    P1->>+ P38: calls
+    P38-->>- P1: return
     P0->>+ P8: calls
     P8-->>- P0: return
     P0->>+ P9: calls
     P9-->>- P0: return
-    P0->>+ P12: calls
-    P12-->>- P0: return
     P0->>+ P10: calls
     P10-->>- P0: return
-    P0->>+ P11: calls
-    P11-->>- P0: return
-    P0->>+ P36: calls
-    P36-->>- P0: return
-    P0->>+ P37: calls
-    P37-->>- P0: return
     P0->>+ P13: calls
     P13-->>- P0: return
-    P0->>+ P38: calls
-    P38-->>- P0: return
-    P0->>+ P17: calls
-    P17-->>- P0: return
+    P0->>+ P11: calls
+    P11-->>- P0: return
+    P0->>+ P12: calls
+    P12-->>- P0: return
     P0->>+ P14: calls
     P14-->>- P0: return
-    P0->>+ P15: calls
-    P15-->>- P0: return
-    P0->>+ P34: calls
-    P34-->>- P0: return
     P0->>+ P39: calls
     P39-->>- P0: return
     P0->>+ P40: calls
     P40-->>- P0: return
-    P0->>+ P21: calls
-    P21-->>- P0: return
-    P0->>+ P20: calls
-    P20-->>- P0: return
+    P0->>+ P15: calls
+    P15-->>- P0: return
     P0->>+ P41: calls
     P41-->>- P0: return
+    P0->>+ P21: calls
+    P21-->>- P0: return
+    P0->>+ P16: calls
+    P16-->>- P0: return
+    P0->>+ P18: calls
+    P18-->>- P0: return
     P0->>+ P42: calls
     P42-->>- P0: return
     P0->>+ P43: calls
     P43-->>- P0: return
+    P0->>+ P24: calls
+    P24-->>- P0: return
+    P0->>+ P44: calls
+    P44-->>- P0: return
+    P0->>+ P45: calls
+    P45-->>- P0: return
+    P0->>+ P46: calls
+    P46-->>- P0: return
 ```
 
 ## Connections by Relation
@@ -176,9 +185,11 @@ sequenceDiagram
 - [[getUsersFromDb()]] `EXTRACTED`
 - [[getTeamsFromDb()]] `EXTRACTED`
 - [[saveTeamToDb()]] `EXTRACTED`
+- [[forceSyncLocalDbToSupabase()]] `EXTRACTED`
 - [[getEventsFromDb()]] `EXTRACTED`
 - [[saveEventToDb()]] `EXTRACTED`
 - [[saveUserToDb()]] `EXTRACTED`
+- [[getSmtpSettingsFromDb()]] `EXTRACTED`
 - [[deleteEventFromDb()]] `EXTRACTED`
 - [[deleteUserFromDb()]] `EXTRACTED`
 - [[saveAnnouncementToDb()]] `EXTRACTED`
@@ -186,10 +197,8 @@ sequenceDiagram
 - [[getOfflineDeskPasswordFromDb()]] `EXTRACTED`
 - [[setOfflineDeskPasswordInDb()]] `EXTRACTED`
 - [[savePaymentSettingsToDb()]] `EXTRACTED`
-- [[syncLocalDbToSupabase()]] `EXTRACTED`
 - [[getAnnouncementsFromDb()]] `EXTRACTED`
 - [[getPaymentSettingsFromDb()]] `EXTRACTED`
-- [[getSmtpSettingsFromDb()]] `EXTRACTED`
 - [[saveSmtpSettingsToDb()]] `EXTRACTED`
 - [[logAuditActivity()]] `EXTRACTED`
 - [[initDb()]] `EXTRACTED`

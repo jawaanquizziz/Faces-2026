@@ -1,14 +1,16 @@
 # Community 18
 
-> 5 nodes · cohesion 0.40
+> 7 nodes · cohesion 0.29
 
 ## Key Concepts
 
-- [admin.ts](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts#L1) (4 connections)
-- [isSupabaseConfigured](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts#L6) (1 connections)
-- [serviceRoleKey](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts#L4) (1 connections)
-- [supabaseAdmin](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts#L14) (1 connections)
-- [supabaseUrl](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts#L3) (1 connections)
+- [RegistrationTable.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L1) (6 connections)
+- [detail](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L61) (1 connections)
+- [paymentStatus](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L64) (1 connections)
+- [registrants](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L18) (1 connections)
+- [substitutes](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L63) (1 connections)
+- [teamNameDisplay](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L62) (1 connections)
+- [txnId](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L65) (1 connections)
 
 ## Relationships
 
@@ -16,11 +18,11 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\lib\supabase\admin.ts](file:///C:/Project/Faces-2026/app/lib/supabase/admin.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\registrations\RegistrationTable.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 8 (100%)
+- EXTRACTED: 12 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

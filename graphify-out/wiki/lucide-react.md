@@ -1,6 +1,6 @@
 # lucide-react
 
-> God node · 20 connections · [package.json](file:///C:/Project/Faces-2026/package.json#L16)
+> God node · 20 connections · [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L16)
 
 **Community:** [[Community 2]]
 
@@ -11,14 +11,14 @@
 - [[AuditLogsTab.tsx]] `EXTRACTED`
 - [[StudentLookup.tsx]] `EXTRACTED`
 - [[EditStudentModal.tsx]] `EXTRACTED`
+- [[AdminLoginGate.tsx]] `EXTRACTED`
 - [[StudentsTab.tsx]] `EXTRACTED`
 - [[OfflineLoginGate.tsx]] `EXTRACTED`
 - [[RegistrationsTab.tsx]] `EXTRACTED`
 - [[Modal.tsx]] `EXTRACTED`
-- [[ClubIcon.tsx]] `EXTRACTED`
-- [[AdminLoginGate.tsx]] `EXTRACTED`
-- [[EventCard.tsx]] `EXTRACTED`
 - [[StudentRow.tsx]] `EXTRACTED`
+- [[ClubIcon.tsx]] `EXTRACTED`
+- [[EventCard.tsx]] `EXTRACTED`
 - [[EventsTab.tsx]] `EXTRACTED`
 - [[page.tsx]] `EXTRACTED`
 - [[RazorpayModal.tsx]] `EXTRACTED`

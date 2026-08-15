@@ -22,30 +22,33 @@ sequenceDiagram
     participant P13 as now
     participant P14 as getTeamsFromDb()
     participant P15 as saveTeamToDb()
-    participant P16 as saveAnnouncementToDb()
-    participant P17 as setOfflineDeskPasswordInDb()
-    participant P18 as savePaymentSettingsToDb()
-    participant P19 as verifyUserAuth()
-    participant P20 as getOfflineDeskPasswordFromDb()
-    participant P21 as verifyOfflineDeskAuth()
-    participant P22 as checkRateLimit()
-    participant P23 as saveSmtpSettingsToDb()
-    participant P24 as getSmtpSettingsFromDb()
-    participant P25 as removePlayerFromTeamInDb()
-    participant P26 as addPlayerToTeamInDb()
-    participant P27 as getClientIp()
-    participant P28 as signToken()
-    participant P29 as getTransporter()
-    participant P30 as sendWelcomeEmail()
-    participant P31 as verifyPassword()
-    participant P32 as saveToLoginRegistrations()
-    participant P33 as sanitizeInput()
-    participant P34 as updateEventPaymentInSupabase()
-    participant P35 as extractToken()
-    participant P36 as getAnnouncementsFromDb()
-    participant P37 as getPaymentSettingsFromDb()
-    participant P38 as getAuditLogsFromDb()
-    participant P39 as getUserProfileFromDb()
+    participant P16 as forceSyncLocalDbToSupabase()
+    participant P17 as getSmtpSettingsFromDb()
+    participant P18 as saveAnnouncementToDb()
+    participant P19 as setOfflineDeskPasswordInDb()
+    participant P20 as sendMail()
+    participant P21 as savePaymentSettingsToDb()
+    participant P22 as sendWelcomeEmail()
+    participant P23 as verifyUserAuth()
+    participant P24 as getOfflineDeskPasswordFromDb()
+    participant P25 as verifyOfflineDeskAuth()
+    participant P26 as checkRateLimit()
+    participant P27 as saveSmtpSettingsToDb()
+    participant P28 as getTransporter()
+    participant P29 as removePlayerFromTeamInDb()
+    participant P30 as addPlayerToTeamInDb()
+    participant P31 as sendRegisteredEventsEmail()
+    participant P32 as getClientIp()
+    participant P33 as signToken()
+    participant P34 as verifyPassword()
+    participant P35 as saveToLoginRegistrations()
+    participant P36 as sanitizeInput()
+    participant P37 as updateEventPaymentInSupabase()
+    participant P38 as extractToken()
+    participant P39 as getAnnouncementsFromDb()
+    participant P40 as getPaymentSettingsFromDb()
+    participant P41 as getAuditLogsFromDb()
+    participant P42 as getUserProfileFromDb()
     P0->>+ P1: calls
     P1-->>- P0: return
     P1->>+ P0: calls
@@ -90,14 +93,14 @@ sequenceDiagram
     P14-->>- P1: return
     P1->>+ P15: calls
     P15-->>- P1: return
+    P1->>+ P16: calls
+    P16-->>- P1: return
     P1->>+ P6: calls
     P6-->>- P1: return
     P1->>+ P7: calls
     P7-->>- P1: return
     P1->>+ P5: calls
     P5-->>- P1: return
-    P1->>+ P16: calls
-    P16-->>- P1: return
     P1->>+ P17: calls
     P17-->>- P1: return
     P1->>+ P18: calls
@@ -120,8 +123,6 @@ sequenceDiagram
     P26-->>- P1: return
     P1->>+ P27: calls
     P27-->>- P1: return
-    P1->>+ P8: calls
-    P8-->>- P1: return
     P1->>+ P28: calls
     P28-->>- P1: return
     P1->>+ P29: calls
@@ -132,10 +133,18 @@ sequenceDiagram
     P31-->>- P1: return
     P1->>+ P32: calls
     P32-->>- P1: return
+    P1->>+ P8: calls
+    P8-->>- P1: return
     P1->>+ P33: calls
     P33-->>- P1: return
     P1->>+ P34: calls
     P34-->>- P1: return
+    P1->>+ P35: calls
+    P35-->>- P1: return
+    P1->>+ P36: calls
+    P36-->>- P1: return
+    P1->>+ P37: calls
+    P37-->>- P1: return
     P0->>+ P9: calls
     P9-->>- P0: return
     P0->>+ P3: calls
@@ -146,26 +155,26 @@ sequenceDiagram
     P14-->>- P0: return
     P0->>+ P5: calls
     P5-->>- P0: return
-    P0->>+ P20: calls
-    P20-->>- P0: return
-    P0->>+ P21: calls
-    P21-->>- P0: return
-    P0->>+ P19: calls
-    P19-->>- P0: return
-    P0->>+ P35: calls
-    P35-->>- P0: return
-    P0->>+ P36: calls
-    P36-->>- P0: return
+    P0->>+ P17: calls
+    P17-->>- P0: return
     P0->>+ P24: calls
     P24-->>- P0: return
-    P0->>+ P37: calls
-    P37-->>- P0: return
+    P0->>+ P25: calls
+    P25-->>- P0: return
+    P0->>+ P23: calls
+    P23-->>- P0: return
     P0->>+ P38: calls
     P38-->>- P0: return
     P0->>+ P39: calls
     P39-->>- P0: return
-    P0->>+ P27: calls
-    P27-->>- P0: return
+    P0->>+ P40: calls
+    P40-->>- P0: return
+    P0->>+ P41: calls
+    P41-->>- P0: return
+    P0->>+ P42: calls
+    P42-->>- P0: return
+    P0->>+ P32: calls
+    P32-->>- P0: return
 ```
 
 ## Connections by Relation
@@ -177,12 +186,12 @@ sequenceDiagram
 - [[verifyAdminAuth()]] `INFERRED`
 - [[getTeamsFromDb()]] `INFERRED`
 - [[getEventsFromDb()]] `INFERRED`
+- [[getSmtpSettingsFromDb()]] `INFERRED`
 - [[getOfflineDeskPasswordFromDb()]] `INFERRED`
 - [[verifyOfflineDeskAuth()]] `INFERRED`
 - [[verifyUserAuth()]] `INFERRED`
 - [[extractToken()]] `INFERRED`
 - [[getAnnouncementsFromDb()]] `INFERRED`
-- [[getSmtpSettingsFromDb()]] `INFERRED`
 - [[getPaymentSettingsFromDb()]] `INFERRED`
 - [[getAuditLogsFromDb()]] `INFERRED`
 - [[getUserProfileFromDb()]] `INFERRED`

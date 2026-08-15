@@ -1,52 +1,67 @@
 # Community 0
 
-> 82 nodes · cohesion 0.03
+> 97 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- [page.tsx](file:///C:/Project/Faces-2026/app/profile/page.tsx#L1) (36 connections)
-- [page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L1) (34 connections)
-- [page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx#L1) (27 connections)
-- [page.tsx](file:///C:/Project/Faces-2026/app/guide/page.tsx#L1) (7 connections)
-- [router](file:///C:/Project/Faces-2026/app/profile/page.tsx#L56) (5 connections)
-- [getEvents()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts#L125) (4 connections)
-- [[avatarUrl, setAvatarUrl]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L71) (3 connections)
-- [exportCSV()](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L144) (3 connections)
-- [[session, setSession]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L57) (3 connections)
-- [activeSession](file:///C:/Project/Faces-2026/app/profile/page.tsx#L187) (2 connections)
-- [buildCollapsedTeams()](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L48) (2 connections)
-- [detail](file:///C:/Project/Faces-2026/app/profile/page.tsx#L443) (2 connections)
-- [handleRegistrationSuccess()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx#L102) (2 connections)
-- [isLeader](file:///C:/Project/Faces-2026/app/profile/page.tsx#L447) (2 connections)
-- [leader](file:///C:/Project/Faces-2026/app/profile/page.tsx#L454) (2 connections)
-- [loadData()](file:///C:/Project/Faces-2026/app/profile/page.tsx#L193) (2 connections)
-- [loadEvents()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx#L81) (2 connections)
-- [params](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L94) (2 connections)
-- [saved](file:///C:/Project/Faces-2026/app/profile/page.tsx#L97) (2 connections)
-- [[searchQuery, setSearchQuery]](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L100) (2 connections)
-- [shouldCollapseTeams()](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx#L40) (2 connections)
-- [teamCode](file:///C:/Project/Faces-2026/app/profile/page.tsx#L444) (2 connections)
-- [[activeDay, setActiveDay]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx#L45) (1 connections)
-- [[allUsers, setAllUsers]](file:///C:/Project/Faces-2026/app/profile/page.tsx#L64) (1 connections)
-- [[categoryTab, setCategoryTab]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx#L44) (1 connections)
-- *... and 57 more nodes in this community*
+- [POST()](file:///C:/Project/Faces-2026/app/api/offline/razorpay/verify/route.ts#L7) (52 connections)
+- [db.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L1) (33 connections)
+- [GET()](file:///C:/Project/Faces-2026/app/api/teams/lookup/route.ts#L5) (31 connections)
+- [readDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L44) (22 connections)
+- [auth.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L1) (14 connections)
+- [writeDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L62) (13 connections)
+- [invalidateCache()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/redis.ts#L60) (11 connections)
+- [PUT()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/users/route.ts#L19) (10 connections)
+- [setCache()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/redis.ts#L46) (9 connections)
+- [DELETE()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/users/route.ts#L57) (9 connections)
+- [getUsersFromDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L354) (8 connections)
+- [now](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/rateLimit.ts#L13) (8 connections)
+- [verifyAdminAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L163) (7 connections)
+- [redis.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/redis.ts#L1) (7 connections)
+- [getTeamsFromDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L625) (7 connections)
+- [saveTeamToDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L659) (7 connections)
+- [forceSyncLocalDbToSupabase()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L86) (6 connections)
+- [getEventsFromDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L207) (6 connections)
+- [saveEventToDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L252) (6 connections)
+- [saveUserToDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L510) (6 connections)
+- [extractToken()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L137) (5 connections)
+- [verifyOfflineDeskAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L178) (5 connections)
+- [verifyToken()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L92) (5 connections)
+- [verifyUserAuth()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/auth.ts#L199) (5 connections)
+- [deleteAnnouncementFromDb()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/db.ts#L802) (5 connections)
+- *... and 72 more nodes in this community*
 
 ## Relationships
 
-- [[Community 4]] (4 shared connections)
+- No strong cross-community connections detected
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\guide\page.tsx](file:///C:/Project/Faces-2026/app/guide/page.tsx)
-- [C:\Project\Faces-2026\app\oauthcouncil\events\[id]\participants\page.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/events/%5Bid%5D/participants/page.tsx)
-- [C:\Project\Faces-2026\app\profile\page.tsx](file:///C:/Project/Faces-2026/app/profile/page.tsx)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\mockDb.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/mockDb.ts)
-- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\page.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/page.tsx)
+- [C:\Project\Faces-2026\app\api\admin\login\route.ts](file:///C:/Project/Faces-2026/app/api/admin/login/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\login\route.ts](file:///C:/Project/Faces-2026/app/api/offline/login/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\mark-paid\route.ts](file:///C:/Project/Faces-2026/app/api/offline/mark-paid/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\razorpay\create-order\route.ts](file:///C:/Project/Faces-2026/app/api/offline/razorpay/create-order/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\razorpay\verify\route.ts](file:///C:/Project/Faces-2026/app/api/offline/razorpay/verify/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\stats\route.ts](file:///C:/Project/Faces-2026/app/api/offline/stats/route.ts)
+- [C:\Project\Faces-2026\app\api\offline\student\route.ts](file:///C:/Project/Faces-2026/app/api/offline/student/route.ts)
+- [C:\Project\Faces-2026\app\api\profile\route.ts](file:///C:/Project/Faces-2026/app/api/profile/route.ts)
+- [C:\Project\Faces-2026\app\api\students\route.ts](file:///C:/Project/Faces-2026/app/api/students/route.ts)
+- [C:\Project\Faces-2026\app\api\teams\lookup\route.ts](file:///C:/Project/Faces-2026/app/api/teams/lookup/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\announcements\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/announcements/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\backup\sync-cloud\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/backup/sync-cloud/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\events\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/events/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\logs\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/logs/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\settings\email\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/settings/email/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\settings\email\test\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/settings/email/test/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\settings\payment\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/settings/payment/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\settings\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/settings/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\teams\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/teams/route.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\api\admin\users\route.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/api/admin/users/route.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 202 (97%)
-- INFERRED: 6 (3%)
+- EXTRACTED: 302 (66%)
+- INFERRED: 154 (34%)
 - AMBIGUOUS: 0 (0%)
 
 ---

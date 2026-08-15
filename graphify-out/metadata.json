@@ -56,7 +56,8 @@
     "52": "Static Analysis",
     "53": "Next.js linting",
     "54": "Utility CSS",
-    "55": "Utility CSS"
+    "55": "Utility CSS",
+    "56": "Utility CSS"
   },
   "communitySummaries": {
     "0": "",
@@ -114,63 +115,64 @@
     "52": "It analyzes source code to enforce coding standards and detect potential errors.",
     "53": "Provides ESLint rules and settings tailored for Next.js projects to enforce coding standards and best practices.",
     "54": "Provides low-level utility classes for styling UI elements in web applications.",
-    "55": "Provides low-level utility classes for styling UI elements in web applications."
+    "55": "Provides low-level utility classes for styling UI elements in web applications.",
+    "56": "Provides low-level utility classes for styling UI elements in web applications."
   },
   "communityLinks": {
-    "0": {
-      "3": 4,
-      "4": 2
-    },
-    "3": {
-      "2": 1
-    },
-    "4": {
-      "0": 8,
+    "1": {
+      "5": 4,
       "3": 3
     },
-    "1": {
-      "8": 8,
-      "17": 2
+    "5": {},
+    "3": {
+      "1": 8,
+      "5": 3
+    },
+    "0": {
+      "16": 8,
+      "19": 1
+    },
+    "16": {},
+    "7": {
+      "5": 1
+    },
+    "13": {
+      "5": 1,
+      "0": 1
     },
     "8": {
-      "3": 1,
-      "1": 1
+      "5": 1
     },
-    "17": {},
-    "7": {
-      "3": 1
-    },
-    "10": {
-      "3": 1
-    },
-    "5": {
-      "3": 1
-    },
-    "15": {
-      "3": 1
-    },
-    "6": {
-      "3": 1
-    },
-    "16": {
-      "1": 2
-    },
-    "2": {
-      "3": 9
-    },
-    "9": {
-      "3": 2,
-      "2": 2
-    },
-    "11": {
-      "3": 1
-    },
-    "12": {
-      "3": 1,
-      "2": 1
+    "17": {
+      "5": 1
     },
     "14": {
-      "3": 1,
+      "5": 1
+    },
+    "4": {
+      "5": 1
+    },
+    "19": {},
+    "6": {
+      "5": 3,
+      "2": 3
+    },
+    "2": {
+      "5": 8
+    },
+    "15": {
+      "5": 1,
+      "2": 1
+    },
+    "9": {
+      "5": 1,
+      "2": 1
+    },
+    "11": {
+      "5": 1
+    },
+    "12": {
+      "5": 1,
       "2": 1
     }
   }

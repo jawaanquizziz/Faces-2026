@@ -1,39 +1,34 @@
 # Community 13
 
-> 13 nodes · cohesion 0.15
+> 12 nodes · cohesion 0.17
 
 ## Key Concepts
 
-- [layout.tsx](file:///C:/Project/Faces-2026/app/layout.tsx#L1) (6 connections)
-- [next](file:///C:/Project/Faces-2026/package.json#L17) (4 connections)
-- [robots.ts](file:///C:/Project/Faces-2026/app/robots.ts#L1) (2 connections)
-- [sitemap.ts](file:///C:/Project/Faces-2026/app/sitemap.ts#L1) (2 connections)
-- [next.config.ts](file:///C:/Project/Faces-2026/next.config.ts#L1) (2 connections)
-- [geistMono](file:///C:/Project/Faces-2026/app/layout.tsx#L9) (1 connections)
-- [geistSans](file:///C:/Project/Faces-2026/app/layout.tsx#L5) (1 connections)
-- [metadata](file:///C:/Project/Faces-2026/app/layout.tsx#L13) (1 connections)
-- [RootLayout()](file:///C:/Project/Faces-2026/app/layout.tsx#L25) (1 connections)
-- [viewport](file:///C:/Project/Faces-2026/app/layout.tsx#L18) (1 connections)
-- [nextConfig](file:///C:/Project/Faces-2026/next.config.ts#L3) (1 connections)
-- [robots()](file:///C:/Project/Faces-2026/app/robots.ts#L3) (1 connections)
-- [sitemap()](file:///C:/Project/Faces-2026/app/sitemap.ts#L3) (1 connections)
+- [AdminSlotModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L1) (12 connections)
+- [handleAddSlot()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L56) (2 connections)
+- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L26) (1 connections)
+- [handleDeleteSlot()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L78) (1 connections)
+- [handleKeyDown()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L45) (1 connections)
+- [handleSaveChanges()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L82) (1 connections)
+- [[isLocked, setIsLocked]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L21) (1 connections)
+- [[loading, setLoading]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L25) (1 connections)
+- [[newSlotCapacity, setNewSlotCapacity]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L24) (1 connections)
+- [[newSlotName, setNewSlotName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L22) (1 connections)
+- [[newSlotTime, setNewSlotTime]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L23) (1 connections)
+- [[slots, setSlots]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx#L20) (1 connections)
 
 ## Relationships
 
-- [[Community 14]] (4 shared connections)
+- [[Community 3]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\layout.tsx](file:///C:/Project/Faces-2026/app/layout.tsx)
-- [C:\Project\Faces-2026\app\robots.ts](file:///C:/Project/Faces-2026/app/robots.ts)
-- [C:\Project\Faces-2026\app\sitemap.ts](file:///C:/Project/Faces-2026/app/sitemap.ts)
-- [C:\Project\Faces-2026\next.config.ts](file:///C:/Project/Faces-2026/next.config.ts)
-- [package.json](file:///C:/Project/Faces-2026/package.json)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\AdminSlotModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/AdminSlotModal.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 24 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 23 (96%)
+- INFERRED: 1 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

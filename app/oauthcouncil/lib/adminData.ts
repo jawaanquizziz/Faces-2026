@@ -33,6 +33,9 @@ export async function fetchEvents(): Promise<EventItem[]> {
 export async function fetchUsers(): Promise<UserSession[]> {
   const res = await fetch('/api/admin/users', { cache: 'no-store' });
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
     throw new Error('Failed to fetch users from Supabase.');
   }
   return res.json();
@@ -56,7 +59,7 @@ export async function loginAdmin(passcode: string): Promise<AdminLoginResult> {
   const res = await fetch('/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ passcode }),
+    body: JSON.stringify({ email: 'admin@faces2026.com', password: passcode }),
   });
   return res.json();
 }
@@ -69,6 +72,9 @@ export async function deleteEvent(eventId: string): Promise<void> {
     { method: 'DELETE' },
   );
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || 'Failed to delete event.');
   }
@@ -85,6 +91,9 @@ export async function toggleEventLock(
     body: JSON.stringify({ id: eventId, isLocked }),
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
     throw new Error('Failed to update event lock status.');
   }
 }
@@ -99,6 +108,9 @@ export async function updateStudent(
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || 'Failed to update student.');
   }
@@ -112,6 +124,9 @@ export async function deleteStudent(email: string, rollNo?: string): Promise<voi
 
   const res = await fetch(`/api/admin/users?${query}`, { method: 'DELETE' });
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error || 'Failed to delete student.');
   }

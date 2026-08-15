@@ -1,14 +1,14 @@
 # Community 22
 
-> 5 nodes · cohesion 0.40
+> 5 nodes · cohesion 0.50
 
 ## Key Concepts
 
-- [gen-admin-hash.ts](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts#L1) (4 connections)
-- [derivedKey](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts#L27) (1 connections)
-- [hash](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts#L28) (1 connections)
-- [password](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts#L14) (1 connections)
-- [salt](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts#L26) (1 connections)
+- [adminExcelExport.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts#L1) (4 connections)
+- [exportSingleEventExcel()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts#L20) (2 connections)
+- [sanitizeSheetName()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts#L5) (2 connections)
+- [exportAllEventsExcel()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts#L141) (1 connections)
+- [formatTeammatesString()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts#L12) (1 connections)
 
 ## Relationships
 
@@ -16,11 +16,11 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\scripts\gen-admin-hash.ts](file:///C:/Project/Faces-2026/scripts/gen-admin-hash.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminExcelExport.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminExcelExport.ts)
 
 ## Audit Trail
 
-- EXTRACTED: 8 (100%)
+- EXTRACTED: 10 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

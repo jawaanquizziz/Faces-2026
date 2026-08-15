@@ -77,9 +77,6 @@ export function totalRegistrations(users: UserSession[]): number {
  *  curated cluster of events so the revenue split per department reads
  *  cleanly to an admin. */
 export function computeClubStats(events: EventItem[]): ClubSummary[] {
-  const includesAny = (title: string, words: string[]) =>
-    words.some(w => (title || '').toLowerCase().includes(w));
-
   const defs: {
     id: string;
     name: string;
@@ -88,55 +85,60 @@ export function computeClubStats(events: EventItem[]): ClubSummary[] {
     pick: (e: EventItem) => boolean;
   }[] = [
     {
-      id: 'sports',
-      name: 'Sports Club',
-      category: 'Sports Domain',
-      iconKey: 'sports',
-      pick: e => e.category === 'sports',
+      id: 'council',
+      name: 'Council',
+      category: 'Student Council',
+      iconKey: 'council',
+      pick: e => (e.club || 'Council').toLowerCase().replace(/\s+/g, '') === 'council',
     },
     {
-      id: 'music',
-      name: 'Music & Bands Club',
-      category: 'Cultural Domain',
-      iconKey: 'music',
-      pick: e =>
-        e.category === 'cultural' &&
-        includesAny(e.title, ['sing', 'band', 'voice', 'instrument']),
+      id: 'marathi_mandal',
+      name: 'Marathi Mandal',
+      category: 'Cultural Club',
+      iconKey: 'marathi_mandal',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'marathimandal',
     },
     {
-      id: 'dance',
-      name: 'Dance & Vogue Club',
-      category: 'Cultural Domain',
-      iconKey: 'dance',
-      pick: e =>
-        e.category === 'cultural' &&
-        includesAny(e.title, ['dance', 'fashion', 'vogue']),
+      id: 'manthan',
+      name: 'Manthan',
+      category: 'Cultural Club',
+      iconKey: 'manthan',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'manthan',
     },
     {
-      id: 'dramatics',
-      name: 'Dramatics & Stage Club',
-      category: 'Cultural Domain',
-      iconKey: 'dramatics',
-      pick: e =>
-        e.category === 'cultural' &&
-        includesAny(e.title, ['natak', 'standup', 'film', 'street']),
+      id: 'nrityanation',
+      name: 'Nrityanation',
+      category: 'Dance Club',
+      iconKey: 'nrityanation',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'nrityanation',
     },
     {
-      id: 'esports',
-      name: 'Esports & Gaming Club',
-      category: 'Tech / Gaming',
-      iconKey: 'esports',
-      pick: e =>
-        includesAny(e.title, ['bgmi', 'fifa', 'valorant', 'rocket', 'chess']),
+      id: 'debate_club',
+      name: 'Debate Club',
+      category: 'Literary Club',
+      iconKey: 'debate_club',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'debateclub',
     },
     {
-      id: 'finearts',
-      name: 'Fine Arts & Media Club',
-      category: 'Creative Domain',
-      iconKey: 'finearts',
-      pick: e =>
-        e.category === 'cultural' &&
-        includesAny(e.title, ['art', 'paint', 'photo', 'graffiti']),
+      id: 'green_club',
+      name: 'Green Club',
+      category: 'Social/Eco Club',
+      iconKey: 'green_club',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'greenclub',
+    },
+    {
+      id: 'rhythm_club',
+      name: 'Rhythm Club',
+      category: 'Music Club',
+      iconKey: 'rhythm_club',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'rhythmclub' || (e.club || '').toLowerCase().replace(/\s+/g, '') === 'rhytmclub',
+    },
+    {
+      id: 'drama_club',
+      name: 'Drama Club',
+      category: 'Dramatics Club',
+      iconKey: 'drama_club',
+      pick: e => (e.club || '').toLowerCase().replace(/\s+/g, '') === 'dramaclub',
     },
   ];
 

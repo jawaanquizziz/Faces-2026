@@ -1,35 +1,32 @@
 # Community 14
 
-> 13 nodes · cohesion 0.17
+> 11 nodes · cohesion 0.18
 
 ## Key Concepts
 
-- [StudentLookup.tsx](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L1) (14 connections)
-- [handleFormSubmit()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L131) (2 connections)
-- [selectStudentByRollNo()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L111) (2 connections)
-- [[error, setError]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L54) (1 connections)
-- [handleClear()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L154) (1 connections)
-- [handleGlobalKeyDown()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L63) (1 connections)
-- [handleKeyDown()](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L140) (1 connections)
-- [inputRef](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L57) (1 connections)
-- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L53) (1 connections)
-- [[query, setQuery]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L52) (1 connections)
-- [[selectedIndex, setSelectedIndex]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L56) (1 connections)
-- [[suggestions, setSuggestions]](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L55) (1 connections)
-- [timer](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx#L82) (1 connections)
+- [InvictusAnimatedTitle.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L1) (11 connections)
+- [animationFrameId](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L15) (1 connections)
+- [canvas](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L10) (1 connections)
+- [canvasRef](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L6) (1 connections)
+- [ctx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L12) (1 connections)
+- [handleResize()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L19) (1 connections)
+- [height](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L17) (1 connections)
+- [particleCount](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L27) (1 connections)
+- [particles](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L28) (1 connections)
+- [render()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L38) (1 connections)
+- [width](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx#L16) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
-- [[Community 2]] (1 shared connections)
+- [[Community 3]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\offline\components\StudentLookup.tsx](file:///C:/Project/Faces-2026/app/offline/components/StudentLookup.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\InvictusAnimatedTitle.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/InvictusAnimatedTitle.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 28 (100%)
+- EXTRACTED: 21 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

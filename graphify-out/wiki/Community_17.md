@@ -1,28 +1,30 @@
 # Community 17
 
-> 5 nodes · cohesion 0.50
+> 8 nodes · cohesion 0.25
 
 ## Key Concepts
 
-- [email.ts](file:///C:/Project/Faces-2026/app/lib/email.ts#L1) (4 connections)
-- [getTransporter()](file:///C:/Project/Faces-2026/app/lib/email.ts#L15) (3 connections)
-- [sendWelcomeEmail()](file:///C:/Project/Faces-2026/app/lib/email.ts#L51) (3 connections)
-- [isMailerConfigured()](file:///C:/Project/Faces-2026/app/lib/email.ts#L44) (1 connections)
-- [nodemailer](file:///C:/Project/Faces-2026/package.json#L18) (1 connections)
+- [Icons.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L1) (8 connections)
+- [CalendarIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L123) (1 connections)
+- [ClockIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L145) (1 connections)
+- [CulturalIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L32) (1 connections)
+- [DramaMasksIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L58) (1 connections)
+- [FilterIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L104) (1 connections)
+- [SearchIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L84) (1 connections)
+- [SportsIcon()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx#L8) (1 connections)
 
 ## Relationships
 
-- [[Community 1]] (1 shared connections)
+- [[Community 3]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\lib\email.ts](file:///C:/Project/Faces-2026/app/lib/email.ts)
-- [package.json](file:///C:/Project/Faces-2026/package.json)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\Icons.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/Icons.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 10 (83%)
-- INFERRED: 2 (17%)
+- EXTRACTED: 15 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

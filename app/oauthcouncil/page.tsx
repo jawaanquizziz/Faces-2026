@@ -25,7 +25,7 @@ import type {
  *  Every visible section lives in its own component file. */
 export default function AdminPage() {
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTabId>('events');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [users, setUsers] = useState<UserSession[]>([]);
@@ -38,7 +38,10 @@ export default function AdminPage() {
 
   // Restore session on mount.
   useEffect(() => {
-    sessionStorage.setItem('faces_admin', 'true');
+    const isLocalAuth = sessionStorage.getItem('faces_admin') === 'true';
+    if (isLocalAuth) {
+      setIsAuthenticated(true);
+    }
   }, []);
 
   const refresh = useCallback(async () => {
@@ -50,8 +53,12 @@ export default function AdminPage() {
       ]);
       setEvents(eventsData);
       setUsers(usersData);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load admin data:', err);
+      if (err?.message === 'UNAUTHORIZED_ADMIN') {
+        sessionStorage.removeItem('faces_admin');
+        setIsAuthenticated(false);
+      }
     } finally {
       setLoading(false);
     }

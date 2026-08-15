@@ -1,47 +1,61 @@
 # Community 5
 
-> 40 nodes · cohesion 0.05
+> 41 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- [Icons.tsx](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L1) (40 connections)
-- [ArrowRightIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L331) (1 connections)
-- [BuildingLibraryIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L491) (1 connections)
-- [CalendarIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L123) (1 connections)
-- [CheckCircleIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L227) (1 connections)
-- [ClipboardIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L534) (1 connections)
-- [ClockIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L145) (1 connections)
-- [CopyIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L543) (1 connections)
-- [CreditCardIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L463) (1 connections)
-- [CrownIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L379) (1 connections)
-- [CulturalIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L32) (1 connections)
-- [DownloadIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L472) (1 connections)
-- [DramaMasksIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L58) (1 connections)
-- [EyeIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L504) (1 connections)
-- [EyeSlashIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L513) (1 connections)
-- [FilterIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L104) (1 connections)
-- [FlagIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L370) (1 connections)
-- [FlameIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L351) (1 connections)
-- [KeyIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L524) (1 connections)
-- [LockClosedIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L435) (1 connections)
-- [LockOpenIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L444) (1 connections)
-- [LogOutIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L287) (1 connections)
-- [MapPinIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L165) (1 connections)
-- [PencilIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L388) (1 connections)
-- [PhoneIcon()](file:///C:/Project/Faces-2026/app/components/Icons.tsx#L416) (1 connections)
-- *... and 15 more nodes in this community*
+- [react](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L19) (42 connections)
+- [SplashScreen.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx#L1) (8 connections)
+- [NetworkLossModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/NetworkLossModal.tsx#L1) (6 connections)
+- [AdminTabs.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L1) (4 connections)
+- [IconButton.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx#L1) (3 connections)
+- [StatusPill.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/StatusPill.tsx#L1) (3 connections)
+- [FootballKicker.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx#L1) (2 connections)
+- [GuideModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L1) (2 connections)
+- [LiveMobilePreview.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/LiveMobilePreview.tsx#L1) (2 connections)
+- [SoccerLoader.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SoccerLoader.tsx#L1) (2 connections)
+- [error.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx#L1) (2 connections)
+- [not-found.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/not-found.tsx#L1) (2 connections)
+- [KpiCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/KpiCard.tsx#L1) (2 connections)
+- [badge](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L126) (1 connections)
+- [isActive](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L125) (1 connections)
+- [TABS](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx#L18) (1 connections)
+- [EmptyState.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/EmptyState.tsx#L1) (1 connections)
+- [SectionCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/SectionCard.tsx#L1) (1 connections)
+- [handleTryAgain()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx#L16) (1 connections)
+- [FootballKicker()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx#L11) (1 connections)
+- [GuideModal()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx#L11) (1 connections)
+- [IconButton()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx#L30) (1 connections)
+- [TONE](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx#L7) (1 connections)
+- [accentText](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/KpiCard.tsx#L21) (1 connections)
+- [LiveMobilePreview()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/LiveMobilePreview.tsx#L9) (1 connections)
+- *... and 16 more nodes in this community*
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
+- [[Community 3]] (14 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\components\Icons.tsx](file:///C:/Project/Faces-2026/app/components/Icons.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\FootballKicker.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/FootballKicker.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\GuideModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/GuideModal.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\LiveMobilePreview.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/LiveMobilePreview.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\NetworkLossModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/NetworkLossModal.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SoccerLoader.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SoccerLoader.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\components\SplashScreen.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/components/SplashScreen.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\error.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/error.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\not-found.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/not-found.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\AdminTabs.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/AdminTabs.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\KpiCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/KpiCard.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\EmptyState.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/EmptyState.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\IconButton.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/IconButton.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\SectionCard.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/SectionCard.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\shared\StatusPill.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/shared/StatusPill.tsx)
+- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
 
 ## Audit Trail
 
-- EXTRACTED: 79 (100%)
+- EXTRACTED: 108 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

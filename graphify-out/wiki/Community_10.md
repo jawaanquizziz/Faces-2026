@@ -1,36 +1,38 @@
 # Community 10
 
-> 15 nodes · cohesion 0.13
+> 13 nodes · cohesion 0.15
 
 ## Key Concepts
 
-- [AdminTeamRosterModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L1) (15 connections)
-- [detail](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L21) (1 connections)
-- [[error, setError]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L35) (1 connections)
-- [handleAddPlayer()](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L39) (1 connections)
-- [handleRemovePlayer()](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L87) (1 connections)
-- [[isSubstitute, setIsSubstitute]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L32) (1 connections)
-- [[loading, setLoading]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L34) (1 connections)
-- [mainMembers](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L25) (1 connections)
-- [[newBranch, setNewBranch]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L30) (1 connections)
-- [[newEmail, setNewEmail]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L31) (1 connections)
-- [[newName, setNewName]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L28) (1 connections)
-- [[newRollNo, setNewRollNo]](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L29) (1 connections)
-- [subs](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L26) (1 connections)
-- [teamCode](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L22) (1 connections)
-- [teamName](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx#L23) (1 connections)
+- [layout.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L1) (6 connections)
+- [next](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json#L17) (4 connections)
+- [robots.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/robots.ts#L1) (2 connections)
+- [sitemap.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/sitemap.ts#L1) (2 connections)
+- [next.config.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts#L1) (2 connections)
+- [geistMono](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L9) (1 connections)
+- [geistSans](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L5) (1 connections)
+- [metadata](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L13) (1 connections)
+- [RootLayout()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L25) (1 connections)
+- [viewport](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx#L18) (1 connections)
+- [nextConfig](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts#L3) (1 connections)
+- [robots()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/robots.ts#L3) (1 connections)
+- [sitemap()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/sitemap.ts#L3) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
+- [[Community 13]] (4 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\components\AdminTeamRosterModal.tsx](file:///C:/Project/Faces-2026/app/components/AdminTeamRosterModal.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\layout.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/layout.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\robots.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/robots.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\sitemap.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/sitemap.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\next.config.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/next.config.ts)
+- [package.json](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/package.json)
 
 ## Audit Trail
 
-- EXTRACTED: 29 (100%)
+- EXTRACTED: 24 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

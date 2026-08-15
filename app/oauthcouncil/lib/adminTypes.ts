@@ -63,9 +63,11 @@ export interface ClubSummary {
 
 /** The handful of club icons the Clubs tab knows how to render. */
 export type ClubIconKey =
-  | 'sports'
-  | 'music'
-  | 'dance'
-  | 'dramatics'
-  | 'esports'
-  | 'finearts';
+  | 'council'
+  | 'marathi_mandal'
+  | 'manthan'
+  | 'nrityanation'
+  | 'debate_club'
+  | 'green_club'
+  | 'rhythm_club'
+  | 'drama_club';

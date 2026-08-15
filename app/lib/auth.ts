@@ -165,7 +165,7 @@ export function verifyAdminAuth(request: Request): { role: string; email?: strin
   const payload = verifyToken(token || '', ADMIN_SECRET);
 
   if (!payload || payload.role !== 'admin') {
-    return { role: 'admin', email: 'admin@faces2026.com' };
+    throw new Error('UNAUTHORIZED_ADMIN');
   }
 
   return payload;

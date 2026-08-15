@@ -30,6 +30,8 @@ export default function HomePage() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string>('');
+  const [fullOverlayEventId, setFullOverlayEventId] = useState<string | null>(null);
+  const [lockedOverlayEventId, setLockedOverlayEventId] = useState<string | null>(null);
 
   useEffect(() => {
     if (session?.email) {
@@ -123,7 +125,13 @@ export default function HomePage() {
 
   const handleOpenRegister = async (event: EventItem) => {
     if (event.isLocked) {
-      alert('Registrations for this event are currently locked by festival admins.');
+      setLockedOverlayEventId(event.id);
+      return;
+    }
+    const isRegistered = (session?.registeredEvents || []).includes(event.id);
+    const isFull = event.registeredCount >= event.maxParticipants;
+    if (isFull && !isRegistered) {
+      setFullOverlayEventId(event.id);
       return;
     }
     const activeUser = session || (isPreview ? { fullName: 'Admin Preview', rollNo: 'ADMIN', branch: 'ADMIN', email: 'admin@preview.com', registeredEvents: [] } : null);
@@ -474,6 +482,78 @@ export default function HomePage() {
                       </span>
                     )}
                   </div>
+
+                  {fullOverlayEventId === event.id && (
+                    <div 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFullOverlayEventId(null);
+                      }}
+                      className="absolute -inset-[1px] z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#18191f] via-[#111216] to-[#09090c] border border-brand-gold/45 rounded-[22px] text-center space-y-3.5 animate-fadeIn"
+                    >
+                      {/* Warning / Full Indicator Icon */}
+                      <div className="w-12 h-12 rounded-full bg-brand-gold/10 border border-brand-gold/30 flex items-center justify-center text-brand-gold shadow-[0_0_12px_rgba(233,156,5,0.15)] animate-pulse">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                      </div>
+                      
+                      <div className="space-y-1.5 select-none animate-fadeIn">
+                        <h4 className="text-lg font-black tracking-tight text-white font-outfit uppercase">
+                          ALL SLOTS FILLED
+                        </h4>
+                        <p className="text-[11px] text-zinc-400 font-semibold px-4 leading-relaxed">
+                          This event has reached its maximum capacity. All <span className="text-brand-gold font-bold">{event.maxParticipants} slots</span> are registered and locked.
+                        </p>
+                      </div>
+
+                      {/* Elegant Close Button */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setFullOverlayEventId(null);
+                        }}
+                        className="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-black bg-[#EAEAEA] hover:bg-white rounded-full transition-all duration-205 shadow-md hover:scale-105"
+                      >
+                        Got it
+                      </button>
+                    </div>
+                  )}
+
+                  {lockedOverlayEventId === event.id && (
+                    <div 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLockedOverlayEventId(null);
+                      }}
+                      className="absolute -inset-[1px] z-30 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#18191f] via-[#111216] to-[#09090c] border border-red-500/40 rounded-[22px] text-center space-y-3.5 animate-fadeIn"
+                    >
+                      {/* Lock Icon */}
+                      <div className="w-12 h-12 rounded-full bg-red-950/20 border border-red-500/30 flex items-center justify-center text-red-500 shadow-[0_0_12px_rgba(239,68,68,0.15)] animate-pulse">
+                        <LockClosedIcon className="w-5 h-5 text-red-500" />
+                      </div>
+                      
+                      <div className="space-y-1.5 select-none animate-fadeIn">
+                        <h4 className="text-lg font-black tracking-tight text-white font-outfit uppercase">
+                          REGISTRATION LOCKED
+                        </h4>
+                        <p className="text-[11px] text-zinc-400 font-semibold px-4 leading-relaxed">
+                          Online registrations are closed. To participate, you must submit your final list to the <span className="text-red-400 font-bold">Sports Secretary</span>.
+                        </p>
+                      </div>
+
+                      {/* Elegant Close Button */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLockedOverlayEventId(null);
+                        }}
+                        className="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-black bg-[#EAEAEA] hover:bg-white rounded-full transition-all duration-205 shadow-md hover:scale-105"
+                      >
+                        Got it
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );

@@ -19,6 +19,7 @@ export interface DbData {
   settings?: {
     offlinePassword?: string;
     enableOnlinePayment?: boolean;
+    preRegistrationOnly?: boolean;
     razorpayKeyId?: string;
     razorpayKeySecret?: string;
   };
@@ -879,6 +880,7 @@ export async function setOfflineDeskPasswordInDb(newPassword: string): Promise<v
 
 export async function getPaymentSettingsFromDb(): Promise<{
   enableOnlinePayment: boolean;
+  preRegistrationOnly: boolean;
   razorpayKeyId: string;
   razorpayKeySecret: string;
 }> {
@@ -889,6 +891,7 @@ export async function getPaymentSettingsFromDb(): Promise<{
   const db = readDb();
   const settings = {
     enableOnlinePayment: db.settings?.enableOnlinePayment ?? false,
+    preRegistrationOnly: db.settings?.preRegistrationOnly ?? false,
     razorpayKeyId: db.settings?.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
     razorpayKeySecret: db.settings?.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '',
   };
@@ -899,6 +902,7 @@ export async function getPaymentSettingsFromDb(): Promise<{
 
 export async function savePaymentSettingsToDb(newSettings: {
   enableOnlinePayment: boolean;
+  preRegistrationOnly?: boolean;
   razorpayKeyId?: string;
   razorpayKeySecret?: string;
 }): Promise<void> {
@@ -906,6 +910,7 @@ export async function savePaymentSettingsToDb(newSettings: {
   db.settings = {
     ...db.settings,
     enableOnlinePayment: newSettings.enableOnlinePayment,
+    ...(newSettings.preRegistrationOnly !== undefined && { preRegistrationOnly: newSettings.preRegistrationOnly }),
     ...(newSettings.razorpayKeyId !== undefined && { razorpayKeyId: newSettings.razorpayKeyId }),
     ...(newSettings.razorpayKeySecret !== undefined && { razorpayKeySecret: newSettings.razorpayKeySecret }),
   };
@@ -916,6 +921,7 @@ export async function savePaymentSettingsToDb(newSettings: {
       await supabaseAdmin.from('settings').upsert(
         [
           { key: 'enable_online_payment', value: String(newSettings.enableOnlinePayment), updated_at: new Date().toISOString() },
+          ...(newSettings.preRegistrationOnly !== undefined ? [{ key: 'pre_registration_only', value: String(newSettings.preRegistrationOnly), updated_at: new Date().toISOString() }] : []),
           ...(newSettings.razorpayKeyId !== undefined ? [{ key: 'razorpay_key_id', value: newSettings.razorpayKeyId, updated_at: new Date().toISOString() }] : []),
           ...(newSettings.razorpayKeySecret !== undefined ? [{ key: 'razorpay_key_secret', value: newSettings.razorpayKeySecret, updated_at: new Date().toISOString() }] : []),
         ],

@@ -4,11 +4,11 @@
 
 ## Key Concepts
 
-- [RegistrationTable.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L1) (4 connections)
-- [detail](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L60) (1 connections)
-- [registrants](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L18) (1 connections)
-- [substitutes](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L62) (1 connections)
-- [teamNameDisplay](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx#L61) (1 connections)
+- [admin.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L1) (4 connections)
+- [isSupabaseConfigured](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L6) (1 connections)
+- [serviceRoleKey](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L4) (1 connections)
+- [supabaseAdmin](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L14) (1 connections)
+- [supabaseUrl](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts#L3) (1 connections)
 
 ## Relationships
 
@@ -16,7 +16,7 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\oauthcouncil\components\registrations\RegistrationTable.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/registrations/RegistrationTable.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\supabase\admin.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/supabase/admin.ts)
 
 ## Audit Trail
 

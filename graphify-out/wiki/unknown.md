@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [EventFilters.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/events/EventFilters.tsx#L1) (0 connections)
+- [ClubGrid.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/clubs/ClubGrid.tsx#L1) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\oauthcouncil\components\events\EventFilters.tsx](file:///C:/Project/Faces-2026/app/oauthcouncil/components/events/EventFilters.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\clubs\ClubGrid.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/clubs/ClubGrid.tsx)
 
 ## Audit Trail
 

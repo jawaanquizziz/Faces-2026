@@ -4,10 +4,10 @@
 
 ## Key Concepts
 
-- [adminPdfExport.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L1) (3 connections)
-- [exportAllEventsPDF()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L178) (1 connections)
-- [exportSingleEventPDF()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L14) (1 connections)
-- [formatTeammates()](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminPdfExport.ts#L6) (1 connections)
+- [env-guard.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/env-guard.ts#L1) (3 connections)
+- [REQUIRED_SECRETS](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/env-guard.ts#L8) (1 connections)
+- [requireEnv()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/env-guard.ts#L34) (1 connections)
+- [validateSecrets()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/env-guard.ts#L10) (1 connections)
 
 ## Relationships
 
@@ -15,7 +15,7 @@
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\oauthcouncil\lib\adminPdfExport.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminPdfExport.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\lib\env-guard.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/lib/env-guard.ts)
 
 ## Audit Trail
 

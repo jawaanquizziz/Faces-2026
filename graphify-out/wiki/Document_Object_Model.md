@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- [RFC-4180](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminCsv.ts#L7) (0 connections)
+- [adminTypes.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminTypes.ts#L1) (0 connections)
 
 ## Relationships
 
@@ -12,7 +12,7 @@
 
 ## Source Files
 
-- [app/oauthcouncil/lib/adminCsv.ts](file:///C:/Project/Faces-2026/app/oauthcouncil/lib/adminCsv.ts)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\lib\adminTypes.ts](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/lib/adminTypes.ts)
 
 ## Audit Trail
 

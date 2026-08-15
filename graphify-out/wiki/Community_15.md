@@ -4,29 +4,30 @@
 
 ## Key Concepts
 
-- [InvictusAnimatedTitle.tsx](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L1) (11 connections)
-- [animationFrameId](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L15) (1 connections)
-- [canvas](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L10) (1 connections)
-- [canvasRef](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L6) (1 connections)
-- [ctx](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L12) (1 connections)
-- [handleResize()](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L19) (1 connections)
-- [height](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L17) (1 connections)
-- [particleCount](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L27) (1 connections)
-- [particles](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L28) (1 connections)
-- [render()](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L38) (1 connections)
-- [width](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx#L16) (1 connections)
+- [EditStudentModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L1) (12 connections)
+- [[branch, setBranch]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L24) (1 connections)
+- [data](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L121) (1 connections)
+- [[error, setError]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L28) (1 connections)
+- [[fullName, setFullName]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L22) (1 connections)
+- [handleSubmit()](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L41) (1 connections)
+- [[password, setPassword]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L26) (1 connections)
+- [[phoneNo, setPhoneNo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L25) (1 connections)
+- [res](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L116) (1 connections)
+- [[rollNo, setRollNo]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L23) (1 connections)
+- [[saving, setSaving]](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx#L27) (1 connections)
 
 ## Relationships
 
-- [[Community 4]] (1 shared connections)
+- [[Community 3]] (1 shared connections)
+- [[Community 2]] (1 shared connections)
 
 ## Source Files
 
-- [C:\Project\Faces-2026\app\components\InvictusAnimatedTitle.tsx](file:///C:/Project/Faces-2026/app/components/InvictusAnimatedTitle.tsx)
+- [C:\Users\Jawaan Santh\Desktop\faces-2026\app\oauthcouncil\components\students\EditStudentModal.tsx](file:///C:/Users/Jawaan%20Santh/Desktop/faces-2026/app/oauthcouncil/components/students/EditStudentModal.tsx)
 
 ## Audit Trail
 
-- EXTRACTED: 21 (100%)
+- EXTRACTED: 22 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
