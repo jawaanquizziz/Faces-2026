@@ -470,7 +470,6 @@ export default function AuthPage() {
                   value={rollNo}
                   onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase font-mono tracking-wider"
-                  placeholder="5024134"
                   required
                 />
                 {rollNo.length > 0 && rollNo.length !== 7 && (
