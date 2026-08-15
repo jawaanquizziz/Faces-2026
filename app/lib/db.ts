@@ -235,7 +235,8 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
           description: row.description,
           rules: row.rules || [],
           price: Number(row.price || 0),
-          isLocked: row.is_locked || false
+          isLocked: row.is_locked || false,
+          isVisible: row.is_visible !== false
         }));
 
         await setCache(cacheKey, events, 300); // 5 minutes TTL
@@ -276,13 +277,15 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
         description: event.description,
         rules: event.rules,
         price: event.price,
-        is_locked: event.isLocked
+        is_locked: event.isLocked,
+        is_visible: event.isVisible !== false
       };
 
       let { error } = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
 
-      if (error && error.message?.includes('is_locked')) {
+      if (error && (error.message?.includes('is_locked') || error.message?.includes('is_visible'))) {
         delete eventPayload.is_locked;
+        delete eventPayload.is_visible;
         const fallback = await supabaseAdmin.from('events').upsert(eventPayload, { onConflict: 'id' });
         error = fallback.error;
       }

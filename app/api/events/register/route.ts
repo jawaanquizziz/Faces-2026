@@ -173,15 +173,17 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
         }
 
-        // Department Security Check for Team & Duo Events
-        const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
-        const userBranch = user.branch?.trim().toLowerCase();
-        const targetBranch = leaderBranch?.trim().toLowerCase();
+        // Department Security Check for Sports Team & Duo Events
+        if (event.category === 'sports') {
+          const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
+          const userBranch = user.branch?.trim().toLowerCase();
+          const targetBranch = leaderBranch?.trim().toLowerCase();
 
-        if (targetBranch && userBranch && userBranch !== targetBranch) {
-          return NextResponse.json({
-            error: `Department Security Violation: This team belongs to the ${leaderBranch} department. Only ${leaderBranch} students are permitted to join this team/duo entry.`
-          }, { status: 400 });
+          if (targetBranch && userBranch && userBranch !== targetBranch) {
+            return NextResponse.json({
+              error: `Department Security Violation: This sports team belongs to the ${leaderBranch} department. Only ${leaderBranch} students are permitted to join.`
+            }, { status: 400 });
+          }
         }
 
         const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
@@ -245,8 +247,8 @@ export async function POST(request: Request) {
           }
         }
 
-        // Each join fills one slot of the event
-        event.registeredCount++;
+        // Joining a team does not consume a new team slot (only team creation does)
+        // event.registeredCount++;
       } else if (mode === 'create_team' || event.type === 'duo' || event.type === 'team') {
         const isCodeTaken = (code: string) => {
           const inTeams = teams.some((t) => t.teamCode === code);
@@ -303,13 +305,13 @@ export async function POST(request: Request) {
           }
           uniqueMembers.add(roll);
 
-          // Find student account to verify branch
+          // Find student account to verify branch for sports events only
           const tmAccount = users.find(u => u.rollNo?.trim().toUpperCase() === roll);
-          if (tmAccount) {
+          if (tmAccount && event.category === 'sports') {
             const tmBranch = tmAccount.branch?.trim().toLowerCase() || '';
             if (tmBranch && leaderBranch && tmBranch !== leaderBranch) {
               return NextResponse.json({
-                error: `Department Security Violation: ${tmAccount.fullName} (${tmAccount.branch}) belongs to a different department than you (${user.branch}). Team members must belong to the same department.`
+                error: `Department Security Violation: ${tmAccount.fullName} (${tmAccount.branch}) belongs to a different department than you (${user.branch}). For sports events, all members must belong to the same department.`
               }, { status: 400 });
             }
           }

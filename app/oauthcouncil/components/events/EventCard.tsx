@@ -110,10 +110,15 @@ export default function EventCard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <StatusPill tone={event.isLocked ? 'rose' : 'emerald'}>
-              {event.isLocked ? 'Locked' : 'Published'}
-            </StatusPill>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <StatusPill tone={event.isLocked ? 'rose' : 'emerald'}>
+                {event.isLocked ? 'Locked' : 'Active'}
+              </StatusPill>
+              <StatusPill tone={event.isVisible !== false ? 'sky' : 'zinc'}>
+                {event.isVisible !== false ? 'Visible' : 'Hidden'}
+              </StatusPill>
+            </div>
             <div className="flex items-center gap-2">
               <span className="rounded-md border border-white/[0.06] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] font-bold text-zinc-300">
                 {event.registeredCount} / {event.maxParticipants}{' '}

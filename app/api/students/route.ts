@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb } from '../../lib/db';
-import { verifyUserAuth } from '../../lib/auth';
+import { verifyUserAuth, verifyAdminAuth } from '../../lib/auth';
 
 export async function GET(request: Request) {
   try {
-    // Require any authenticated student (used by team-builder UI for teammate lookups)
+    // Require any authenticated student or admin (offices/roster queries)
+    let isAuthorized = false;
     try {
       verifyUserAuth(request);
-    } catch {
-      return NextResponse.json({ error: 'Unauthorized: Please log in to search students.' }, { status: 401 });
+      isAuthorized = true;
+    } catch {}
+    if (!isAuthorized) {
+      try {
+        verifyAdminAuth(request);
+        isAuthorized = true;
+      } catch {}
+    }
+
+    if (!isAuthorized) {
+      return NextResponse.json({ error: 'Unauthorized: Access denied.' }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);

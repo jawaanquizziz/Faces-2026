@@ -87,15 +87,20 @@ export default function EventTable({
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => onToggleLock(event)}
-                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99C05]/60 rounded"
-                  >
-                    <StatusPill tone={event.isLocked ? 'rose' : 'emerald'}>
-                      {event.isLocked ? 'Locked' : 'Active'}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onToggleLock(event)}
+                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E99C05]/60 rounded"
+                    >
+                      <StatusPill tone={event.isLocked ? 'rose' : 'emerald'}>
+                        {event.isLocked ? 'Locked' : 'Active'}
+                      </StatusPill>
+                    </button>
+                    <StatusPill tone={event.isVisible !== false ? 'sky' : 'zinc'}>
+                      {event.isVisible !== false ? 'Visible' : 'Hidden'}
                     </StatusPill>
-                  </button>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex gap-2">

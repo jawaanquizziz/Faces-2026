@@ -65,6 +65,7 @@ export async function POST(request: Request) {
       rules: Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(Boolean) : []),
       price: body.price !== undefined ? Number(body.price) : 150,
       isLocked: body.isLocked !== undefined ? Boolean(body.isLocked) : false,
+      isVisible: body.isVisible !== undefined ? Boolean(body.isVisible) : true,
       maxTeamSize: body.maxTeamSize !== undefined ? Number(body.maxTeamSize) : (type === 'duo' ? 2 : type === 'team' ? 5 : 1),
       maxSubstitutes: body.maxSubstitutes !== undefined ? Number(body.maxSubstitutes) : 0,
       timeSlots: body.timeSlots || [],
@@ -107,7 +108,8 @@ export async function PUT(request: Request) {
       coordinators: Array.isArray(updatedFields.coordinators) ? updatedFields.coordinators : existing.coordinators,
       rules: Array.isArray(updatedFields.rules) ? updatedFields.rules : existing.rules,
       price: updatedFields.price !== undefined ? Number(updatedFields.price) : (existing.price ?? 150),
-      isLocked: updatedFields.isLocked !== undefined ? Boolean(updatedFields.isLocked) : (existing.isLocked ?? false)
+      isLocked: updatedFields.isLocked !== undefined ? Boolean(updatedFields.isLocked) : (existing.isLocked ?? false),
+      isVisible: updatedFields.isVisible !== undefined ? Boolean(updatedFields.isVisible) : (existing.isVisible ?? true)
     };
 
     await saveEventToDb(updatedEvent);

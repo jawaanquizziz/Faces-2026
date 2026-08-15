@@ -15,7 +15,11 @@ export default function SplashScreen() {
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     // Smooth cross-fade transition to login page
     setTimeout(() => {
-      router.replace('/auth');
+      if (typeof window !== 'undefined') {
+        window.location.replace('/auth');
+      } else {
+        router.replace('/auth');
+      }
     }, 250);
   }, [isSkipping, router]);
 

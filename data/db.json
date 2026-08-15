@@ -1,133 +1,5 @@
 {
-  "events": [
-    {
-      "id": "s-basketballboys-0000",
-      "title": "Basketball (Boys)",
-      "category": "sports",
-      "day": 1,
-      "type": "team",
-      "date": "Day 1 - Aug 19",
-      "time": "8:30 am - 02:00 pm",
-      "venue": "Agnels’s Basketball Court",
-      "coordinators": [],
-      "maxParticipants": 5,
-      "registeredCount": 0,
-      "description": "",
-      "rules": [],
-      "price": 1600,
-      "isLocked": true,
-      "maxTeamSize": 5,
-      "maxSubstitutes": 0
-    },
-    {
-      "id": "c-solosingingshowdown-4600",
-      "title": "Solo Singing Showdown",
-      "category": "cultural",
-      "day": 1,
-      "type": "solo",
-      "date": "Day 1 - Aug 19",
-      "time": "10:00 AM - 12:30 PM",
-      "venue": "Seminar Hall AX302",
-      "coordinators": [
-        "Aarav Mehta, Sneha Kapoor"
-      ],
-      "maxParticipants": 20,
-      "registeredCount": 0,
-      "description": "Showcase your vocal talent in this solo singing competition.",
-      "rules": [
-        "Time limit: 4 minutes",
-        "Backing track must be submitted in MP3 format",
-        "Decisions of the judges are final"
-      ],
-      "price": 100,
-      "isLocked": false,
-      "maxTeamSize": 1,
-      "maxSubstitutes": 0,
-      "timeSlots": []
-    },
-    {
-      "id": "s-tabletennisduoclash-5071",
-      "title": "Table Tennis Duo Clash",
-      "category": "sports",
-      "day": 2,
-      "type": "duo",
-      "date": "Day 2 - Aug 20",
-      "time": "11:00 AM - 03:00 PM",
-      "venue": "Table Tennis Room",
-      "coordinators": [
-        "Rohan Das, Priya Sen"
-      ],
-      "maxParticipants": 8,
-      "registeredCount": 1,
-      "description": "Standard table tennis doubles tournament.",
-      "rules": [
-        "Matches will be best of 3 games",
-        "Standard ITTF rules apply"
-      ],
-      "price": 300,
-      "isLocked": false
-    },
-    {
-      "id": "s-5asidefutsalcup-5128",
-      "title": "5-a-Side Futsal Cup",
-      "category": "sports",
-      "day": 3,
-      "type": "team",
-      "date": "Day 3 - Aug 21",
-      "time": "09:00 AM - 04:00 PM",
-      "venue": "Futsal Turf Ground",
-      "coordinators": [
-        "Kabir Singh, Tanya Malhotra"
-      ],
-      "maxParticipants": 16,
-      "registeredCount": 0,
-      "description": "Speed, agility, and teamwork in the annual futsal tournament.",
-      "rules": [
-        "5 players on turf, 2 substitutes allowed",
-        "Rolling substitutions permitted",
-        "10-minute halves"
-      ],
-      "price": 800,
-      "isLocked": false,
-      "maxTeamSize": 5,
-      "maxSubstitutes": 2,
-      "timeSlots": []
-    },
-    {
-      "id": "s-soloonly-6876",
-      "title": "solo only",
-      "category": "sports",
-      "day": 2,
-      "type": "solo",
-      "date": "Day 2 - Aug 20",
-      "time": "8:30 am - 02:00 pm",
-      "venue": "Agnels’s Basketball Court",
-      "coordinators": [],
-      "maxParticipants": 1,
-      "registeredCount": 1,
-      "description": "",
-      "rules": [],
-      "price": 30,
-      "isLocked": false
-    },
-    {
-      "id": "c-solo3-7080",
-      "title": "solo 3",
-      "category": "cultural",
-      "day": 3,
-      "type": "solo",
-      "date": "Day 3 - Aug 21",
-      "time": "8:30 am - 02:00 pm",
-      "venue": "Agnels’s Basketball Court",
-      "coordinators": [],
-      "maxParticipants": 2,
-      "registeredCount": 1,
-      "description": "",
-      "rules": [],
-      "price": 1,
-      "isLocked": false
-    }
-  ],
+  "events": [],
   "users": [
     {
       "fullName": "Festival Admin",
@@ -146,16 +18,8 @@
       "email": "test1@gmail.com",
       "phoneNo": "",
       "password": "T679!",
-      "registeredEvents": [
-        "s-soloonly-6876"
-      ],
-      "registrationDetails": {
-        "s-soloonly-6876": {
-          "phoneNo": "9004845382",
-          "status": "confirmed",
-          "paymentStatus": "paid"
-        }
-      },
+      "registeredEvents": [],
+      "registrationDetails": {},
       "lastLoginAt": "2026-08-10T15:10:25.386Z"
     },
     {
@@ -187,30 +51,8 @@
       "email": "gduudbehdyduej@gmail.com",
       "phoneNo": "",
       "password": "T556!",
-      "registeredEvents": [
-        "s-tabletennisduoclash-5071"
-      ],
-      "registrationDetails": {
-        "s-tabletennisduoclash-5071": {
-          "status": "pending_acceptance",
-          "phoneNo": "47530842866",
-          "isLeader": true,
-          "teamCode": "62281",
-          "teamName": "CSE/IT",
-          "teammates": [
-            {
-              "name": "Abcd",
-              "email": "test22@gmail.com",
-              "branch": "CSE/IT",
-              "rollNo": "900394"
-            }
-          ],
-          "substitutes": [],
-          "paymentStatus": "paid",
-          "paymentMethod": "offline",
-          "paidAt": "2026-08-12T11:07:07.000Z"
-        }
-      }
+      "registeredEvents": [],
+      "registrationDetails": {}
     },
     {
       "fullName": "Abcd",
@@ -219,22 +61,8 @@
       "email": "test22@gmail.com",
       "phoneNo": "",
       "password": "A394!",
-      "registeredEvents": [
-        "s-tabletennisduoclash-5071"
-      ],
-      "registrationDetails": {
-        "s-tabletennisduoclash-5071": {
-          "status": "pending_acceptance",
-          "phoneNo": "",
-          "isLeader": false,
-          "teamCode": "62281",
-          "teamName": "CSE/IT",
-          "teammates": [],
-          "paymentStatus": "paid",
-          "paymentMethod": "offline",
-          "paidAt": "2026-08-12T11:07:07.000Z"
-        }
-      }
+      "registeredEvents": [],
+      "registrationDetails": {}
     },
     {
       "fullName": "Aiden Rodrigues ",
@@ -254,55 +82,10 @@
       "password": "S239!",
       "registeredEvents": [],
       "registrationDetails": {}
-    },
-    {
-      "fullName": "Jawaan Santh",
-      "rollNo": "5024125",
-      "branch": "CSE/IT",
-      "email": "jawaan2720@gmail.com",
-      "phoneNo": "+919004845382",
-      "password": "e8b43755e3b598e8199233253fbafe7f:451cfb419b808a18c98a11038c21ab1ead4b05d58fb5891cf1f4db054b9403c2acf83dfcf82d38da8848f57fe649339cece5bab43eca08cd9c35c1c940213516",
-      "plainPassword": "J125!",
-      "registeredEvents": [
-        "c-solo3-7080"
-      ],
-      "registrationDetails": {
-        "c-solo3-7080": {
-          "status": "confirmed",
-          "phoneNo": "9004845382",
-          "paymentStatus": "paid"
-        },
-        "plainPassword": "J125!"
-      },
-      "lastLoginAt": "2026-08-14T10:05:32.626Z"
     }
   ],
   "announcements": [],
-  "teams": [
-    {
-      "teamCode": "62281",
-      "teamName": "CSE/IT",
-      "eventId": "s-tabletennisduoclash-5071",
-      "leaderEmail": "gduudbehdyduej@gmail.com",
-      "leaderPhone": "47530842866",
-      "paymentStatus": "paid",
-      "members": [
-        {
-          "name": "Test ",
-          "email": "gduudbehdyduej@gmail.com",
-          "rollNo": "1234556"
-        },
-        {
-          "name": "Abcd",
-          "email": "test22@gmail.com",
-          "branch": "CSE/IT",
-          "rollNo": "900394"
-        }
-      ],
-      "substitutes": [],
-      "createdAt": "2026-08-10T12:07:45.532+00:00"
-    }
-  ],
+  "teams": [],
   "settings": {
     "offlinePassword": "OFFLINE2026"
   }

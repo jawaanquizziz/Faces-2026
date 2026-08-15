@@ -56,6 +56,7 @@ export interface EventItem {
   rules: string[];
   price?: number;
   isLocked?: boolean;
+  isVisible?: boolean;
   maxTeamSize?: number; // Configurable players per team (Duo default = 2, Team default = 5)
   maxSubstitutes?: number; // Configurable substitutes count per team (default = 0 or 2)
   timeSlots?: TimeSlot[]; // Configurable event batches / time slots

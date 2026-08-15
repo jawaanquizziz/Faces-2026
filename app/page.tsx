@@ -163,6 +163,7 @@ export default function HomePage() {
 
   // Filter 32 events by Category, Day, Search, and Event Type
   const filteredEvents = events.filter((e) => {
+    const matchesVisibility = e.isVisible !== false;
     const matchesCategory = e.category === categoryTab;
     const matchesDay = activeDay === 0 || e.day === activeDay;
     const matchesSearch = !searchQuery ? true : 
@@ -171,7 +172,7 @@ export default function HomePage() {
       e.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = eventTypeFilter === 'all' || e.type === eventTypeFilter;
 
-    return matchesCategory && matchesDay && matchesSearch && matchesType;
+    return matchesVisibility && matchesCategory && matchesDay && matchesSearch && matchesType;
   });
 
   if (!session && !isPreview) {

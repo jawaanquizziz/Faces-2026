@@ -31,8 +31,40 @@ export default function AdminTeamRosterModal({
   const [newEmail, setNewEmail] = useState('');
   const [isSubstitute, setIsSubstitute] = useState(false);
 
+  const [studentSuggestions, setStudentSuggestions] = useState<Array<{ fullName: string; rollNo: string; branch: string; email: string }>>([]);
+  const [searchTarget, setSearchTarget] = useState<'name' | 'roll' | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const fetchStudentSuggestions = async (query: string, target: 'name' | 'roll') => {
+    if (!query || query.trim().length < 2) {
+      setStudentSuggestions([]);
+      setSearchTarget(null);
+      return;
+    }
+    try {
+      const branchParam = (event.category === 'sports' && leaderUser.branch) ? `&branch=${encodeURIComponent(leaderUser.branch.trim())}` : '';
+      const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}${branchParam}`);
+      if (res.ok) {
+        const data = await res.json();
+        setStudentSuggestions(data.slice(0, 5));
+        setSearchTarget(target);
+      }
+    } catch (e) {
+      setStudentSuggestions([]);
+      setSearchTarget(null);
+    }
+  };
+
+  const selectStudentSuggestion = (student: { fullName: string; rollNo: string; branch: string; email: string }) => {
+    setNewName(student.fullName);
+    setNewRollNo(student.rollNo);
+    setNewBranch(student.branch);
+    setNewEmail(student.email);
+    setStudentSuggestions([]);
+    setSearchTarget(null);
+  };
 
   if (!isOpen) return null;
 
@@ -200,32 +232,75 @@ export default function AdminTeamRosterModal({
           <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">+ Add New Player to Team</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
+            <div className="relative">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
                 Player Full Name *
               </label>
               <input
                 type="text"
                 value={newName}
-                onChange={e => setNewName(e.target.value)}
+                onChange={e => {
+                  setNewName(e.target.value);
+                  fetchStudentSuggestions(e.target.value, 'name');
+                }}
                 placeholder="e.g. Rahul Sharma"
                 required
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-white focus:border-amber-400 focus:outline-none"
               />
+              {searchTarget === 'name' && studentSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 z-30 mt-1 bg-[#161922] border border-amber-500/40 rounded-xl p-2 shadow-2xl space-y-1">
+                  <span className="text-[9px] font-black uppercase text-amber-400 font-mono px-2 block">
+                    Database Match (Click to Auto-fill):
+                  </span>
+                  {studentSuggestions.map((s, sIdx) => (
+                    <button
+                      type="button"
+                      key={sIdx}
+                      onClick={() => selectStudentSuggestion(s)}
+                      className="w-full text-left p-2 hover:bg-zinc-800 rounded-lg text-xs flex justify-between items-center transition-colors"
+                    >
+                      <span className="font-bold text-white">{s.fullName}</span>
+                      <span className="font-mono text-amber-300 text-[11px]">{s.rollNo} ({s.branch})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div>
+            <div className="relative">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
                 Roll Number *
               </label>
               <input
                 type="text"
                 value={newRollNo}
-                onChange={e => setNewRollNo(e.target.value.toUpperCase())}
+                onChange={e => {
+                  const val = e.target.value.toUpperCase();
+                  setNewRollNo(val);
+                  fetchStudentSuggestions(val, 'roll');
+                }}
                 placeholder="e.g. 21CSE045"
                 required
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none"
               />
+              {searchTarget === 'roll' && studentSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 z-30 mt-1 bg-[#161922] border border-amber-500/40 rounded-xl p-2 shadow-2xl space-y-1">
+                  <span className="text-[9px] font-black uppercase text-amber-400 font-mono px-2 block">
+                    Database Match (Click to Auto-fill):
+                  </span>
+                  {studentSuggestions.map((s, sIdx) => (
+                    <button
+                      type="button"
+                      key={sIdx}
+                      onClick={() => selectStudentSuggestion(s)}
+                      className="w-full text-left p-2 hover:bg-zinc-800 rounded-lg text-xs flex justify-between items-center transition-colors"
+                    >
+                      <span className="font-bold text-white">{s.fullName}</span>
+                      <span className="font-mono text-amber-300 text-[11px]">{s.rollNo} ({s.branch})</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

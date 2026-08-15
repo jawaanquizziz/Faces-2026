@@ -33,6 +33,7 @@ export default function AdminEventModal({
   const [posterUrl, setPosterUrl] = useState('');
   const [rules, setRules] = useState('');
   const [isLocked, setIsLocked] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +69,7 @@ export default function AdminEventModal({
       
       setRules(eventToEdit.rules?.join('\n') || '');
       setIsLocked(eventToEdit.isLocked ?? false);
+      setIsVisible(eventToEdit.isVisible ?? true);
     } else {
       // Reset defaults for creation
       setTitle('');
@@ -87,6 +89,7 @@ export default function AdminEventModal({
       setPosterUrl('');
       setRules('');
       setIsLocked(false);
+      setIsVisible(true);
     }
     setError(null);
   }, [eventToEdit, isOpen]);
@@ -139,7 +142,8 @@ export default function AdminEventModal({
         price: Number(price),
         description: serializedDescription,
         rules: rules.split('\n').map(r => r.trim()).filter(Boolean),
-        isLocked
+        isLocked,
+        isVisible
       };
 
       const res = await fetch(endpoint, {
@@ -393,24 +397,45 @@ export default function AdminEventModal({
 
 
 
-          {/* Row 4: Event Lock Control */}
-          <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
-            <div>
-              <label htmlFor="event-lock-checkbox" className="text-zinc-200 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer">
-                <span>🔒 Lock Registrations</span>
-              </label>
-              <p className="text-[11px] text-zinc-400 mt-0.5">
-                Locking stops new registrations while preserving current registrants.
-              </p>
+          {/* Row 4: Event Lock & Visibility Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <label htmlFor="event-lock-checkbox" className="text-zinc-200 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer">
+                  <span>🔒 Lock Registrations</span>
+                </label>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Stop new registrations preserving current ones.
+                </p>
+              </div>
+              
+              <input
+                id="event-lock-checkbox"
+                type="checkbox"
+                checked={isLocked}
+                onChange={e => setIsLocked(e.target.checked)}
+                className="w-5 h-5 accent-brand-gold cursor-pointer rounded admin-focus"
+              />
             </div>
-            
-            <input
-              id="event-lock-checkbox"
-              type="checkbox"
-              checked={isLocked}
-              onChange={e => setIsLocked(e.target.checked)}
-              className="w-5 h-5 accent-brand-gold cursor-pointer rounded admin-focus"
-            />
+
+            <div className="bg-[#08090d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <label htmlFor="event-visibility-checkbox" className="text-zinc-200 font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer">
+                  <span>👁️ Visible to Students</span>
+                </label>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Make event visible on registration dashboard.
+                </p>
+              </div>
+              
+              <input
+                id="event-visibility-checkbox"
+                type="checkbox"
+                checked={isVisible}
+                onChange={e => setIsVisible(e.target.checked)}
+                className="w-5 h-5 accent-brand-gold cursor-pointer rounded admin-focus"
+              />
+            </div>
           </div>
 
           {/* Actions */}

@@ -684,17 +684,26 @@ export default function ProfilePage() {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const memberList = [
-                                    { name: session.fullName, rollNo: session.rollNo, role: isLeader ? 'Leader' : 'Member' }
-                                  ];
-                                  if (detail?.teammates) {
-                                    detail.teammates.forEach((tm: any) => {
-                                      memberList.push({
-                                        name: tm.name || tm.email || 'Teammate',
-                                        rollNo: tm.rollNo || 'N/A',
-                                        role: 'Member'
+                                  let memberList: any[] = [];
+                                  if (event.type !== 'solo' && teamMembers.length > 0) {
+                                    memberList = teamMembers.map(tm => ({
+                                      name: tm.fullName,
+                                      rollNo: tm.rollNo,
+                                      role: tm.registrationDetails?.[event.id]?.isLeader ? 'Leader' : 'Member'
+                                    }));
+                                  } else {
+                                    memberList = [
+                                      { name: session.fullName, rollNo: session.rollNo, role: isLeader ? 'Leader' : 'Member' }
+                                    ];
+                                    if (detail?.teammates) {
+                                      detail.teammates.forEach((tm: any) => {
+                                        memberList.push({
+                                          name: tm.name || tm.email || 'Teammate',
+                                          rollNo: tm.rollNo || 'N/A',
+                                          role: 'Member'
+                                        });
                                       });
-                                    });
+                                    }
                                   }
 
                                   setReceiptData({
@@ -725,6 +734,15 @@ export default function ProfilePage() {
                               </div>
                               <p className="text-[10px] text-zinc-400 leading-normal">
                                 Payment options unlock once all <strong className="text-white">{reqTeamSize}</strong> members join using Team Code <strong className="text-amber-300 font-mono select-all">{teamCode}</strong>.
+                              </p>
+                            </div>
+                          ) : !isLeader ? (
+                            <div className="bg-[#141724]/90 border border-amber-500/20 p-4.5 rounded-2xl space-y-2 text-center">
+                              <div className="text-[11px] font-black text-brand-gold uppercase tracking-widest flex items-center justify-center gap-1.5 font-mono animate-pulse">
+                                <span>Pending Captain Payment</span>
+                              </div>
+                              <p className="text-[10px] text-zinc-450 leading-normal font-sans">
+                                Team is assembled! Awaiting online checkout by the team captain <strong className="text-white">({leader?.fullName || 'Leader'})</strong>. Once completed, your registration is fully secured.
                               </p>
                             </div>
                           ) : (

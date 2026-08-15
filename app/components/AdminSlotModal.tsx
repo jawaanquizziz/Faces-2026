@@ -19,7 +19,7 @@ export default function AdminSlotModal({
 }: AdminSlotModalProps) {
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [isLocked, setIsLocked] = useState<boolean>(false);
-  const [newSlotName, setNewSlotName] = useState('');
+  const [newSlotName, setNewSlotName] = useState('Day 1');
   const [newSlotTime, setNewSlotTime] = useState('');
   const [newSlotCapacity, setNewSlotCapacity] = useState<number>(15);
   const [loading, setLoading] = useState(false);
@@ -69,7 +69,7 @@ export default function AdminSlotModal({
     };
 
     setSlots(prev => [...prev, createdSlot]);
-    setNewSlotName('');
+    setNewSlotName('Day 1');
     setNewSlotTime('');
     setNewSlotCapacity(15);
     setError(null);
@@ -230,14 +230,17 @@ export default function AdminSlotModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <div>
-              <label className="text-zinc-400 font-bold block mb-1">Batch / Slot Name *</label>
-              <input
-                type="text"
+              <label className="text-zinc-400 font-bold block mb-1">Day *</label>
+              <select
                 value={newSlotName}
                 onChange={e => setNewSlotName(e.target.value)}
-                placeholder="e.g. Slot 1 (Morning)"
-                className="w-full bg-[#121318] border border-zinc-700/80 rounded-xl px-3 py-2 text-white placeholder-zinc-500 admin-focus"
-              />
+                className="w-full bg-[#121318] border border-zinc-700/80 rounded-xl px-3 py-2 text-white admin-focus font-bold"
+                style={{ colorScheme: 'dark' }}
+              >
+                <option value="Day 1">Day 1</option>
+                <option value="Day 2">Day 2</option>
+                <option value="Day 3">Day 3</option>
+              </select>
             </div>
 
             <div>
