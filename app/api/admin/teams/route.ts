@@ -8,7 +8,6 @@ import {
   saveUserToDb 
 } from '../../../lib/db';
 import { verifyAdminAuth } from '../../../lib/auth';
-import { isSupabaseConfigured, supabaseAdmin } from '../../../lib/supabase/admin';
 
 export async function POST(req: Request) {
   try {
@@ -55,18 +54,6 @@ export async function POST(req: Request) {
           delete registeredUser.registrationDetails[targetTeam.eventId];
         }
         await saveUserToDb(registeredUser);
-
-        // Supabase removal
-        if (isSupabaseConfigured) {
-          try {
-            await supabaseAdmin.from('event_registrations')
-              .delete()
-              .eq('user_email', registeredUser.email)
-              .eq('event_id', targetTeam.eventId);
-          } catch (e) {
-            console.error('Failed to sync remove from Supabase:', e);
-          }
-        }
       }
 
       // Sync Leader User's teammates/substitutes list
@@ -163,23 +150,6 @@ export async function POST(req: Request) {
     };
     (registeredUser.registrationDetails[targetTeam.eventId] as any).isLeader = false;
     await saveUserToDb(registeredUser);
-
-    // Sync to Supabase for the added student's event registrations table
-    if (isSupabaseConfigured) {
-      try {
-        await supabaseAdmin.from('event_registrations').upsert({
-          user_email: registeredUser.email,
-          roll_no: registeredUser.rollNo,
-          event_id: targetTeam.eventId,
-          phone_no: registeredUser.phoneNo || '',
-          team_name: targetTeam.teamName,
-          status: targetTeam.paymentStatus === 'paid' ? 'confirmed' : 'pending_acceptance',
-          teammates: []
-        }, { onConflict: 'user_email,event_id' });
-      } catch (e) {
-        console.error('Failed to sync added user registration to Supabase:', e);
-      }
-    }
 
     // Sync Leader User's teammates/substitutes list
     const leaderUser = users.find(u => u.email.toLowerCase() === targetTeam.leaderEmail.toLowerCase());

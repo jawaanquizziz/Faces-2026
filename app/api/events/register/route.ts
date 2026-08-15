@@ -7,7 +7,6 @@ import {
   saveEventToDb, 
   saveTeamToDb 
 } from '../../../lib/db';
-import { supabaseAdmin, isSupabaseConfigured } from '../../../lib/supabase/admin';
 import { TeamItem } from '../../../lib/mockDb';
 import { verifyUserAuth } from '../../../lib/auth';
 import { sendRegisteredEventsEmail } from '../../../lib/email';
@@ -100,36 +99,6 @@ export async function POST(request: Request) {
             u.registrationDetails[eventId].status = 'confirmed';
             await saveUserToDb(u);
           }
-        }
-      }
-
-      // Sync paid state to Supabase (event_registrations row for this user, and teams table)
-      if (isSupabaseConfigured) {
-        try {
-          await supabaseAdmin
-            .from('event_registrations')
-            .update({ status: 'confirmed' })
-            .eq('user_email', user.email)
-            .eq('event_id', eventId);
-          const teamCodeNow = user.registrationDetails[eventId]?.teamCode;
-          if (teamCodeNow) {
-            const refreshedTeam = teams.find((t: any) => t.teamCode === teamCodeNow);
-            if (refreshedTeam) {
-              await supabaseAdmin.from('teams').upsert({
-                team_code: refreshedTeam.teamCode,
-                team_name: refreshedTeam.teamName,
-                event_id: refreshedTeam.eventId,
-                leader_email: refreshedTeam.leaderEmail,
-                leader_phone: refreshedTeam.leaderPhone,
-                payment_status: refreshedTeam.paymentStatus,
-                members: refreshedTeam.members,
-                substitutes: refreshedTeam.substitutes,
-                created_at: refreshedTeam.createdAt
-              }, { onConflict: 'team_code' });
-            }
-          }
-        } catch (err) {
-          console.error('Failed to sync paid status to Supabase:', err);
         }
       }
     } else if (!isRegistering) {
@@ -247,9 +216,6 @@ export async function POST(request: Request) {
             leaderDetail.paymentStatus = 'ready_for_payment';
           }
         }
-
-        // Joining a team does not consume a new team slot (only team creation does)
-        // event.registeredCount++;
       } else if (mode === 'create_team' || event.type === 'duo' || event.type === 'team') {
         const isCodeTaken = (code: string) => {
           const inTeams = teams.some((t) => t.teamCode === code);
@@ -346,7 +312,7 @@ export async function POST(request: Request) {
 
         await saveTeamToDb(newTeamObj);
 
-        // Sync registration to every teammate and substitute's user account in DB & Supabase
+        // Sync registration to every teammate and substitute's user account in DB
         const allRoster = [...(detail?.teammates || []), ...(detail?.substitutes || [])];
         for (const tm of allRoster) {
           const tmRoll = (tm.rollNo || '').trim().toUpperCase();
@@ -372,22 +338,6 @@ export async function POST(request: Request) {
             };
             (tmAccount.registrationDetails[eventId] as any).isLeader = false;
             await saveUserToDb(tmAccount);
-
-            if (isSupabaseConfigured) {
-              try {
-                await supabaseAdmin.from('event_registrations').upsert({
-                  user_email: tmAccount.email,
-                  roll_no: tmAccount.rollNo,
-                  event_id: eventId,
-                  phone_no: tmAccount.phoneNo || '',
-                  team_name: teamName,
-                  status: 'pending_acceptance',
-                  teammates: []
-                }, { onConflict: 'user_email,event_id' });
-              } catch (e) {
-                // continue cleanly if upsert handled
-              }
-            }
           }
         }
 
@@ -408,48 +358,6 @@ export async function POST(request: Request) {
 
     if (leaderUser && leaderUser.email !== user.email) {
       await saveUserToDb(leaderUser);
-    }
-
-    if (isSupabaseConfigured) {
-      try {
-        if (isRegistering) {
-          await supabaseAdmin.from('event_registrations').insert({
-            user_email: user.email,
-            roll_no: user.rollNo,
-            event_id: eventId,
-            phone_no: detail?.phoneNo || user.phoneNo || '',
-            team_name: detail?.teamName || user.registrationDetails?.[eventId]?.teamName || null,
-            status: user.registrationDetails?.[eventId]?.status || 'confirmed',
-            teammates: detail?.teammates || []
-          });
-        } else {
-          await supabaseAdmin.from('event_registrations')
-            .delete()
-            .eq('user_email', user.email)
-            .eq('event_id', eventId);
-        }
-
-        // If user is part of a team, keep Supabase `teams` row in sync with the latest members list & payment status
-        const joinedTeamCode = user.registrationDetails?.[eventId]?.teamCode;
-        if (joinedTeamCode && isRegistering) {
-          const refreshedTeam = teams.find((t: any) => t.teamCode === joinedTeamCode);
-          if (refreshedTeam) {
-            await supabaseAdmin.from('teams').upsert({
-              team_code: refreshedTeam.teamCode,
-              team_name: refreshedTeam.teamName,
-              event_id: refreshedTeam.eventId,
-              leader_email: refreshedTeam.leaderEmail,
-              leader_phone: refreshedTeam.leaderPhone,
-              payment_status: refreshedTeam.paymentStatus,
-              members: refreshedTeam.members,
-              substitutes: refreshedTeam.substitutes,
-              created_at: refreshedTeam.createdAt
-            }, { onConflict: 'team_code' });
-          }
-        }
-      } catch (err) {
-        console.error('Failed to sync event registration table with Supabase:', err);
-      }
     }
 
     // Automatically send registered events status summary email to user
