@@ -171,18 +171,19 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
        (id, title, category, day, type, date, time, venue, coordinators,
         max_participants, registered_count, description, rules, price,
         is_locked, is_visible, max_team_size, max_substitutes, whatsapp_link)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::text[],$10,$11,$12,$13::text[],$14,$15,$16,$17,$18,$19)
      ON CONFLICT (id) DO UPDATE SET
        title=$2, category=$3, day=$4, type=$5, date=$6, time=$7, venue=$8,
-       coordinators=$9, max_participants=$10, registered_count=$11,
-       description=$12, rules=$13, price=$14, is_locked=$15, is_visible=$16,
+       coordinators=$9::text[], max_participants=$10, registered_count=$11,
+       description=$12, rules=$13::text[], price=$14, is_locked=$15, is_visible=$16,
        max_team_size=$17, max_substitutes=$18, whatsapp_link=$19`,
     [
       event.id, event.title, event.category, event.day, event.type,
       event.date, event.time, event.venue,
-      JSON.stringify(event.coordinators || []),
+      Array.isArray(event.coordinators) ? event.coordinators : [],
       event.maxParticipants, event.registeredCount,
-      event.description, JSON.stringify(event.rules || []),
+      event.description,
+      Array.isArray(event.rules) ? event.rules : [],
       event.price || 0, event.isLocked || false, event.isVisible !== false,
       event.maxTeamSize !== undefined ? Number(event.maxTeamSize) : (event.type === 'duo' ? 2 : event.type === 'team' ? 5 : 1),
       event.maxSubstitutes !== undefined ? Number(event.maxSubstitutes) : 0,
@@ -279,16 +280,16 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
     `INSERT INTO public.profiles
        (full_name, roll_no, branch, email, role, phone_no, password_hash,
         registered_events, registration_details, last_login_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8::text[],$9::jsonb,$10)
      ON CONFLICT (email) DO UPDATE SET
        full_name=$1, roll_no=$2, branch=$3, role=$5, phone_no=$6,
-       password_hash=$7, registered_events=$8, registration_details=$9,
+       password_hash=$7, registered_events=$8::text[], registration_details=$9::jsonb,
        last_login_at=$10`,
     [
       user.fullName, user.rollNo, user.branch, user.email,
       user.role || 'student', user.phoneNo || '',
       user.password || '',
-      JSON.stringify(user.registeredEvents || []),
+      Array.isArray(user.registeredEvents) ? user.registeredEvents : [],
       JSON.stringify(registrationDetails),
       user.lastLoginAt || new Date().toISOString(),
     ]
@@ -370,10 +371,10 @@ export async function saveTeamToDb(team: TeamItem): Promise<void> {
     `INSERT INTO public.teams
        (team_code, team_name, event_id, leader_email, leader_phone,
         payment_status, members, substitutes, created_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+     VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9)
      ON CONFLICT (team_code) DO UPDATE SET
        team_name=$2, event_id=$3, leader_email=$4, leader_phone=$5,
-       payment_status=$6, members=$7, substitutes=$8`,
+       payment_status=$6, members=$7::jsonb, substitutes=$8::jsonb`,
     [
       team.teamCode, team.teamName, team.eventId, team.leaderEmail,
       team.leaderPhone || '', team.paymentStatus || 'pending_members',

@@ -73,20 +73,36 @@ set +a
 success ".env validated."
 
 # ─── Step 3 — Admin password prompt ─────────────────────────────────────────
-if [[ -z "$ADMIN_PASSWORD" ]]; then
+if [[ -t 0 ]] || [[ -z "$ADMIN_PASSWORD" ]]; then
   echo ""
   echo -e "${BOLD}Admin Account Setup${RESET}"
   echo -e "  Email   : ${CYAN}$ADMIN_EMAIL${RESET}"
   echo -e "  Roll No : ${CYAN}$ADMIN_ROLL_NO${RESET}"
   while true; do
-    read -rsp "  Set admin password: " ADMIN_PASSWORD
+    read -rsp "  Set / update admin password (press Enter to keep current): " INPUT_PASS
     echo ""
-    read -rsp "  Confirm password  : " ADMIN_PASSWORD_CONFIRM
+    if [[ -z "$INPUT_PASS" ]]; then
+      if [[ -z "$ADMIN_PASSWORD" ]]; then
+        warn "Admin password cannot be empty for initial deployment."
+        continue
+      else
+        info "Keeping current admin password in database."
+        break
+      fi
+    fi
+    read -rsp "  Confirm password  : " CONFIRM_PASS
     echo ""
-    [[ "$ADMIN_PASSWORD" == "$ADMIN_PASSWORD_CONFIRM" ]] && break
-    warn "Passwords do not match. Try again."
+    if [[ "$INPUT_PASS" == "$CONFIRM_PASS" ]]; then
+      if [[ ${#INPUT_PASS} -lt 8 ]]; then
+        warn "Admin password must be at least 8 characters."
+      else
+        ADMIN_PASSWORD="$INPUT_PASS"
+        break
+      fi
+    else
+      warn "Passwords do not match. Try again."
+    fi
   done
-  [[ ${#ADMIN_PASSWORD} -lt 8 ]] && error "Admin password must be at least 8 characters."
 fi
 
 # ─── Step 4 — Build & start containers ──────────────────────────────────────
@@ -136,12 +152,12 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
   fi
 fi
 
-# ─── Step 7 — Create / update admin user in local db.json ───────────────────
-# ─── Step 7 — Seed admin user into Postgres (local) ─────────────────────────
-info "Seeding admin user into Postgres..."
-ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
+# ─── Step 7 — Seed / update admin user in Postgres ─────────────────────────
+if [[ -n "$ADMIN_PASSWORD" ]]; then
+  info "Updating admin credentials in Postgres..."
+  ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
 
-docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U postgres -d postgres <<SQLEOF
+  docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U postgres -d postgres <<SQLEOF
 INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
 VALUES (
   '${ADMIN_FULL_NAME}',
@@ -157,7 +173,8 @@ DO UPDATE SET
   role          = 'admin',
   full_name     = EXCLUDED.full_name;
 SQLEOF
-success "Admin user upserted in Postgres."
+  success "Admin password updated in Postgres."
+fi
 
 # ─── Step 8 — Wait for app to become ready ──────────────────────────────────
 info "Waiting for app container to become ready (port 3000)..."
