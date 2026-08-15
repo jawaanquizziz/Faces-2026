@@ -22,6 +22,7 @@ export default function AuthPage() {
   const [branch, setBranch] = useState('');
   const [phoneNo, setPhoneNo] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loginIdentifier, setLoginIdentifier] = useState('');
 
   // Confirmation Card state
   const [showConfirmCard, setShowConfirmCard] = useState(false);
@@ -135,24 +136,44 @@ export default function AuthPage() {
     e.preventDefault();
     setError(null);
 
-    if (!rollNo || !password) {
+    const identifier = loginIdentifier.trim();
+    if (!identifier || !password) {
       setError('Please fill in all fields.');
       return;
     }
 
-    if (rollNo.length !== 7) {
-      setError('Roll number must be exactly 7 digits (no letters or special characters allowed).');
-      return;
-    }
+    const isEmail = identifier.includes('@');
 
     try {
       setLoaderMessage('Verifying credentials...');
       setLoading(true);
-      await Promise.all([
-        loginUser(rollNo, password),
-        new Promise((resolve) => setTimeout(resolve, 2500)),
-      ]);
-      router.push('/');
+
+      if (isEmail) {
+        // Admin Login flow
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: identifier, password }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          sessionStorage.setItem('faces_admin', 'true');
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          router.push('/oauthcouncil');
+        } else {
+          throw new Error(data.error || 'Admin login failed.');
+        }
+      } else {
+        // Student Login flow
+        if (identifier.length !== 7 || /\D/.test(identifier)) {
+          throw new Error('Roll number must be exactly 7 digits (no letters or special characters allowed).');
+        }
+        await Promise.all([
+          loginUser(identifier, password),
+          new Promise((resolve) => setTimeout(resolve, 2500)),
+        ]);
+        router.push('/');
+      }
     } catch (err: any) {
       setLoading(false);
       setError(err.message || 'Login failed.');
@@ -460,21 +481,20 @@ export default function AuthPage() {
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div className="bg-zinc-950/60 border border-zinc-900 focus-within:border-[#E99C05] focus-within:ring-1 focus-within:ring-[#E99C05]/20 rounded-2xl px-4 py-2.5 transition-all duration-200">
                 <label className="text-[10px] text-zinc-300 font-black uppercase tracking-widest block mb-0.5 select-none">
-                  Roll number (7 Digits) *
+                  Roll number or Admin Email *
                 </label>
                 <input
                   type="text"
                   name="username"
                   autoComplete="username"
-                  maxLength={7}
-                  value={rollNo}
-                  onChange={(e) => setRollNo(e.target.value.replace(/\D/g, ''))}
-                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 uppercase font-mono tracking-wider"
+                  value={loginIdentifier}
+                  onChange={(e) => setLoginIdentifier(e.target.value)}
+                  className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500 font-mono tracking-wider"
                   required
                 />
-                {rollNo.length > 0 && rollNo.length !== 7 && (
+                {!loginIdentifier.includes('@') && loginIdentifier.length > 0 && loginIdentifier.length !== 7 && (
                   <span className="text-[10px] text-amber-400 font-bold block mt-1 font-mono">
-                    ⚠️ Roll number must be exactly 7 digits ({rollNo.length}/7)
+                    ⚠️ Roll number must be exactly 7 digits ({loginIdentifier.length}/7)
                   </span>
                 )}
               </div>

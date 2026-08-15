@@ -390,6 +390,7 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
         rollNo: u.rollNo || '',
         branch: u.branch || '',
         email: u.email,
+        role: u.role || 'student',
         phoneNo: u.phoneNo || '',
         password: u.password || '',
         plainPassword: u.plainPassword || (u.registrationDetails as any)?.plainPassword || '',
@@ -401,6 +402,7 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
       if (u.fullName && (!existing.fullName || existing.fullName === 'Student')) existing.fullName = u.fullName;
       if (u.rollNo && (!existing.rollNo || existing.rollNo === 'N/A')) existing.rollNo = u.rollNo;
       if (u.branch && (!existing.branch || existing.branch === 'N/A')) existing.branch = u.branch;
+      if (u.role && (!existing.role || existing.role === 'student')) existing.role = u.role;
       if (u.phoneNo && !existing.phoneNo) existing.phoneNo = u.phoneNo;
       if (u.password && !existing.password) existing.password = u.password;
       if (u.plainPassword) {
@@ -437,6 +439,7 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
             rollNo: row.roll_no,
             branch: row.branch,
             email: row.email,
+            role: row.role || 'student',
             phoneNo: row.phone_no,
             password: row.password_hash,
             plainPassword: derivedPlainPassword,
@@ -553,6 +556,7 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
         roll_no: updatedUser.rollNo,
         branch: updatedUser.branch,
         email: updatedUser.email,
+        role: updatedUser.role || 'student',
         phone_no: updatedUser.phoneNo,
         password_hash: updatedUser.password,
         registered_events: updatedUser.registeredEvents,

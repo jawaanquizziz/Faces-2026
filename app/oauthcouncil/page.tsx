@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import AdminEventModal from '../components/AdminEventModal';
 import AdminSlotModal from '../components/AdminSlotModal';
 import AdminHeader from './components/AdminHeader';
-import AdminLoginGate from './components/AdminLoginGate';
 import AdminTabs from './components/AdminTabs';
 import KpiGrid from './components/KpiGrid';
 import ClubsTab from './components/tabs/ClubsTab';
@@ -41,8 +40,10 @@ export default function AdminPage() {
     const isLocalAuth = sessionStorage.getItem('faces_admin') === 'true';
     if (isLocalAuth) {
       setIsAuthenticated(true);
+    } else {
+      router.push('/auth');
     }
-  }, []);
+  }, [router]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -84,7 +85,7 @@ export default function AdminPage() {
   };
 
   if (!isAuthenticated) {
-    return <AdminLoginGate onAuthenticated={() => setIsAuthenticated(true)} />;
+    return null;
   }
 
   return (

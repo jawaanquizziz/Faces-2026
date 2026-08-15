@@ -53,10 +53,10 @@ export async function fetchAnnouncements(): Promise<Announcement[]> {
   }
 }
 
-/** Authenticate against /api/admin/login. The server compares to the seeded
+/** Authenticate against /api/auth/login. The server compares to the seeded
  *  `admin@faces2026.com` profile in Supabase. */
 export async function loginAdmin(passcode: string): Promise<AdminLoginResult> {
-  const res = await fetch('/api/admin/login', {
+  const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'admin@faces2026.com', password: passcode }),

@@ -175,3 +175,10 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authentic
 
 -- 13. MIGRATION: ADD WHATSAPP_LINK COLUMN TO EVENTS TABLE IF NOT EXISTS
 ALTER TABLE public.events ADD COLUMN IF NOT EXISTS whatsapp_link TEXT DEFAULT '';
+
+-- 14. UNIFIED AUTHENTICATION ROLES & INDEXES
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles (role);
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles (email);
+CREATE INDEX IF NOT EXISTS idx_profiles_roll_no ON public.profiles (roll_no);
+CREATE INDEX IF NOT EXISTS idx_login_reg_action_type ON public.login_registrations (action_type);
+

@@ -69,6 +69,7 @@ export interface UserSession {
   rollNo: string;
   branch: string;
   email: string;
+  role?: 'student' | 'admin' | 'offline_desk' | string;
   password?: string;
   plainPassword?: string;
   phoneNo?: string;
