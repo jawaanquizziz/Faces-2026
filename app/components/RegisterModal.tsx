@@ -887,10 +887,10 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     <div className="flex justify-between items-center">
                       <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-brand-gold font-outfit flex items-center gap-2">
                         <UsersIcon className="w-4 h-4 text-brand-gold" />
-                        Main Playing Squad ({mainTeammates.length + 1} Players: You + {mainTeammates.length} {mainTeammates.length === 1 ? 'Teammate' : 'Teammates'})
+                        Main Playing Squad (Enter Details for {mainTeammates.length} {mainTeammates.length === 1 ? 'Teammate' : 'Teammates'})
                       </h4>
                       <span className="text-[10px] font-mono text-zinc-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-lg font-bold">
-                        {mainTeammates.length + 1} Playing Members
+                        Total Squad: {mainTeammates.length + 1} Players
                       </span>
                     </div>
 
@@ -954,10 +954,10 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     <div className="flex justify-between items-center">
                       <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-400 font-outfit flex items-center gap-2">
                         <UsersIcon className="w-4 h-4 text-emerald-400" />
-                        Bench Substitutes ({substitutes.length} Reserve {substitutes.length === 1 ? 'Player' : 'Players'})
+                        Bench Substitutes (Enter Details for {substitutes.length} {substitutes.length === 1 ? 'Reserve Player' : 'Reserve Players'})
                       </h4>
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg font-bold">
-                        {substitutes.length} Bench {substitutes.length === 1 ? 'Substitute' : 'Substitutes'}
+                        {substitutes.length} Reserve {substitutes.length === 1 ? 'Player' : 'Players'}
                       </span>
                     </div>
 

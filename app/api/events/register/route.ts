@@ -163,18 +163,32 @@ export async function POST(request: Request) {
           }
         }
 
-        const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
-        const currentMemberCount = teamObj?.members.length ?? (leaderUser ? 1 : 0);
-        if (currentMemberCount >= maxTeamCapacity) {
+        const maxMainCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+        const maxSubCapacity = (event.type === 'solo' || event.type === 'duo' || event.category !== 'sports')
+          ? 0
+          : (event.maxSubstitutes !== undefined ? event.maxSubstitutes : 3);
+
+        const currentMainCount = teamObj ? teamObj.members.length : (leaderUser ? 1 + ((leaderUser.registrationDetails?.[eventId]?.teammates as any[])?.length || 0) : 0);
+        const currentSubCount = teamObj ? (teamObj.substitutes || []).length : ((leaderUser?.registrationDetails?.[eventId]?.substitutes as any[])?.length || 0);
+
+        const isMainFull = currentMainCount >= maxMainCapacity;
+        const isSubFull = currentSubCount >= maxSubCapacity;
+
+        if (isMainFull && (maxSubCapacity === 0 || isSubFull)) {
           const teamDisplayName = teamObj?.teamName || leaderUser?.registrationDetails?.[eventId]?.teamName || `Team-${cleanCode}`;
-          return NextResponse.json({ error: `Team "${teamDisplayName}" is already full! Maximum ${maxTeamCapacity} players allowed per team.` }, { status: 400 });
+          return NextResponse.json({
+            error: `Team "${teamDisplayName}" is completely full! Maximum ${maxMainCapacity} main players${maxSubCapacity > 0 ? ` and ${maxSubCapacity} substitutes` : ''} allowed.`
+          }, { status: 400 });
         }
 
         // Prevent duplicate join from same user
-        const alreadyMember = (teamObj?.members || []).some(
-          (m: any) => (m.email || '').toLowerCase() === user.email.toLowerCase()
+        const alreadyInMembers = (teamObj?.members || []).some(
+          (m: any) => (m.email || '').toLowerCase() === user.email.toLowerCase() || (m.rollNo || '').toUpperCase() === user.rollNo.toUpperCase()
         );
-        if (alreadyMember) {
+        const alreadyInSubs = (teamObj?.substitutes || []).some(
+          (s: any) => (s.email || '').toLowerCase() === user.email.toLowerCase() || (s.rollNo || '').toUpperCase() === user.rollNo.toUpperCase()
+        );
+        if (alreadyInMembers || alreadyInSubs) {
           return NextResponse.json({ error: `You have already joined this team!` }, { status: 400 });
         }
 
@@ -182,6 +196,7 @@ export async function POST(request: Request) {
         const currentPayStatus = teamObj?.paymentStatus || leaderUser?.registrationDetails?.[eventId]?.paymentStatus || 'pending_members';
 
         const newMemberEntry = { name: user.fullName, rollNo: user.rollNo, email: user.email };
+        const joinsAsSubstitute = isMainFull;
 
         user.registrationDetails[eventId] = {
           phoneNo: detail?.phoneNo || user.phoneNo || '',
@@ -192,34 +207,53 @@ export async function POST(request: Request) {
           teammates: []
         };
         (user.registrationDetails[eventId] as any).isLeader = false;
+        (user.registrationDetails[eventId] as any).isSubstitute = joinsAsSubstitute;
 
         if (teamObj) {
-          if (!teamObj.members.some((m: any) => (m.email || '').toLowerCase() === user.email.toLowerCase())) {
-            teamObj.members.push(newMemberEntry);
+          if (joinsAsSubstitute) {
+            teamObj.substitutes = teamObj.substitutes || [];
+            if (!teamObj.substitutes.some((s: any) => (s.email || '').toLowerCase() === user.email.toLowerCase())) {
+              teamObj.substitutes.push(newMemberEntry);
+            }
+          } else {
+            if (!teamObj.members.some((m: any) => (m.email || '').toLowerCase() === user.email.toLowerCase())) {
+              teamObj.members.push(newMemberEntry);
+            }
           }
 
-          // Check if team is now full
-          const isNowFull = teamObj.members.length >= maxTeamCapacity;
-          if (isNowFull && teamObj.paymentStatus !== 'paid') {
+          // Check if main squad is full
+          const isMainSquadFull = teamObj.members.length >= maxMainCapacity;
+          if (isMainSquadFull && teamObj.paymentStatus !== 'paid') {
             teamObj.paymentStatus = 'ready_for_payment';
           }
           await saveTeamToDb(teamObj);
         }
 
-        // Also keep the leader's teammate list in sync so the profile UI can show roster progress
+        // Also keep the leader's teammate/substitute list in sync so profile UI shows full roster
         if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
           const leaderDetail = leaderUser.registrationDetails[eventId];
-          const existingTeammates: any[] = (leaderDetail.teammates as any[]) || [];
-          const alreadyCounted = existingTeammates.some(
-            (tm: any) => (tm.email || '').toLowerCase() === user.email.toLowerCase()
-          );
-          if (!alreadyCounted) {
-            leaderDetail.teammates = [...existingTeammates, newMemberEntry];
+          if (joinsAsSubstitute) {
+            leaderDetail.substitutes = leaderDetail.substitutes || [];
+            const alreadyCountedSub = (leaderDetail.substitutes as any[]).some(
+              (s: any) => (s.email || '').toLowerCase() === user.email.toLowerCase()
+            );
+            if (!alreadyCountedSub) {
+              leaderDetail.substitutes.push(newMemberEntry);
+            }
+          } else {
+            const existingTeammates: any[] = (leaderDetail.teammates as any[]) || [];
+            const alreadyCounted = existingTeammates.some(
+              (tm: any) => (tm.email || '').toLowerCase() === user.email.toLowerCase()
+            );
+            if (!alreadyCounted) {
+              leaderDetail.teammates = [...existingTeammates, newMemberEntry];
+            }
           }
+
           if ((leaderDetail as any).isLeader !== false && (leaderUser.registrationDetails[eventId] as any).isLeader !== false) {
             (leaderUser.registrationDetails[eventId] as any).isLeader = true;
           }
-          if (teamObj && teamObj.members.length >= maxTeamCapacity) {
+          if (teamObj && teamObj.members.length >= maxMainCapacity) {
             leaderDetail.paymentStatus = 'ready_for_payment';
           }
         }
