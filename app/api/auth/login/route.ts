@@ -222,9 +222,11 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({ success: true, user: safeUser });
 
+    const isHttps = request.url.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
+
     response.cookies.set('faces_user_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       sameSite: 'lax',
       maxAge: USER_TOKEN_TTL_SECONDS,
       path: '/',
