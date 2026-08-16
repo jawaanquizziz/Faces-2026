@@ -147,6 +147,29 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
   fi
 fi
 
+# ─── Step 6.5 — Ingest Event Master Data ──────────────────────────────────────
+CSV_FILE="$APP_DIR/Copy of ETAMAX_EVENTS_FINAL_LIST - Event Master.csv"
+if [[ -f "$CSV_FILE" ]]; then
+  info "Generating Event Master SQL from CSV..."
+  if command -v python3 >/dev/null 2>&1; then
+    python3 "$APP_DIR/scripts/generate_sql.py" > "$APP_DIR/scripts/import.sql"
+    info "Injecting Event Master Data into PostgreSQL..."
+    docker compose -f "$COMPOSE_FILE" exec -T postgres \
+      psql -U postgres -d postgres -f /dev/stdin < "$APP_DIR/scripts/import.sql"
+    success "Event Master Data successfully injected."
+  elif command -v python >/dev/null 2>&1; then
+    python "$APP_DIR/scripts/generate_sql.py" > "$APP_DIR/scripts/import.sql"
+    info "Injecting Event Master Data into PostgreSQL..."
+    docker compose -f "$COMPOSE_FILE" exec -T postgres \
+      psql -U postgres -d postgres -f /dev/stdin < "$APP_DIR/scripts/import.sql"
+    success "Event Master Data successfully injected."
+  else
+    warn "python3/python is not installed — skipping event master generation."
+  fi
+else
+  warn "Event master CSV not found — skipping event master injection."
+fi
+
 # ─── Step 7 — Seed / Update Admin User in Postgres ───────────────────────────
 if [[ -n "$ADMIN_PASSWORD" ]]; then
   info "Updating admin credentials in Postgres..."

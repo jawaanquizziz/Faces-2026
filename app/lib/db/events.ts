@@ -17,6 +17,7 @@ export async function ensureEventsColumns(): Promise<void> {
     await query(`
       ALTER TABLE public.events ADD COLUMN IF NOT EXISTS time_slots JSONB DEFAULT '[]'::jsonb;
       ALTER TABLE public.events ADD COLUMN IF NOT EXISTS club TEXT DEFAULT 'Council';
+      ALTER TABLE public.events ADD COLUMN IF NOT EXISTS whatsapp_link TEXT DEFAULT '';
     `);
     columnsEnsured = true;
   } catch (err: any) {
