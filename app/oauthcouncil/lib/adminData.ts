@@ -143,3 +143,28 @@ export async function deleteStudent(email: string, rollNo?: string): Promise<voi
     throw new Error(data.error || 'Failed to delete student.');
   }
 }
+
+/** Import events from Excel (.xlsx) file into the database. */
+export async function importEventsFromExcel(
+  file: File,
+  wipe = false
+): Promise<{ success: boolean; count: number; message: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (wipe) formData.append('wipe', 'true');
+
+  const res = await fetch('/api/admin/events/import-excel', {
+    method: 'POST',
+    headers: getAdminHeaders(),
+    body: formData,
+  });
+
+  if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('UNAUTHORIZED_ADMIN');
+    }
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'Failed to import events from Excel.');
+  }
+  return res.json();
+}
