@@ -128,62 +128,91 @@ export async function forceSyncLocalDbToSupabase(): Promise<{
 // 1. EVENTS — PostgreSQL primary
 // ════════════════════════════════════════════════════════════════════
 
+let columnsEnsured = false;
+async function ensureEventsColumns(): Promise<void> {
+  if (columnsEnsured) return;
+  try {
+    await query(`
+      ALTER TABLE public.events ADD COLUMN IF NOT EXISTS time_slots JSONB DEFAULT '[]'::jsonb;
+      ALTER TABLE public.events ADD COLUMN IF NOT EXISTS club TEXT DEFAULT 'Council';
+    `);
+    columnsEnsured = true;
+  } catch (err: any) {
+    console.error('[db] ensureEventsColumns error:', err.message);
+  }
+}
+
 export async function getEventsFromDb(): Promise<EventItem[]> {
   const cacheKey = 'cache:events:all';
   const cached = await getCache<EventItem[]>(cacheKey);
   if (Array.isArray(cached)) return cached;
 
+  await ensureEventsColumns();
+
   const { rows } = await query<any>(
-    `SELECT e.*, COALESCE(er.count, 0)::int AS live_registered_count
+    `SELECT e.*,
+            COALESCE(pr.count, 0)::int AS live_profile_count
      FROM public.events e
      LEFT JOIN (
-       SELECT event_id, COUNT(*)::int AS count
-       FROM public.event_registrations
-       GROUP BY event_id
-     ) er ON e.id = er.event_id
+       SELECT unnest(registered_events) AS event_id, COUNT(*)::int AS count
+       FROM public.profiles
+       GROUP BY unnest(registered_events)
+     ) pr ON e.id = pr.event_id
      ORDER BY e.category ASC, e.day ASC`
   );
 
-  const events: EventItem[] = rows.map((row: any) => ({
-    id: row.id,
-    title: row.title,
-    category: row.category,
-    day: row.day,
-    type: row.type,
-    date: row.date,
-    time: row.time,
-    venue: row.venue,
-    coordinators: row.coordinators || [],
-    maxParticipants: row.max_participants,
-    registeredCount: row.live_registered_count ?? row.registered_count ?? 0,
-    description: row.description,
-    rules: row.rules || [],
-    price: Number(row.price || 0),
-    isLocked: row.is_locked || false,
-    isVisible: row.is_visible !== false,
-    maxTeamSize: Number(row.max_team_size ?? (row.type === 'duo' ? 2 : row.type === 'team' ? 5 : 1)),
-    maxSubstitutes: Number(row.max_substitutes ?? 0),
-    whatsappLink: row.whatsapp_link || '',
-    club: row.club || '',
-    timeSlots: row.time_slots ? (typeof row.time_slots === 'string' ? JSON.parse(row.time_slots) : row.time_slots) : undefined,
-  }));
+  const events: EventItem[] = rows.map((row: any) => {
+    const liveCount = Number(row.live_profile_count || 0);
+    const storedCount = Number(row.registered_count || 0);
+    const registeredCount = Math.max(liveCount, storedCount);
+
+    return {
+      id: row.id,
+      title: row.title,
+      category: row.category,
+      day: row.day,
+      type: row.type,
+      date: row.date,
+      time: row.time,
+      venue: row.venue,
+      coordinators: row.coordinators || [],
+      maxParticipants: Number(row.max_participants || 30),
+      registeredCount,
+      description: row.description,
+      rules: row.rules || [],
+      price: Number(row.price || 0),
+      isLocked: Boolean(row.is_locked),
+      isVisible: row.is_visible !== false,
+      maxTeamSize: Number(row.max_team_size ?? (row.type === 'duo' ? 2 : row.type === 'team' ? 5 : 1)),
+      maxSubstitutes: Number(row.max_substitutes ?? 0),
+      whatsappLink: row.whatsapp_link || '',
+      club: row.club || 'Council',
+      timeSlots: row.time_slots ? (typeof row.time_slots === 'string' ? JSON.parse(row.time_slots) : row.time_slots) : [],
+    };
+  });
 
   await setCache(cacheKey, events, 60);
   return events;
 }
 
 export async function saveEventToDb(event: EventItem): Promise<void> {
+  await ensureEventsColumns();
+
+  const timeSlotsJson = Array.isArray(event.timeSlots)
+    ? JSON.stringify(event.timeSlots)
+    : (typeof event.timeSlots === 'string' ? event.timeSlots : '[]');
+
   await query(
     `INSERT INTO public.events
        (id, title, category, day, type, date, time, venue, coordinators,
         max_participants, registered_count, description, rules, price,
-        is_locked, is_visible, max_team_size, max_substitutes, whatsapp_link)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::text[],$10,$11,$12,$13::text[],$14,$15,$16,$17,$18,$19)
+        is_locked, is_visible, max_team_size, max_substitutes, whatsapp_link, time_slots, club)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::text[],$10,$11,$12,$13::text[],$14,$15,$16,$17,$18,$19,$20::jsonb,$21)
      ON CONFLICT (id) DO UPDATE SET
        title=$2, category=$3, day=$4, type=$5, date=$6, time=$7, venue=$8,
        coordinators=$9::text[], max_participants=$10, registered_count=$11,
        description=$12, rules=$13::text[], price=$14, is_locked=$15, is_visible=$16,
-       max_team_size=$17, max_substitutes=$18, whatsapp_link=$19`,
+       max_team_size=$17, max_substitutes=$18, whatsapp_link=$19, time_slots=$20::jsonb, club=$21`,
     [
       event.id, event.title, event.category, event.day, event.type,
       event.date, event.time, event.venue,
@@ -195,6 +224,8 @@ export async function saveEventToDb(event: EventItem): Promise<void> {
       event.maxTeamSize !== undefined ? Number(event.maxTeamSize) : (event.type === 'duo' ? 2 : event.type === 'team' ? 5 : 1),
       event.maxSubstitutes !== undefined ? Number(event.maxSubstitutes) : 0,
       event.whatsappLink || '',
+      timeSlotsJson,
+      event.club || 'Council',
     ]
   );
   await invalidateCache('cache:events:all');

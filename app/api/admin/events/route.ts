@@ -111,7 +111,9 @@ export async function PUT(request: Request) {
       rules: Array.isArray(updatedFields.rules) ? updatedFields.rules : existing.rules,
       price: updatedFields.price !== undefined ? Number(updatedFields.price) : (existing.price ?? 150),
       isLocked: updatedFields.isLocked !== undefined ? Boolean(updatedFields.isLocked) : (existing.isLocked ?? false),
-      isVisible: updatedFields.isVisible !== undefined ? Boolean(updatedFields.isVisible) : (existing.isVisible ?? true)
+      isVisible: updatedFields.isVisible !== undefined ? Boolean(updatedFields.isVisible) : (existing.isVisible ?? true),
+      timeSlots: updatedFields.timeSlots !== undefined ? updatedFields.timeSlots : (existing.timeSlots || []),
+      club: updatedFields.club !== undefined ? updatedFields.club : (existing.club || 'Council')
     };
 
     await saveEventToDb(updatedEvent);

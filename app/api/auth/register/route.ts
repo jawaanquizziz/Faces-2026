@@ -84,13 +84,16 @@ export async function POST(request: Request) {
 
     // Send welcome credentials email IMMEDIATELY (await — must arrive before response)
     try {
-      await sendWelcomeEmail({
+      const emailSent = await sendWelcomeEmail({
         to: newUser.email,
         fullName: newUser.fullName,
         rollNo: newUser.rollNo,
         branch: newUser.branch,
         password: password
       });
+      if (!emailSent) {
+        console.warn(`[Register] ⚠️ Welcome email could not be delivered to ${newUser.email}. Please verify SMTP settings.`);
+      }
     } catch (emailErr) {
       console.error('[Register] Welcome email failed:', emailErr);
     }

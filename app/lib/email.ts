@@ -238,7 +238,8 @@ function credentialCard(params: {
  * Sends welcome account credentials email to a newly registered student.
  */
 export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password }: WelcomeEmailParams): Promise<boolean> {
-  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 INVICTUS <noreply@faces2026.com>';
+  const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
+  const emailFrom = dbSettings?.emailFrom || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `FACES 2026 INVICTUS <${process.env.SMTP_USER}>` : 'FACES 2026 INVICTUS <noreply@faces2026.com>');
   const subject = `Welcome to FACES 2026 INVICTUS – Your Login Credentials (${rollNo})`;
 
   const html = emailShell(`
@@ -295,7 +296,8 @@ export interface RegisteredEventsEmailParams {
  * Sends a summary of all events registered by a student.
  */
 export async function sendRegisteredEventsEmail({ to, fullName, rollNo, branch, eventsList }: RegisteredEventsEmailParams): Promise<boolean> {
-  const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 INVICTUS <noreply@faces2026.com>';
+  const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
+  const emailFrom = dbSettings?.emailFrom || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `FACES 2026 INVICTUS <${process.env.SMTP_USER}>` : 'FACES 2026 INVICTUS <noreply@faces2026.com>');
   const subject = `FACES 2026 INVICTUS – Your Registered Events Summary (${rollNo})`;
 
   const eventsHtml = eventsList.length > 0
@@ -405,7 +407,8 @@ export async function sendRegisteredEventsEmail({ to, fullName, rollNo, branch, 
 
 // ─── Internal send helper ─────────────────────────────────────────────────────
 
-async function sendMail(opts: { from: string; to: string; subject: string; html: string; text: string }): Promise<boolean> {
+async function sendMail(opts: { from?: string; to: string; subject: string; html: string; text: string }): Promise<boolean> {
+  const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
   const transporter = await getTransporter();
 
   if (!transporter) {
@@ -413,9 +416,11 @@ async function sendMail(opts: { from: string; to: string; subject: string; html:
     return false;
   }
 
+  const from = opts.from || dbSettings?.emailFrom || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `FACES 2026 INVICTUS <${process.env.SMTP_USER}>` : 'FACES 2026 INVICTUS <noreply@faces2026.com>');
+
   try {
     await transporter.sendMail({
-      from:    opts.from,
+      from,
       to:      opts.to,
       subject: opts.subject,
       text:    opts.text,
@@ -423,8 +428,8 @@ async function sendMail(opts: { from: string; to: string; subject: string; html:
     });
     console.log(`[Email] ✓ Sent "${opts.subject}" → ${opts.to}`);
     return true;
-  } catch (error) {
-    console.error(`[Email] ✗ Failed to send "${opts.subject}" → ${opts.to}:`, error);
+  } catch (error: any) {
+    console.error(`[Email] ✗ Failed to send "${opts.subject}" → ${opts.to}:`, error?.message || error);
     return false;
   }
 }
