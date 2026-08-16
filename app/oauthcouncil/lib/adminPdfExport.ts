@@ -1,19 +1,13 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import type { EventItem, UserSession } from './adminTypes';
-
-/** Helper to format teammates as "Name (RollNo)". */
-function formatTeammates(
-  teammates?: { name: string; rollNo: string }[],
-): string {
-  if (!teammates || teammates.length === 0) return 'None';
-  return teammates.map(t => `${t.name} (${t.rollNo})`).join(';\n');
-}
+import type { EventItem, UserSession, TeamItem } from './adminTypes';
+import { buildCollapsedTeamRows } from './adminTeamHelper';
 
 /** Export a SINGLE event attendance sheet as a beautifully formatted landscape PDF document. */
 export function exportSingleEventPDF(
   event: EventItem,
   users: UserSession[],
+  teams: TeamItem[] = [],
 ): void {
   const registrants = users.filter(u =>
     u.registeredEvents?.includes(event.id),
@@ -80,32 +74,33 @@ export function exportSingleEventPDF(
       'Leader Roll No',
       'Branch',
       'Leader Phone',
-      'Teammates (Name & Roll No)',
+      'Team Members (Name & Roll No)',
       'Substitutes',
       'Attendance / Sign',
     ];
 
     let sNo = 1;
-    tableData = registrants.map(u => {
-      const detail = u.registrationDetails?.[event.id];
-      const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-      const teamName =
-        event.category === 'sports'
-          ? u.branch || detail?.teamName || 'Individual'
-          : detail?.teamName || 'Individual';
-      const teamCode = detail?.teamCode || 'N/A';
-      const teammatesStr = formatTeammates(detail?.teammates);
-      const substitutesStr = formatTeammates(detail?.substitutes);
+    const collapsedTeams = buildCollapsedTeamRows(event.id, registrants, event, teams);
+    tableData = collapsedTeams.map(t => {
+      const leader = t.leader;
+      const detail = t.detail;
+      const leaderPhone = detail.phoneNo || leader.phoneNo || 'N/A';
+      const teamName = event.category === 'sports' ? (leader.branch || t.teamName) : t.teamName;
+      const teamCode = t.teamCode || 'N/A';
+      const membersStr = t.members.map(m => `${m.isLeader ? '[Captain] ' : ''}${m.name} (${m.rollNo})`).join(';\n');
+      const substitutesStr = event.category === 'sports'
+        ? (t.substitutes.length > 0 ? t.substitutes.map(s => `${s.name} (${s.rollNo})`).join(';\n') : 'None')
+        : 'N/A';
 
       return [
         sNo++,
         teamName,
         teamCode,
-        u.fullName,
-        u.rollNo,
-        u.branch,
+        leader.fullName,
+        leader.rollNo,
+        leader.branch,
         leaderPhone,
-        teammatesStr,
+        membersStr,
         substitutesStr,
         '[   ]  Present',
       ];
@@ -153,12 +148,11 @@ export function exportSingleEventPDF(
           4: { cellWidth: 24, fontStyle: 'bold' },
           5: { cellWidth: 18 },
           6: { cellWidth: 26, fontStyle: 'bold' },
-          7: { cellWidth: 50 },
-          8: { cellWidth: 32 },
+          7: { cellWidth: 55 },
+          8: { cellWidth: 27 },
           9: { cellWidth: 30, halign: 'center' },
         },
     didDrawPage: data => {
-      // Footer page numbering
       const totalPages = doc.getNumberOfPages();
       doc.setFontSize(7.5);
       doc.setTextColor(100, 100, 100);
@@ -178,6 +172,7 @@ export function exportSingleEventPDF(
 export function exportAllEventsPDF(
   events: EventItem[],
   users: UserSession[],
+  teams: TeamItem[] = [],
 ): void {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -317,32 +312,33 @@ export function exportAllEventsPDF(
         'Leader Roll No',
         'Branch',
         'Leader Phone',
-        'Teammates (Name & Roll No)',
+        'Team Members (Name & Roll No)',
         'Substitutes',
         'Attendance / Sign',
       ];
 
       let sNo = 1;
-      tableData = registrants.map(u => {
-        const detail = u.registrationDetails?.[event.id];
-        const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-        const teamName =
-          event.category === 'sports'
-            ? u.branch || detail?.teamName || 'Individual'
-            : detail?.teamName || 'Individual';
-        const teamCode = detail?.teamCode || 'N/A';
-        const teammatesStr = formatTeammates(detail?.teammates);
-        const substitutesStr = formatTeammates(detail?.substitutes);
+      const collapsedTeams = buildCollapsedTeamRows(event.id, registrants, event, teams);
+      tableData = collapsedTeams.map(t => {
+        const leader = t.leader;
+        const detail = t.detail;
+        const leaderPhone = detail.phoneNo || leader.phoneNo || 'N/A';
+        const teamName = event.category === 'sports' ? (leader.branch || t.teamName) : t.teamName;
+        const teamCode = t.teamCode || 'N/A';
+        const membersStr = t.members.map(m => `${m.isLeader ? '[Captain] ' : ''}${m.name} (${m.rollNo})`).join(';\n');
+        const substitutesStr = event.category === 'sports'
+          ? (t.substitutes.length > 0 ? t.substitutes.map(s => `${s.name} (${s.rollNo})`).join(';\n') : 'None')
+          : 'N/A';
 
         return [
           sNo++,
           teamName,
           teamCode,
-          u.fullName,
-          u.rollNo,
-          u.branch,
+          leader.fullName,
+          leader.rollNo,
+          leader.branch,
           leaderPhone,
-          teammatesStr,
+          membersStr,
           substitutesStr,
           '[   ]  Present',
         ];
@@ -388,8 +384,8 @@ export function exportAllEventsPDF(
             4: { cellWidth: 24, fontStyle: 'bold' },
             5: { cellWidth: 18 },
             6: { cellWidth: 26, fontStyle: 'bold' },
-            7: { cellWidth: 50 },
-            8: { cellWidth: 32 },
+            7: { cellWidth: 55 },
+            8: { cellWidth: 27 },
             9: { cellWidth: 30, halign: 'center' },
           },
       didDrawPage: data => {

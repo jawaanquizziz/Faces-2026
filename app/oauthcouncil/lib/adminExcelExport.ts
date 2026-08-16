@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
-import type { EventItem, UserSession } from './adminTypes';
+import type { EventItem, UserSession, TeamItem } from './adminTypes';
+import { buildCollapsedTeamRows } from './adminTeamHelper';
 
 /** Sanitize sheet name for Excel compatibility (max 31 chars, no invalid chars). */
 function sanitizeSheetName(name: string, index: number): string {
@@ -20,6 +21,7 @@ export function formatTeammatesString(
 export function exportSingleEventExcel(
   event: EventItem,
   users: UserSession[],
+  teams: TeamItem[] = [],
 ): void {
   const registrants = users.filter(u =>
     u.registeredEvents?.includes(event.id),
@@ -55,7 +57,7 @@ export function exportSingleEventExcel(
         'Leader Branch',
         'Leader Phone Number',
         'Leader Email',
-        'Teammates (Name & Roll No)',
+        'Team Members (Name & Roll No)',
         'Bench Substitutes (Name & Roll No)',
         'Attendance / Sign',
       ];
@@ -63,11 +65,10 @@ export function exportSingleEventExcel(
   let sNo = 1;
   const rows: (string | number)[][] = [];
 
-  registrants.forEach(u => {
-    const detail = u.registrationDetails?.[event.id];
-    const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-
-    if (isSolo) {
+  if (isSolo) {
+    registrants.forEach(u => {
+      const detail = u.registrationDetails?.[event.id];
+      const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
       rows.push([
         sNo++,
         u.fullName,
@@ -77,30 +78,35 @@ export function exportSingleEventExcel(
         u.email,
         '[   ] Present',
       ]);
-    } else {
-      const teamName =
-        event.category === 'sports'
-          ? u.branch || detail?.teamName || 'Individual'
-          : detail?.teamName || 'Individual';
-      const teamCode = detail?.teamCode || 'N/A';
-      const teammatesStr = formatTeammatesString(detail?.teammates);
-      const substitutesStr = formatTeammatesString(detail?.substitutes);
+    });
+  } else {
+    const collapsedTeams = buildCollapsedTeamRows(event.id, registrants, event, teams);
+    collapsedTeams.forEach(t => {
+      const leader = t.leader;
+      const detail = t.detail;
+      const leaderPhone = detail.phoneNo || leader.phoneNo || 'N/A';
+      const teamName = event.category === 'sports' ? (leader.branch || t.teamName) : t.teamName;
+      const teamCode = t.teamCode || 'N/A';
+      const membersStr = t.members.map(m => `${m.isLeader ? '[Captain] ' : ''}${m.name} (${m.rollNo})`).join('; ');
+      const substitutesStr = event.category === 'sports'
+        ? (t.substitutes.length > 0 ? t.substitutes.map(s => `${s.name} (${s.rollNo})`).join('; ') : 'None')
+        : 'N/A';
 
       rows.push([
         sNo++,
         teamName,
         teamCode,
-        u.fullName,
-        u.rollNo,
-        u.branch,
+        leader.fullName,
+        leader.rollNo,
+        leader.branch,
         leaderPhone,
-        u.email,
-        teammatesStr,
+        leader.email,
+        membersStr,
         substitutesStr,
         '[   ] Present',
       ]);
-    }
-  });
+    });
+  }
 
   const sheetData = [...titleRows, headers, ...rows];
   const ws = XLSX.utils.aoa_to_sheet(sheetData);
@@ -125,7 +131,7 @@ export function exportSingleEventExcel(
         { wch: 12 }, // Branch
         { wch: 16 }, // Leader Phone
         { wch: 28 }, // Email
-        { wch: 35 }, // Teammates
+        { wch: 45 }, // Members
         { wch: 30 }, // Substitutes
         { wch: 18 }, // Attendance
       ];
@@ -141,6 +147,7 @@ export function exportSingleEventExcel(
 export function exportAllEventsExcel(
   events: EventItem[],
   users: UserSession[],
+  teams: TeamItem[] = [],
 ): void {
   const wb = XLSX.utils.book_new();
 
@@ -161,13 +168,13 @@ export function exportAllEventsExcel(
     'Venue & Time',
     'Team / Entry Name',
     'Team Code',
-    'Leader Name',
+    'Leader Name (Captain)',
     'Leader Roll Number',
     'Leader Branch',
     'Leader Phone Number',
     'Leader Email',
-    'Teammates (Name & Roll No)',
-    'Bench Substitutes (Name & Roll No)',
+    'Team Members (Name & Roll No)',
+    'Bench Substitutes',
     'Attendance Check',
   ];
 
@@ -179,37 +186,60 @@ export function exportAllEventsExcel(
       u.registeredEvents?.includes(event.id),
     );
 
-    registrants.forEach(u => {
-      const detail = u.registrationDetails?.[event.id];
-      const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-      const teamName =
-        event.type === 'solo'
-          ? 'N/A (Solo)'
-          : event.category === 'sports'
-            ? u.branch || detail?.teamName || 'Individual'
-            : detail?.teamName || 'Individual';
-      const teamCode = detail?.teamCode || 'N/A';
-      const teammatesStr = formatTeammatesString(detail?.teammates);
-      const substitutesStr = formatTeammatesString(detail?.substitutes);
+    if (event.type === 'solo') {
+      registrants.forEach(u => {
+        const detail = u.registrationDetails?.[event.id];
+        const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
+        masterRows.push([
+          masterSNo++,
+          event.title,
+          event.category.toUpperCase(),
+          `Day ${event.day} (${event.date})`,
+          `${event.venue} @ ${event.time}`,
+          'N/A (Solo)',
+          'N/A',
+          u.fullName,
+          u.rollNo,
+          u.branch,
+          leaderPhone,
+          u.email,
+          'N/A (Solo)',
+          'N/A',
+          '[   ] Present',
+        ]);
+      });
+    } else {
+      const collapsedTeams = buildCollapsedTeamRows(event.id, registrants, event, teams);
+      collapsedTeams.forEach(t => {
+        const leader = t.leader;
+        const detail = t.detail;
+        const leaderPhone = detail.phoneNo || leader.phoneNo || 'N/A';
+        const teamName = event.category === 'sports' ? (leader.branch || t.teamName) : t.teamName;
+        const teamCode = t.teamCode || 'N/A';
+        const membersStr = t.members.map(m => `${m.isLeader ? '[Captain] ' : ''}${m.name} (${m.rollNo})`).join('; ');
+        const substitutesStr = event.category === 'sports'
+          ? (t.substitutes.length > 0 ? t.substitutes.map(s => `${s.name} (${s.rollNo})`).join('; ') : 'None')
+          : 'N/A';
 
-      masterRows.push([
-        masterSNo++,
-        event.title,
-        event.category.toUpperCase(),
-        `Day ${event.day} (${event.date})`,
-        `${event.venue} @ ${event.time}`,
-        teamName,
-        teamCode,
-        u.fullName,
-        u.rollNo,
-        u.branch,
-        leaderPhone,
-        u.email,
-        teammatesStr,
-        substitutesStr,
-        '[   ] Present',
-      ]);
-    });
+        masterRows.push([
+          masterSNo++,
+          event.title,
+          event.category.toUpperCase(),
+          `Day ${event.day} (${event.date})`,
+          `${event.venue} @ ${event.time}`,
+          teamName,
+          teamCode,
+          leader.fullName,
+          leader.rollNo,
+          leader.branch,
+          leaderPhone,
+          leader.email,
+          membersStr,
+          substitutesStr,
+          '[   ] Present',
+        ]);
+      });
+    }
   });
 
   const masterSheetData = [...masterTitleRows, masterHeaders, ...masterRows];
@@ -227,7 +257,7 @@ export function exportAllEventsExcel(
     { wch: 12 }, // Branch
     { wch: 16 }, // Leader Phone
     { wch: 26 }, // Leader Email
-    { wch: 35 }, // Teammates
+    { wch: 45 }, // Members
     { wch: 30 }, // Substitutes
     { wch: 18 }, // Attendance Check
   ];
@@ -268,19 +298,18 @@ export function exportAllEventsExcel(
           'Leader Branch',
           'Leader Phone Number',
           'Leader Email',
-          'Teammates (Name & Roll No)',
-          'Bench Substitutes (Name & Roll No)',
+          'Team Members (Name & Roll No)',
+          'Bench Substitutes',
           'Attendance / Sign',
         ];
 
     let sNo = 1;
     const eventRows: (string | number)[][] = [];
 
-    registrants.forEach(u => {
-      const detail = u.registrationDetails?.[event.id];
-      const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
-
-      if (isSolo) {
+    if (isSolo) {
+      registrants.forEach(u => {
+        const detail = u.registrationDetails?.[event.id];
+        const leaderPhone = detail?.phoneNo || u.phoneNo || 'N/A';
         eventRows.push([
           sNo++,
           u.fullName,
@@ -290,30 +319,35 @@ export function exportAllEventsExcel(
           u.email,
           '[   ] Present',
         ]);
-      } else {
-        const teamName =
-          event.category === 'sports'
-            ? u.branch || detail?.teamName || 'Individual'
-            : detail?.teamName || 'Individual';
-        const teamCode = detail?.teamCode || 'N/A';
-        const teammatesStr = formatTeammatesString(detail?.teammates);
-        const substitutesStr = formatTeammatesString(detail?.substitutes);
+      });
+    } else {
+      const collapsedTeams = buildCollapsedTeamRows(event.id, registrants, event, teams);
+      collapsedTeams.forEach(t => {
+        const leader = t.leader;
+        const detail = t.detail;
+        const leaderPhone = detail.phoneNo || leader.phoneNo || 'N/A';
+        const teamName = event.category === 'sports' ? (leader.branch || t.teamName) : t.teamName;
+        const teamCode = t.teamCode || 'N/A';
+        const membersStr = t.members.map(m => `${m.isLeader ? '[Captain] ' : ''}${m.name} (${m.rollNo})`).join('; ');
+        const substitutesStr = event.category === 'sports'
+          ? (t.substitutes.length > 0 ? t.substitutes.map(s => `${s.name} (${s.rollNo})`).join('; ') : 'None')
+          : 'N/A';
 
         eventRows.push([
           sNo++,
           teamName,
           teamCode,
-          u.fullName,
-          u.rollNo,
-          u.branch,
+          leader.fullName,
+          leader.rollNo,
+          leader.branch,
           leaderPhone,
-          u.email,
-          teammatesStr,
+          leader.email,
+          membersStr,
           substitutesStr,
           '[   ] Present',
         ]);
-      }
-    });
+      });
+    }
 
     const eventSheetData = [...eventTitleRows, eventHeaders, ...eventRows];
     const eventWs = XLSX.utils.aoa_to_sheet(eventSheetData);
@@ -337,7 +371,7 @@ export function exportAllEventsExcel(
           { wch: 12 },
           { wch: 16 },
           { wch: 28 },
-          { wch: 35 },
+          { wch: 45 },
           { wch: 30 },
           { wch: 18 },
         ];

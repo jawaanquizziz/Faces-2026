@@ -21,22 +21,8 @@ import {
 import AdminEventModal from '../../../../components/AdminEventModal';
 import AdminTeamRosterModal from '../../../../components/AdminTeamRosterModal';
 import { exportSingleEventExcel, exportSingleEventPDF } from '../../../lib/adminCsv';
+import { buildCollapsedTeamRows, CollapsedTeamRow } from '../../../lib/adminTeamHelper';
 
-/** A row in the sports team/duo collapsed view: one row per team.
- *  - `leader` is the user who created the team registration.
- *  - `members` is the leader followed by their invited teammates.
- *  - `substitutes` is the bench list from the leader's registration detail. */
-interface CollapsedTeamRow {
-  teamKey: string;
-  teamName: string;
-  teamCode?: string;
-  leader: UserSession;
-  detail: NonNullable<NonNullable<UserSession['registrationDetails']>[string]>;
-  members: { name: string; rollNo: string; isLeader: boolean }[];
-  substitutes: Teammate[];
-}
-
-/** Whether this event should collapse its roster into one row per team. */
 /** Whether this event should collapse its roster into one row per team. */
 function shouldCollapseTeams(event: EventItem): boolean {
   return event.type === 'team' || event.type === 'duo';
@@ -49,107 +35,7 @@ function buildCollapsedTeams(
   event?: EventItem | null,
   teams: TeamItem[] = [],
 ): CollapsedTeamRow[] {
-  const map = new Map<string, CollapsedTeamRow>();
-
-  // 1. Process explicit teams table records
-  const eventTeams = teams.filter(t => t.eventId === eventId);
-  eventTeams.forEach(t => {
-    const key = t.teamCode;
-    const leaderUser = registrants.find(
-      u => u.email.toLowerCase() === t.leaderEmail?.toLowerCase() ||
-           u.rollNo?.toUpperCase() === (t.members?.[0]?.rollNo || '').toUpperCase()
-    );
-
-    const members = (t.members || []).map((m: any, idx: number) => ({
-      name: m.name || m.fullName || m.email || 'Member',
-      rollNo: m.rollNo || 'N/A',
-      isLeader: idx === 0,
-    }));
-
-    const dummyLeader: UserSession = leaderUser || {
-      fullName: t.members?.[0]?.name || t.leaderEmail || 'Team Leader',
-      rollNo: t.members?.[0]?.rollNo || 'LEADER',
-      branch: 'GENERAL',
-      email: t.leaderEmail || '',
-      phoneNo: t.leaderPhone || '',
-      registeredEvents: [eventId],
-      registrationDetails: {
-        [eventId]: {
-          teamName: t.teamName,
-          teamCode: t.teamCode,
-          phoneNo: t.leaderPhone || '',
-          status: 'confirmed',
-          paymentStatus: t.paymentStatus || 'pending_members',
-          teammates: t.members?.slice(1) || [],
-          substitutes: t.substitutes || []
-        }
-      }
-    };
-
-    const detail = leaderUser?.registrationDetails?.[eventId] || {
-      phoneNo: t.leaderPhone || '',
-      teamName: t.teamName,
-      teamCode: t.teamCode,
-      status: 'confirmed',
-      paymentStatus: t.paymentStatus || 'pending_members',
-      teammates: t.members?.slice(1) || [],
-      substitutes: t.substitutes || []
-    };
-
-    map.set(key, {
-      teamKey: key,
-      teamName: t.teamName,
-      teamCode: t.teamCode,
-      leader: dummyLeader,
-      detail: detail as any,
-      members,
-      substitutes: t.substitutes || [],
-    });
-  });
-
-  // 2. Process registrant profiles to catch any team not in explicit teams table
-  registrants.forEach(u => {
-    const detail = u.registrationDetails?.[eventId];
-    if (!detail) return;
-
-    const code = detail.teamCode?.trim();
-    const key = code && code.length > 0 ? code : `__nocode__:${u.email}`;
-
-    if (!map.has(key)) {
-      const teammates = detail.teammates ?? [];
-      const teamNameVal = event?.category === 'sports'
-        ? (u.branch ? `${u.branch}` : (detail.teamName || 'Unnamed Team'))
-        : (detail.teamName ?? 'Unnamed Team');
-
-      map.set(key, {
-        teamKey: key,
-        teamName: teamNameVal,
-        teamCode: code || undefined,
-        leader: u,
-        detail,
-        members: [
-          { name: u.fullName, rollNo: u.rollNo, isLeader: true },
-          ...teammates.map(t => ({
-            name: t.name,
-            rollNo: t.rollNo,
-            isLeader: false,
-          })),
-        ],
-        substitutes: detail.substitutes ?? [],
-      });
-    } else {
-      const existing = map.get(key)!;
-      const alreadyMember = existing.members.some(
-        m => m.rollNo?.toUpperCase() === u.rollNo.toUpperCase() ||
-             m.name.toLowerCase() === u.fullName.toLowerCase()
-      );
-      if (!alreadyMember) {
-        existing.members.push({ name: u.fullName, rollNo: u.rollNo, isLeader: false });
-      }
-    }
-  });
-
-  return Array.from(map.values());
+  return buildCollapsedTeamRows(eventId, registrants, event, teams);
 }
 
 export default function DedicatedEventParticipantsPage() {
@@ -445,7 +331,7 @@ export default function DedicatedEventParticipantsPage() {
               </button>
 
               <button
-                onClick={() => exportSingleEventExcel(event, users)}
+                onClick={() => exportSingleEventExcel(event, users, teams)}
                 className="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2 admin-focus"
               >
                 <DownloadIcon className="w-4 h-4" />
@@ -453,7 +339,7 @@ export default function DedicatedEventParticipantsPage() {
               </button>
 
               <button
-                onClick={() => exportSingleEventPDF(event, users)}
+                onClick={() => exportSingleEventPDF(event, users, teams)}
                 className="px-5 py-3 bg-sky-500 hover:bg-sky-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2 admin-focus"
               >
                 <DownloadIcon className="w-4 h-4" />
