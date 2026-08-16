@@ -678,15 +678,25 @@ export async function getSmtpSettingsFromDb(): Promise<{
   smtpPass: string;
   emailFrom: string;
 }> {
-  const smtpUser = await getSetting('smtp_user') || process.env.SMTP_USER || '';
+  const rawHost = (await getSetting('smtp_host') || '').trim();
+  const rawPort = (await getSetting('smtp_port') || '').trim();
+  const rawUser = (await getSetting('smtp_user') || '').trim();
+  const rawPass = (await getSetting('smtp_pass') || '').trim();
+  const rawFrom = (await getSetting('email_from') || '').trim();
+
+  const smtpHost = rawHost || (process.env.SMTP_HOST || '').trim();
+  const smtpPort = Number(rawPort || process.env.SMTP_PORT || 587);
+  const smtpUser = rawUser || (process.env.SMTP_USER || '').trim();
+  const smtpPass = rawPass || (process.env.SMTP_PASS || '').trim();
+
   const defaultFrom = smtpUser ? `FACES 2026 INVICTUS <${smtpUser}>` : 'FACES 2026 INVICTUS <register@facesinvictus.online>';
-  const configuredFrom = await getSetting('email_from') || process.env.EMAIL_FROM;
+  const configuredFrom = rawFrom || (process.env.EMAIL_FROM || '').trim();
 
   return {
-    smtpHost: await getSetting('smtp_host') || process.env.SMTP_HOST || '',
-    smtpPort: Number(await getSetting('smtp_port') || process.env.SMTP_PORT || 587),
+    smtpHost,
+    smtpPort,
     smtpUser,
-    smtpPass: await getSetting('smtp_pass') || process.env.SMTP_PASS || '',
+    smtpPass,
     emailFrom: configuredFrom || defaultFrom,
   };
 }
