@@ -30,12 +30,18 @@ export async function getTransporter(overrideSettings?: {
 }) {
   const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
 
-  const host = overrideSettings?.smtpHost || dbSettings?.smtpHost || process.env.SMTP_HOST || '';
+  const host = (overrideSettings?.smtpHost || dbSettings?.smtpHost || process.env.SMTP_HOST || '').trim();
   const port = Number(overrideSettings?.smtpPort || dbSettings?.smtpPort || process.env.SMTP_PORT || 587);
-  const user = overrideSettings?.smtpUser || dbSettings?.smtpUser || process.env.SMTP_USER || '';
-  const pass = overrideSettings?.smtpPass || dbSettings?.smtpPass || process.env.SMTP_PASS || '';
+  const user = (overrideSettings?.smtpUser || dbSettings?.smtpUser || process.env.SMTP_USER || '').trim();
+  const pass = (overrideSettings?.smtpPass || dbSettings?.smtpPass || process.env.SMTP_PASS || '').trim();
 
   if (!host || !user || !pass) {
+    console.warn('[Email] ⚠️ getTransporter missing configuration:', {
+      hasHost: Boolean(host),
+      hasUser: Boolean(user),
+      hasPass: Boolean(pass),
+      port
+    });
     return null;
   }
 
@@ -239,7 +245,8 @@ function credentialCard(params: {
  */
 export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password }: WelcomeEmailParams): Promise<boolean> {
   const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
-  const emailFrom = dbSettings?.emailFrom || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `FACES 2026 INVICTUS <${process.env.SMTP_USER}>` : 'FACES 2026 INVICTUS <noreply@faces2026.com>');
+  const smtpUser = dbSettings?.smtpUser || process.env.SMTP_USER || 'register@facesinvictus.online';
+  const emailFrom = `FACES 2026 INVICTUS <${smtpUser}>`;
   const subject = `Welcome to FACES 2026 INVICTUS – Your Login Credentials (${rollNo})`;
 
   const html = emailShell(`
@@ -412,17 +419,12 @@ async function sendMail(opts: { from?: string; to: string; subject: string; html
   const transporter = await getTransporter();
 
   if (!transporter) {
-    console.log(`[Email] SMTP not configured — skipping email to ${opts.to} | subject: ${opts.subject}`);
+    console.warn(`[Email] ⚠️ SMTP not configured — skipping email to ${opts.to} | subject: ${opts.subject}`);
     return false;
   }
 
-  const smtpUser = dbSettings?.smtpUser || process.env.SMTP_USER || '';
-  const defaultFrom = smtpUser ? `FACES 2026 INVICTUS <${smtpUser}>` : 'FACES 2026 INVICTUS <register@facesinvictus.online>';
-
-  let from = opts.from || dbSettings?.emailFrom || process.env.EMAIL_FROM || defaultFrom;
-  if (smtpUser && !from.toLowerCase().includes(smtpUser.toLowerCase())) {
-    from = `FACES 2026 INVICTUS <${smtpUser}>`;
-  }
+  const smtpUser = dbSettings?.smtpUser || process.env.SMTP_USER || 'register@facesinvictus.online';
+  let from = `FACES 2026 INVICTUS <${smtpUser}>`;
 
   try {
     const info = await transporter.sendMail({
@@ -432,10 +434,10 @@ async function sendMail(opts: { from?: string; to: string; subject: string; html
       text:    opts.text,
       html:    opts.html,
     });
-    console.log(`[Email] ✓ Sent "${opts.subject}" → ${opts.to} | MessageId: ${info?.messageId || 'N/A'}`);
+    console.log(`[Email] ✓ Delivered "${opts.subject}" → ${opts.to} | MessageId: ${info?.messageId || 'N/A'}`);
     return true;
   } catch (error: any) {
-    console.error(`[Email] ✗ Failed to send "${opts.subject}" → ${opts.to}:`, error?.message || error);
+    console.error(`[Email] ✗ Delivery Error for "${opts.subject}" → ${opts.to}:`, error?.message || error);
     return false;
   }
 }

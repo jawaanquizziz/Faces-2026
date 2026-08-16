@@ -33,7 +33,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const emailFrom = process.env.EMAIL_FROM || 'FACES 2026 Festival <noreply@faces2026.com>';
+    const smtpUser = process.env.SMTP_USER || 'register@facesinvictus.online';
+    const emailFrom = `FACES 2026 INVICTUS <${smtpUser}>`;
 
     await transporter.sendMail({
       from:    emailFrom,
