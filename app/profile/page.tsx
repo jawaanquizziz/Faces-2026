@@ -240,26 +240,8 @@ export default function ProfilePage() {
           color: "#E99C05"
         },
         modal: {
-          ondismiss: async function () {
-            try {
-              const res = await fetch('/api/events/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  eventId: eventItem.id,
-                  email: session?.email,
-                  mode: 'unregister'
-                })
-              });
-              if (res.ok) {
-                const updated = await res.json();
-                setSession(updated);
-                sessionStorage.setItem('faces_session', JSON.stringify(updated));
-                alert('Payment cancelled / closed. Your registration for this event has been cancelled.');
-              }
-            } catch (err: any) {
-              console.error('Failed to auto-unregister on payment close:', err);
-            }
+          ondismiss: function () {
+            console.log('Payment checkout closed by user. Registration remains active on account page.');
           }
         },
         handler: async function (response: any) {
