@@ -14,9 +14,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const code    = (searchParams.get('code')    || '').trim();
     const eventId = (searchParams.get('eventId') || '').trim();
+    const rollNo  = (searchParams.get('rollNo')  || '').trim();
 
-    if (!code || code.length !== 5) {
-      return NextResponse.json({ error: 'A valid 5-digit team code is required.' }, { status: 400 });
+    if (!code && !rollNo) {
+      return NextResponse.json({ error: 'Team code or roll number is required.' }, { status: 400 });
     }
     if (!eventId) {
       return NextResponse.json({ error: 'Event ID is required.' }, { status: 400 });
@@ -35,34 +36,62 @@ export async function GET(request: Request) {
 
     const maxSize = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
 
-    // Prefer the explicit teams table row
-    let team        = teams.find((t: any) => t.teamCode === code && t.eventId === eventId);
-    let teamName    = team?.teamName;
-    let membersCount = team?.members.length || 0;
+    // Prefer explicit teams table row
+    let team = teams.find((t: any) => 
+      t.eventId === eventId && (
+        (code && t.teamCode === code) ||
+        (rollNo && (
+          t.leaderEmail?.toLowerCase() === rollNo.toLowerCase() ||
+          t.members?.some((m: any) => (m.rollNo || '').toUpperCase() === rollNo.toUpperCase() || (m.email || '').toLowerCase() === rollNo.toLowerCase()) ||
+          t.substitutes?.some((s: any) => (s.rollNo || '').toUpperCase() === rollNo.toUpperCase() || (s.email || '').toLowerCase() === rollNo.toLowerCase())
+        ))
+      )
+    );
 
+    let teamCode = team?.teamCode || code;
+    let teamName = team?.teamName;
     let membersList = team?.members || [];
     let substitutesList = team?.substitutes || [];
 
+    // Fallback to searching user profiles if not found in teams table
     if (!team) {
-      const leader = users.find(
-        (u) => u.registrationDetails?.[eventId]?.teamCode === code
+      const targetUser = users.find(
+        (u) => 
+          (code && u.registrationDetails?.[eventId]?.teamCode === code) ||
+          (rollNo && (u.rollNo?.toUpperCase() === rollNo.toUpperCase() || u.email?.toLowerCase() === rollNo.toLowerCase()))
       );
-      if (leader) {
-        teamName = leader.registrationDetails?.[eventId]?.teamName || `Team-${code}`;
-        const teammates = (leader.registrationDetails?.[eventId]?.teammates as any[]) || [];
-        const subs = (leader.registrationDetails?.[eventId]?.substitutes as any[]) || [];
-        membersList = [{ name: leader.fullName, rollNo: leader.rollNo, email: leader.email }, ...teammates];
-        substitutesList = subs;
-        membersCount = membersList.length;
+
+      if (targetUser) {
+        const detail = targetUser.registrationDetails?.[eventId];
+        teamCode = detail?.teamCode || code;
+        teamName = detail?.teamName || (teamCode ? `Team-${teamCode}` : undefined);
+        const teammates = (detail?.teammates as any[]) || [];
+        const subs = (detail?.substitutes as any[]) || [];
+
+        const leaderUser = (detail as any)?.isLeader !== false
+          ? targetUser
+          : users.find(u => u.registrationDetails?.[eventId]?.teamCode === teamCode && (u.registrationDetails?.[eventId] as any)?.isLeader !== false);
+
+        if (leaderUser) {
+          const leaderTeammates = (leaderUser.registrationDetails?.[eventId]?.teammates as any[]) || [];
+          const leaderSubs = (leaderUser.registrationDetails?.[eventId]?.substitutes as any[]) || [];
+          membersList = [{ name: leaderUser.fullName, rollNo: leaderUser.rollNo, email: leaderUser.email }, ...leaderTeammates];
+          substitutesList = leaderSubs;
+        } else {
+          membersList = [{ name: targetUser.fullName, rollNo: targetUser.rollNo, email: targetUser.email }, ...teammates];
+          substitutesList = subs;
+        }
       }
     }
 
     if (!teamName) {
-      return NextResponse.json({ error: 'No active team found for this code and event.' }, { status: 404 });
+      return NextResponse.json({ error: 'No active team found for this code/student and event.' }, { status: 404 });
     }
 
+    const membersCount = membersList.length;
+
     return NextResponse.json({
-      teamCode: code,
+      teamCode,
       teamName,
       eventId,
       membersCount,

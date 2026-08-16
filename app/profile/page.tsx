@@ -302,16 +302,18 @@ export default function ProfilePage() {
         if (activeSession?.registeredEvents && activeSession.registeredEvents.length > 0) {
           activeSession.registeredEvents.forEach(eventId => {
             const teamCode = activeSession.registrationDetails?.[eventId]?.teamCode;
-            if (teamCode) {
-              fetch(`/api/teams/lookup?code=${teamCode}&eventId=${eventId}`)
-                .then(res => res.ok ? res.json() : null)
-                .then(data => {
-                  if (data && !data.error) {
-                    setTeamsInfo(prev => ({ ...prev, [eventId]: data }));
-                  }
-                })
-                .catch(() => {});
-            }
+            const lookupUrl = teamCode
+              ? `/api/teams/lookup?code=${teamCode}&eventId=${eventId}`
+              : `/api/teams/lookup?rollNo=${encodeURIComponent(activeSession.rollNo)}&eventId=${eventId}`;
+
+            fetch(lookupUrl)
+              .then(res => res.ok ? res.json() : null)
+              .then(data => {
+                if (data && !data.error) {
+                  setTeamsInfo(prev => ({ ...prev, [eventId]: data }));
+                }
+              })
+              .catch(() => {});
           });
         }
 
@@ -856,9 +858,25 @@ export default function ProfilePage() {
                                         </span>
                                       </div>
                                     </div>
-                                    <div className="text-center p-2">
-                                      <span className="text-zinc-600 text-[10px] uppercase font-mono animate-pulse">Loading Roster Data...</span>
-                                    </div>
+                                    {Array.isArray(detail?.teammates) && detail.teammates.length > 0 && (
+                                      detail.teammates.map((tm: any, idx: number) => (
+                                        <div key={`tm-fallback-${idx}`} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                          <div className="flex items-center gap-1.5 truncate">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+                                            <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                              {tm.name || tm.fullName || tm.email || `Teammate ${idx + 1}`}
+                                            </span>
+                                          </div>
+                                          <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-500">
+                                            <span>{tm.rollNo || 'N/A'}</span>
+                                            <span>•</span>
+                                            <span className="font-black uppercase tracking-wider text-emerald-500">
+                                              Player
+                                            </span>
+                                          </div>
+                                        </div>
+                                      ))
+                                    )}
                                   </>
                                 )}
                               </div>
