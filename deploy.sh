@@ -1,13 +1,13 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # ===========================================================================
-#  FACES 2026 — Production Deploy Script
+#  FACES 2026 â€” Production Deploy Script
 #  Run this on your VPS:  bash deploy.sh
 #  Prerequisites: git, docker, docker compose v2
 # ===========================================================================
 
 set -euo pipefail
 
-# ─── Colours ────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Colours â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
 
@@ -16,7 +16,7 @@ success() { echo -e "${GREEN}[OK]${RESET}    $*"; }
 warn()    { echo -e "${YELLOW}[WARN]${RESET}  $*"; }
 error()   { echo -e "${RED}[ERROR]${RESET} $*" >&2; exit 1; }
 
-# ─── Config ─────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 APP_DIR="${APP_DIR:-$(pwd)}"          # override with: APP_DIR=/opt/faces2026 bash deploy.sh
 GIT_BRANCH="${GIT_BRANCH:-main}"
 COMPOSE_FILE="$APP_DIR/docker-compose.yml"
@@ -29,10 +29,10 @@ ADMIN_BRANCH="${ADMIN_BRANCH:-ADMIN}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@faces2026.com}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"   # will prompt if empty
 
-# ─── Step 0 — Sanity checks ─────────────────────────────────────────────────
-echo -e "\n${BOLD}╔══════════════════════════════════════════════╗${RESET}"
-echo -e "${BOLD}║      FACES 2026 — Production Deploy          ║${RESET}"
-echo -e "${BOLD}╚══════════════════════════════════════════════╝${RESET}\n"
+# â”€â”€â”€ Step 0 â€” Sanity checks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+echo -e "\n${BOLD}â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—${RESET}"
+echo -e "${BOLD}â•‘      FACES 2026 â€” Production Deploy          â•‘${RESET}"
+echo -e "${BOLD}â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•${RESET}\n"
 
 command -v git        >/dev/null 2>&1 || error "git is not installed."
 command -v docker     >/dev/null 2>&1 || error "docker is not installed."
@@ -40,7 +40,7 @@ docker compose version >/dev/null 2>&1 || error "docker compose v2 plugin is not
 
 [[ -f "$COMPOSE_FILE" ]] || error "docker-compose.yml not found at $APP_DIR"
 
-# ─── Step 1 — Pull latest code ──────────────────────────────────────────────
+# â”€â”€â”€ Step 1 â€” Pull latest code â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Pulling latest code from branch '$GIT_BRANCH'..."
 cd "$APP_DIR"
 git fetch --all
@@ -48,14 +48,14 @@ git checkout "$GIT_BRANCH"
 git pull origin "$GIT_BRANCH"
 success "Code updated."
 
-# ─── Step 2 — Validate .env ─────────────────────────────────────────────────
+# â”€â”€â”€ Step 2 â€” Validate .env â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Checking .env file..."
 if [[ ! -f "$ENV_FILE" ]]; then
   if [[ -f "$APP_DIR/.env.example" ]]; then
-    warn ".env not found — copying from .env.example. Fill in the values before continuing!"
+    warn ".env not found â€” copying from .env.example. Fill in the values before continuing!"
     cp "$APP_DIR/.env.example" "$ENV_FILE"
     echo ""
-    echo -e "${YELLOW}▶  Please edit $ENV_FILE and fill in all required values, then re-run this script.${RESET}"
+    echo -e "${YELLOW}â–¶  Please edit $ENV_FILE and fill in all required values, then re-run this script.${RESET}"
     exit 1
   else
     error ".env file is missing and no .env.example found. Create $ENV_FILE first."
@@ -69,10 +69,10 @@ source "$ENV_FILE"
 set +a
 
 [[ -z "${POSTGRES_PASSWORD:-}" ]]          && error "POSTGRES_PASSWORD is not set in .env"
-[[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ]]   && warn  "NEXT_PUBLIC_SUPABASE_URL is not set — Supabase integration will be disabled."
+[[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ]]   && warn  "NEXT_PUBLIC_SUPABASE_URL is not set â€” Supabase integration will be disabled."
 success ".env validated."
 
-# ─── Step 3 — Admin password prompt ─────────────────────────────────────────
+# â”€â”€â”€ Step 3 â€” Admin password prompt â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 if [[ -t 0 ]] || [[ -z "$ADMIN_PASSWORD" ]]; then
   echo ""
   echo -e "${BOLD}Admin Account Setup${RESET}"
@@ -105,14 +105,14 @@ if [[ -t 0 ]] || [[ -z "$ADMIN_PASSWORD" ]]; then
   done
 fi
 
-# ─── Step 4 — Build & start containers ──────────────────────────────────────
+# â”€â”€â”€ Step 4 â€” Build & start containers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Building and starting Docker containers..."
 docker compose -f "$COMPOSE_FILE" pull --ignore-buildable 2>/dev/null || true
 docker compose -f "$COMPOSE_FILE" build --no-cache
 docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
 success "Containers started."
 
-# ─── Step 5 — Wait for Postgres to be healthy ───────────────────────────────
+# â”€â”€â”€ Step 5 â€” Wait for Postgres to be healthy â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Waiting for Postgres to become healthy..."
 MAX_WAIT=60
 ELAPSED=0
@@ -126,7 +126,7 @@ done
 echo ""
 success "Postgres is healthy."
 
-# ─── Step 6 — Run database schema migrations ────────────────────────────────
+# â”€â”€â”€ Step 6 â€” Run database schema migrations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Applying database schema..."
 SCHEMA_FILE="$APP_DIR/supabase/schema.sql"
 if [[ -f "$SCHEMA_FILE" ]]; then
@@ -134,7 +134,7 @@ if [[ -f "$SCHEMA_FILE" ]]; then
     psql -U postgres -d postgres -f /dev/stdin < "$SCHEMA_FILE"
   success "Schema applied."
 else
-  warn "supabase/schema.sql not found — skipping schema migration."
+  warn "supabase/schema.sql not found â€” skipping schema migration."
 fi
 
 # Run any additional migration files in supabase/migrations/
@@ -144,7 +144,7 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
   if [[ -n "$MIGRATION_FILES" ]]; then
     info "Applying migration files..."
     while IFS= read -r mig; do
-      info "  → $(basename "$mig")"
+      info "  â†’ $(basename "$mig")"
       docker compose -f "$COMPOSE_FILE" exec -T postgres \
         psql -U postgres -d postgres -f /dev/stdin < "$mig"
     done <<< "$MIGRATION_FILES"
@@ -152,7 +152,7 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
   fi
 fi
 
-# ─── Step 7 — Seed / update admin user in Postgres ─────────────────────────
+# â”€â”€â”€ Step 7 â€” Seed / update admin user in Postgres â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 if [[ -n "$ADMIN_PASSWORD" ]]; then
   info "Updating admin credentials in Postgres..."
   ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
@@ -176,23 +176,23 @@ SQLEOF
   success "Admin password updated in Postgres."
 fi
 
-# ─── Step 8 — Wait for app to become ready ──────────────────────────────────
+# â”€â”€â”€ Step 8 â€” Wait for app to become ready â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 info "Waiting for app container to become ready (port 3000)..."
 ELAPSED=0
 until docker compose -f "$COMPOSE_FILE" exec -T app \
       wget -qO- http://localhost:3000/api/health >/dev/null 2>&1; do
   sleep 3
   ELAPSED=$((ELAPSED + 3))
-  [[ $ELAPSED -ge 90 ]] && { warn "App did not respond within 90s — check logs: docker compose logs app"; break; }
+  [[ $ELAPSED -ge 90 ]] && { warn "App did not respond within 90s â€” check logs: docker compose logs app"; break; }
   echo -n "."
 done
 echo ""
 
-# ─── Step 9 — Show summary ─────────────────────────────────────────────────
+# â”€â”€â”€ Step 9 â€” Show summary â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo -e "${GREEN}${BOLD}╔══════════════════════════════════════════════════╗${RESET}"
-echo -e "${GREEN}${BOLD}║        🎉  Deployment Complete!                  ║${RESET}"
-echo -e "${GREEN}${BOLD}╚══════════════════════════════════════════════════╝${RESET}"
+echo -e "${GREEN}${BOLD}â•”â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•—${RESET}"
+echo -e "${GREEN}${BOLD}â•‘        ðŸŽ‰  Deployment Complete!                  â•‘${RESET}"
+echo -e "${GREEN}${BOLD}â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•${RESET}"
 echo ""
 echo -e "  ${BOLD}App URL       :${RESET} http://$(hostname -I | awk '{print $1}')"
 echo -e "  ${BOLD}Admin Email   :${RESET} ${CYAN}$ADMIN_EMAIL${RESET}"
@@ -210,5 +210,5 @@ echo -e "    docker compose logs -f nginx      # Nginx logs"
 echo -e "    docker compose ps                 # Container status"
 echo -e "    docker compose down               # Stop everything"
 echo ""
-echo -e "${YELLOW}  ⚠  Remember to set up SSL certificates in nginx/certs/ if not already done.${RESET}"
+echo -e "${YELLOW}  âš   Remember to set up SSL certificates in nginx/certs/ if not already done.${RESET}"
 echo ""
