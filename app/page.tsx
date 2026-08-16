@@ -130,7 +130,7 @@ export default function HomePage() {
     }
     const isRegistered = (session?.registeredEvents || []).includes(event.id);
     const isFull = event.registeredCount >= event.maxParticipants;
-    if (isFull && !isRegistered) {
+    if (isFull && !isRegistered && event.type === 'solo') {
       setFullOverlayEventId(event.id);
       return;
     }

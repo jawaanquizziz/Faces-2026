@@ -168,7 +168,8 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         setBranch(user.branch || '');
         setPhoneNo(sanitizePhone(user.phoneNo || ''));
         setTeamName(event.category === 'sports' ? (user.branch || '') : '');
-        setRegistrationMode('create_team');
+        const isEventFull = event.registeredCount >= (event.maxParticipants || 30);
+        setRegistrationMode(isEventFull && event.type !== 'solo' ? 'join_team' : 'create_team');
         setTeamCodeToJoin('');
         setJoinTeamInfo(null);
         setTeamCodeLookupAttempted(false);
@@ -614,15 +615,18 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                 <div className="flex bg-zinc-950/60 border border-zinc-900 p-1 rounded-2xl mb-6 text-sm font-semibold relative z-10">
                   <button
                     type="button"
+                    disabled={event.registeredCount >= (event.maxParticipants || 30)}
                     onClick={() => setRegistrationMode('create_team')}
                     className={`flex-1 py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
                       registrationMode === 'create_team'
                         ? 'bg-brand-gold text-black shadow-[0_0_15px_rgba(233,156,5,0.25)] scale-[1.01] font-bold'
+                        : event.registeredCount >= (event.maxParticipants || 30)
+                        ? 'text-zinc-600 cursor-not-allowed opacity-50'
                         : 'text-zinc-400 hover:text-zinc-200'
                     }`}
                   >
                     <SparklesIcon className="w-4 h-4" />
-                    <span>Create a Team</span>
+                    <span>{event.registeredCount >= (event.maxParticipants || 30) ? '🔒 Create Team (Full)' : 'Create a Team'}</span>
                   </button>
 
                   <button
