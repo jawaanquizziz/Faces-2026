@@ -90,7 +90,19 @@ export async function getTransporter(overrideSettings?: {
       rejectUnauthorized: false,
       servername: host,
     },
-  });
+    lookup: (hostname: string, options: any, callback: any) => {
+      dns.resolve4(hostname, (err, addresses) => {
+        if (!err && addresses && addresses.length > 0) {
+          return callback(null, addresses[0], 4);
+        }
+        if (hostname.includes('hostinger')) {
+          console.warn('[Email] ⚠️ DNS lookup failed for hostinger, using fallback IP 172.65.255.143');
+          return callback(null, '172.65.255.143', 4);
+        }
+        dns.lookup(hostname, options, callback);
+      });
+    },
+  } as any);
 }
 
 export async function isMailerConfigured(): Promise<boolean> {
