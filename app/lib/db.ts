@@ -134,7 +134,14 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
   if (Array.isArray(cached)) return cached;
 
   const { rows } = await query<any>(
-    'SELECT * FROM public.events ORDER BY category ASC, day ASC'
+    `SELECT e.*, COALESCE(er.count, 0)::int AS live_registered_count
+     FROM public.events e
+     LEFT JOIN (
+       SELECT event_id, COUNT(*)::int AS count
+       FROM public.event_registrations
+       GROUP BY event_id
+     ) er ON e.id = er.event_id
+     ORDER BY e.category ASC, e.day ASC`
   );
 
   const events: EventItem[] = rows.map((row: any) => ({
@@ -148,7 +155,7 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
     venue: row.venue,
     coordinators: row.coordinators || [],
     maxParticipants: row.max_participants,
-    registeredCount: row.registered_count,
+    registeredCount: row.live_registered_count ?? row.registered_count ?? 0,
     description: row.description,
     rules: row.rules || [],
     price: Number(row.price || 0),
@@ -161,7 +168,7 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
     timeSlots: row.time_slots ? (typeof row.time_slots === 'string' ? JSON.parse(row.time_slots) : row.time_slots) : undefined,
   }));
 
-  await setCache(cacheKey, events, 300);
+  await setCache(cacheKey, events, 60);
   return events;
 }
 
