@@ -113,11 +113,31 @@ export default function ProfilePage() {
   const [editingTeamData, setEditingTeamData] = useState<any>(null);
   const [editNewTeamName, setEditNewTeamName] = useState('');
   const [addMemberRoll, setAddMemberRoll] = useState('');
+  const [addMemberSuggestions, setAddMemberSuggestions] = useState<any[]>([]);
   const [addMemberType, setAddMemberType] = useState<'main' | 'sub'>('main');
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
 
   const [teamsInfo, setTeamsInfo] = useState<Record<string, any>>({});
+
+  const handleMemberRollSearch = async (val: string) => {
+    setAddMemberRoll(val);
+    if (!val.trim() || val.length < 2) {
+      setAddMemberSuggestions([]);
+      return;
+    }
+    try {
+      const isSports = editingTeamData?.event?.category === 'sports';
+      const branchParam = (isSports && session?.branch) ? `&branch=${encodeURIComponent(session.branch.trim())}` : '';
+      const res = await fetch(`/api/students?q=${encodeURIComponent(val.trim())}${branchParam}`);
+      if (res.ok) {
+        const data = await res.json();
+        setAddMemberSuggestions(Array.isArray(data) ? data.slice(0, 5) : []);
+      }
+    } catch {
+      setAddMemberSuggestions([]);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/settings/payment')
@@ -619,12 +639,13 @@ export default function ProfilePage() {
                   const detail = session.registrationDetails?.[event.id];
                   const teamCode = detail?.teamCode;
                   const reqTeamSize = event.type === 'solo' ? 1 : event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
-                  const isPaid = detail?.paymentStatus === 'paid';
-                  const joinedCount = detail?.teammates ? detail.teammates.length + 1 : 1;
-                  const posterUrl = getEventPoster(event.title, event.category, event.description);
                   
                   const teamData = teamsInfo[event.id];
                   const leader = teamData?.members?.length > 0 ? teamData.members[0] : null;
+
+                  const isPaid = teamData ? (teamData.paymentStatus === 'paid') : (detail?.paymentStatus === 'paid');
+                  const joinedCount = detail?.teammates ? detail.teammates.length + 1 : 1;
+                  const posterUrl = getEventPoster(event.title, event.category, event.description);
                   
                   // Let's accurately determine if the currentUser is the logical leader
                   const isLeader = teamData 
@@ -752,12 +773,12 @@ export default function ProfilePage() {
                             </div>
                             <div className="flex flex-col gap-0.5 border-t border-zinc-900/60 pt-1.5 mt-1">
                               <span className="text-zinc-500 uppercase text-[8px] font-semibold">Intake</span>
-                              <span className="text-emerald-400 font-bold uppercase font-mono">1/1 Registered</span>
+                              <span className="text-emerald-400 font-bold uppercase font-mono">{currentMainCount}/{maxTeamCapacity} Registered</span>
                             </div>
                             <div className="flex flex-col gap-0.5 border-t border-zinc-900/60 pt-1.5 mt-1">
                               <span className="text-zinc-500 uppercase text-[8px] font-semibold">Reg Status</span>
-                              <span className={`font-bold uppercase ${detail?.status === 'confirmed' ? 'text-emerald-400' : 'text-amber-400'}`}>
-                                {detail?.status === 'confirmed' ? 'Confirmed' : 'Pending'}
+                              <span className={`font-bold uppercase ${isPaid || (preRegistrationOnly && isMainFull) ? 'text-emerald-400' : 'text-amber-400'}`}>
+                                {isPaid ? 'Confirmed' : (preRegistrationOnly && isMainFull ? 'Confirmed' : 'Pending')}
                               </span>
                             </div>
                             <div className="flex flex-col gap-0.5 border-t border-zinc-900/60 pt-1.5 mt-1">
@@ -816,7 +837,7 @@ export default function ProfilePage() {
                                         </div>
                                       );
                                     })}
-                                    {(teamData.substitutes || []).map((sub: any, idx: number) => (
+                                    {event.type !== 'duo' && (teamData.substitutes || []).map((sub: any, idx: number) => (
                                       <div key={`s-${idx}`} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-blue-950/20 px-3 py-2 rounded-xl border border-blue-900/30">
                                         <div className="flex items-center gap-1.5 truncate">
                                           <div className="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_5px_rgba(96,165,250,0.5)]"></div>
@@ -1465,24 +1486,53 @@ export default function ProfilePage() {
             {/* Section 2: Add Player */}
             <div className="space-y-3 bg-[#141724] border border-zinc-800/80 p-4 rounded-2xl">
               <h4 className="text-xs font-black uppercase text-amber-400 font-outfit">
-                ➕ Add Player to Roster
+                ➕ Add Player to Team
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input
-                  type="text"
-                  value={addMemberRoll}
-                  onChange={(e) => setAddMemberRoll(e.target.value)}
-                  placeholder="Student Roll No (e.g. 21B91A0501)"
-                  className="sm:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none uppercase font-mono"
-                />
-                <select
-                  value={addMemberType}
-                  onChange={(e) => setAddMemberType(e.target.value as any)}
-                  className="bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-xs text-white focus:border-amber-400 focus:outline-none font-mono"
-                >
-                  <option value="main">Main Player</option>
-                  <option value="sub">Substitute</option>
-                </select>
+                <div className="relative sm:col-span-2">
+                  <input
+                    type="text"
+                    value={addMemberRoll}
+                    onChange={(e) => handleMemberRollSearch(e.target.value)}
+                    placeholder="Search Student Name or Roll No..."
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none uppercase font-mono"
+                  />
+                  {addMemberSuggestions.length > 0 && (
+                    <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-[#141724] border border-amber-500/40 rounded-xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto font-mono text-xs">
+                      {addMemberSuggestions.map((stu, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            setAddMemberRoll(stu.rollNo);
+                            setAddMemberSuggestions([]);
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-amber-500/20 text-white flex justify-between items-center border-b border-zinc-800/60 last:border-none cursor-pointer transition-colors"
+                        >
+                          <div>
+                            <div className="font-bold text-amber-300">{stu.fullName}</div>
+                            <div className="text-[10px] text-zinc-400">{stu.rollNo} • <span className="uppercase text-brand-gold">{stu.branch}</span></div>
+                          </div>
+                          <span className="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded uppercase font-bold">Select</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {editingTeamData?.event?.type !== 'duo' ? (
+                  <select
+                    value={addMemberType}
+                    onChange={(e) => setAddMemberType(e.target.value as any)}
+                    className="bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-xs text-white focus:border-amber-400 focus:outline-none font-mono"
+                  >
+                    <option value="main">Main Player</option>
+                    <option value="sub">Substitute</option>
+                  </select>
+                ) : (
+                  <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-3 py-2 text-[10px] font-mono text-zinc-400 flex items-center justify-center font-bold uppercase">
+                    Main Player (Duo)
+                  </div>
+                )}
               </div>
               <button
                 type="button"
@@ -1491,6 +1541,7 @@ export default function ProfilePage() {
                   setEditSubmitting(true);
                   setEditError(null);
                   try {
+                    const isDuo = editingTeamData?.event?.type === 'duo';
                     const res = await fetch('/api/teams/edit', {
                       method: 'POST',
                       credentials: 'include',
@@ -1500,12 +1551,13 @@ export default function ProfilePage() {
                         eventId: editingTeamData.event.id,
                         action: 'add',
                         player: { rollNo: addMemberRoll.trim() },
-                        isSubstitute: addMemberType === 'sub'
+                        isSubstitute: isDuo ? false : addMemberType === 'sub'
                       })
                     });
                     const data = await res.json();
                     if (!res.ok) throw new Error(data.error || 'Failed to add player.');
                     setAddMemberRoll('');
+                    setAddMemberSuggestions([]);
                     alert(data.message || 'Player added! They can now see the team on their account.');
                     window.location.reload();
                   } catch (err: any) {
@@ -1581,7 +1633,7 @@ export default function ProfilePage() {
               ))}
 
               {/* Substitutes */}
-              {(editingTeamData.substitutes || []).map((sub: any, idx: number) => (
+              {editingTeamData?.event?.type !== 'duo' && (editingTeamData.substitutes || []).map((sub: any, idx: number) => (
                 <div key={`sub-${idx}`} className="flex items-center justify-between p-3 bg-blue-950/30 border border-blue-500/30 rounded-xl text-xs">
                   <div>
                     <div className="font-bold text-blue-200">{sub.name || sub.fullName || sub.email}</div>

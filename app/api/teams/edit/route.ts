@@ -178,14 +178,18 @@ export async function POST(req: Request) {
         }
       }
 
+      const isDuoOrSolo = event.type === 'duo' || event.type === 'solo';
       const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
-      const maxSubsCapacity = event.maxSubstitutes || 2;
+      const maxSubsCapacity = isDuoOrSolo ? 0 : (event.maxSubstitutes || 2);
 
       // Check current members and subs
       const currentMembersCount = targetTeam ? targetTeam.members.length : ((leaderUser?.registrationDetails?.[eventId]?.teammates?.length || 0) + 1);
       const currentSubsCount = targetTeam ? (targetTeam.substitutes?.length || 0) : (leaderUser?.registrationDetails?.[eventId]?.substitutes?.length || 0);
 
       if (isSubstitute) {
+        if (isDuoOrSolo || maxSubsCapacity === 0) {
+          return NextResponse.json({ error: `Substitutes are not allowed for ${event.type === 'duo' ? 'Duo' : 'Solo'} events.` }, { status: 400 });
+        }
         if (maxSubsCapacity && currentSubsCount >= maxSubsCapacity) {
           return NextResponse.json({ error: `Substitute bench is full! Maximum ${maxSubsCapacity} substitutes allowed.` }, { status: 400 });
         }
@@ -216,6 +220,10 @@ export async function POST(req: Request) {
         await addPlayerToTeamInDb(teamCode, playerEntry, !!isSubstitute);
       }
 
+      // Inherit leader/team payment status for newly added user
+      const leaderPayStatus = targetTeam?.paymentStatus || leaderUser?.registrationDetails?.[eventId]?.paymentStatus || 'unpaid';
+      const isLeaderPaid = leaderPayStatus === 'paid';
+
       // Update newly added user's registration details
       if (!registeredUser.registeredEvents) registeredUser.registeredEvents = [];
       if (!registeredUser.registeredEvents.includes(eventId)) {
@@ -227,8 +235,8 @@ export async function POST(req: Request) {
         phoneNo: registeredUser.phoneNo || '',
         teamName: currentTeamName,
         teamCode: teamCode,
-        status: 'confirmed',
-        paymentStatus: 'paid',
+        status: isLeaderPaid ? 'confirmed' : 'pending_acceptance',
+        paymentStatus: isLeaderPaid ? 'paid' : 'unpaid',
         teammates: []
       };
       (registeredUser.registrationDetails[eventId] as any).isLeader = false;

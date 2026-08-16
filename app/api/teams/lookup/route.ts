@@ -53,6 +53,8 @@ export async function GET(request: Request) {
     let membersList = team?.members || [];
     let substitutesList = team?.substitutes || [];
 
+    let leaderUser: any = null;
+
     // Fallback to searching user profiles if not found in teams table
     if (!team) {
       const targetUser = users.find(
@@ -68,7 +70,7 @@ export async function GET(request: Request) {
         const teammates = (detail?.teammates as any[]) || [];
         const subs = (detail?.substitutes as any[]) || [];
 
-        const leaderUser = (detail as any)?.isLeader !== false
+        leaderUser = (detail as any)?.isLeader !== false
           ? targetUser
           : users.find(u => u.registrationDetails?.[eventId]?.teamCode === teamCode && (u.registrationDetails?.[eventId] as any)?.isLeader !== false);
 
@@ -89,6 +91,7 @@ export async function GET(request: Request) {
     }
 
     const membersCount = membersList.length;
+    const teamPaymentStatus = team?.paymentStatus || leaderUser?.registrationDetails?.[eventId]?.paymentStatus || 'unpaid';
 
     return NextResponse.json({
       teamCode,
@@ -97,6 +100,7 @@ export async function GET(request: Request) {
       membersCount,
       maxSize,
       isFull: membersCount >= maxSize,
+      paymentStatus: teamPaymentStatus,
       members: membersList,
       substitutes: substitutesList,
     });
