@@ -1,0 +1,240 @@
+import { NextResponse } from 'next/server';
+import { 
+  addPlayerToTeamInDb, 
+  removePlayerFromTeamInDb, 
+  getEventsFromDb, 
+  getUsersFromDb, 
+  getTeamsFromDb, 
+  saveUserToDb,
+  saveTeamToDb
+} from '../../../lib/db';
+import { verifyUserAuth } from '../../../lib/auth';
+
+export async function POST(req: Request) {
+  try {
+    let authUser: { rollNo: string; email: string };
+    try {
+      authUser = verifyUserAuth(req);
+    } catch {
+      return NextResponse.json({ error: 'Unauthorized: Please log in as team leader.' }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { teamCode, eventId, action, player, isSubstitute, newTeamName } = body;
+
+    if (!teamCode || !eventId) {
+      return NextResponse.json({ error: 'Team code and Event ID are required.' }, { status: 400 });
+    }
+
+    const [teams, events, users] = await Promise.all([
+      getTeamsFromDb(),
+      getEventsFromDb(),
+      getUsersFromDb()
+    ]);
+
+    const event = events.find((e: any) => e.id === eventId);
+    if (!event) {
+      return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
+    }
+
+    // Find the team by code and eventId
+    let targetTeam = teams.find((t: any) => t.teamCode === teamCode && t.eventId === eventId);
+    
+    // Find team leader user
+    let leaderUser = users.find((u: any) => 
+      u.registrationDetails?.[eventId]?.teamCode === teamCode && 
+      u.registrationDetails?.[eventId]?.isLeader === true
+    );
+
+    if (!leaderUser && targetTeam) {
+      leaderUser = users.find((u: any) => u.email.toLowerCase() === targetTeam.leaderEmail.toLowerCase());
+    }
+
+    if (!targetTeam && !leaderUser) {
+      return NextResponse.json({ error: 'Team not found.' }, { status: 404 });
+    }
+
+    const leaderEmail = targetTeam?.leaderEmail || leaderUser?.email || '';
+    const leaderRoll = leaderUser?.rollNo || '';
+
+    // Security Check: ONLY the team leader can edit the team!
+    const isLeader = authUser.email.toLowerCase() === leaderEmail.toLowerCase() ||
+                     authUser.rollNo.toUpperCase() === leaderRoll.toUpperCase();
+
+    if (!isLeader) {
+      return NextResponse.json({ error: 'Forbidden: Only the team leader is permitted to edit team roster details.' }, { status: 403 });
+    }
+
+    // 1. Action: Rename Team
+    if (action === 'rename') {
+      if (!newTeamName || !newTeamName.trim()) {
+        return NextResponse.json({ error: 'New team name is required.' }, { status: 400 });
+      }
+      const cleanName = newTeamName.trim();
+      
+      if (targetTeam) {
+        targetTeam.teamName = cleanName;
+        await saveTeamToDb(targetTeam);
+      }
+
+      // Update team name in leader's details
+      if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
+        leaderUser.registrationDetails[eventId].teamName = cleanName;
+        await saveUserToDb(leaderUser);
+      }
+
+      // Sync to all members in DB
+      for (const u of users) {
+        if (u.registrationDetails && u.registrationDetails[eventId]?.teamCode === teamCode) {
+          u.registrationDetails[eventId]!.teamName = cleanName;
+          await saveUserToDb(u);
+        }
+      }
+
+      return NextResponse.json({ success: true, message: 'Team name updated successfully.' });
+    }
+
+    // 2. Action: Remove player or sub
+    if (action === 'remove') {
+      if (!player?.rollNo) {
+        return NextResponse.json({ error: 'Player roll number is required to remove player.' }, { status: 400 });
+      }
+
+      const cleanRoll = player.rollNo.trim().toUpperCase();
+
+      // Prevent leader from removing themselves
+      if (cleanRoll === leaderRoll.toUpperCase()) {
+        return NextResponse.json({ error: 'Team leader cannot be removed from the team.' }, { status: 400 });
+      }
+
+      // Update explicit teams table record
+      if (targetTeam) {
+        await removePlayerFromTeamInDb(teamCode, cleanRoll);
+      }
+
+      // Sync registered user's registration details
+      const removedUser = users.find((u: any) => u.rollNo?.trim().toUpperCase() === cleanRoll);
+      if (removedUser) {
+        if (removedUser.registeredEvents) {
+          removedUser.registeredEvents = removedUser.registeredEvents.filter((id: string) => id !== eventId);
+        }
+        if (removedUser.registrationDetails) {
+          delete removedUser.registrationDetails[eventId];
+        }
+        await saveUserToDb(removedUser);
+      }
+
+      // Sync leader's details
+      if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
+        const detail = leaderUser.registrationDetails[eventId];
+        detail.teammates = (detail.teammates || []).filter((m: any) => (m.rollNo || '').trim().toUpperCase() !== cleanRoll);
+        detail.substitutes = (detail.substitutes || []).filter((s: any) => (s.rollNo || '').trim().toUpperCase() !== cleanRoll);
+        await saveUserToDb(leaderUser);
+      }
+
+      return NextResponse.json({ success: true, message: 'Player removed successfully from team.' });
+    }
+
+    // 3. Action: Add player or sub
+    if (action === 'add') {
+      if (!player || !player.rollNo) {
+        return NextResponse.json({ error: 'Player roll number is required.' }, { status: 400 });
+      }
+
+      const cleanRoll = player.rollNo.trim().toUpperCase();
+      const registeredUser = users.find((u: any) => u.rollNo?.trim().toUpperCase() === cleanRoll);
+
+      if (!registeredUser) {
+        return NextResponse.json({
+          error: `Roll number "${cleanRoll}" is not registered on the platform. The student must create an account first.`
+        }, { status: 400 });
+      }
+
+      // Department verification for sports category
+      if (event.category === 'sports') {
+        const leaderBranch = leaderUser?.branch || registeredUser.branch;
+        if (leaderBranch && registeredUser.branch.trim().toUpperCase() !== leaderBranch.trim().toUpperCase()) {
+          return NextResponse.json({
+            error: `Department Security Violation: This sports team belongs to ${leaderBranch}. Cannot add player ${registeredUser.fullName} from ${registeredUser.branch}.`
+          }, { status: 400 });
+        }
+      }
+
+      const maxTeamCapacity = event.type === 'duo' ? 2 : (event.maxTeamSize || 5);
+      const maxSubsCapacity = event.maxSubstitutes || 2;
+
+      // Check current members and subs
+      const currentMembersCount = targetTeam ? targetTeam.members.length : ((leaderUser?.registrationDetails?.[eventId]?.teammates?.length || 0) + 1);
+      const currentSubsCount = targetTeam ? (targetTeam.substitutes?.length || 0) : (leaderUser?.registrationDetails?.[eventId]?.substitutes?.length || 0);
+
+      if (isSubstitute) {
+        if (maxSubsCapacity && currentSubsCount >= maxSubsCapacity) {
+          return NextResponse.json({ error: `Substitute bench is full! Maximum ${maxSubsCapacity} substitutes allowed.` }, { status: 400 });
+        }
+      } else {
+        if (currentMembersCount >= maxTeamCapacity) {
+          return NextResponse.json({ error: `Main team roster is full! Maximum ${maxTeamCapacity} main players allowed.` }, { status: 400 });
+        }
+      }
+
+      // Check if already in team
+      const existingMembers = targetTeam ? targetTeam.members : [{ rollNo: leaderRoll }, ...(leaderUser?.registrationDetails?.[eventId]?.teammates || [])];
+      const existingSubs = targetTeam ? (targetTeam.substitutes || []) : (leaderUser?.registrationDetails?.[eventId]?.substitutes || []);
+      const isAlreadyInTeam = existingMembers.some((m: any) => (m.rollNo || '').trim().toUpperCase() === cleanRoll) ||
+                             existingSubs.some((s: any) => (s.rollNo || '').trim().toUpperCase() === cleanRoll);
+
+      if (isAlreadyInTeam) {
+        return NextResponse.json({ error: `${registeredUser.fullName} (${cleanRoll}) is already in this team.` }, { status: 400 });
+      }
+
+      const playerEntry = {
+        name: registeredUser.fullName,
+        rollNo: registeredUser.rollNo,
+        email: registeredUser.email
+      };
+
+      // Add to explicit teams table if present
+      if (targetTeam) {
+        await addPlayerToTeamInDb(teamCode, playerEntry, !!isSubstitute);
+      }
+
+      // Update newly added user's registration details
+      if (!registeredUser.registeredEvents) registeredUser.registeredEvents = [];
+      if (!registeredUser.registeredEvents.includes(eventId)) {
+        registeredUser.registeredEvents.push(eventId);
+      }
+      if (!registeredUser.registrationDetails) registeredUser.registrationDetails = {};
+      const currentTeamName = targetTeam?.teamName || leaderUser?.registrationDetails?.[eventId]?.teamName || `Team-${teamCode}`;
+      registeredUser.registrationDetails[eventId] = {
+        phoneNo: registeredUser.phoneNo || '',
+        teamName: currentTeamName,
+        teamCode: teamCode,
+        status: 'confirmed',
+        paymentStatus: 'paid',
+        teammates: []
+      };
+      (registeredUser.registrationDetails[eventId] as any).isLeader = false;
+      await saveUserToDb(registeredUser);
+
+      // Update leader's registration details
+      if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
+        const detail = leaderUser.registrationDetails[eventId];
+        if (isSubstitute) {
+          if (!detail.substitutes) detail.substitutes = [];
+          detail.substitutes.push(playerEntry);
+        } else {
+          if (!detail.teammates) detail.teammates = [];
+          detail.teammates.push(playerEntry);
+        }
+        await saveUserToDb(leaderUser);
+      }
+
+      return NextResponse.json({ success: true, message: `${registeredUser.fullName} added successfully to team!` });
+    }
+
+    return NextResponse.json({ error: 'Invalid action specified.' }, { status: 400 });
+
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to edit team details.' }, { status: 500 });
+  }
+}

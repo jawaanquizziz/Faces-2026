@@ -109,6 +109,14 @@ export default function ProfilePage() {
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
   const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
 
+  const [showEditTeamModal, setShowEditTeamModal] = useState(false);
+  const [editingTeamData, setEditingTeamData] = useState<any>(null);
+  const [editNewTeamName, setEditNewTeamName] = useState('');
+  const [addMemberRoll, setAddMemberRoll] = useState('');
+  const [addMemberType, setAddMemberType] = useState<'main' | 'sub'>('main');
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
   useEffect(() => {
     fetch('/api/settings/payment')
       .then((res) => res.json())
@@ -643,7 +651,28 @@ export default function ProfilePage() {
                             <div className="bg-[#141724] border border-zinc-800/80 p-3 rounded-2xl space-y-2">
                               <div className="flex justify-between items-center text-xs">
                                 <span className="text-zinc-400 font-bold uppercase text-[9px] font-mono">Team Name</span>
-                                <span className="text-white font-black uppercase truncate max-w-[120px]">{detail.teamName}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-white font-black uppercase truncate max-w-[120px]">{detail.teamName}</span>
+                                  {isLeader && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingTeamData({
+                                          event,
+                                          detail,
+                                          teamCode,
+                                          teamName: detail.teamName,
+                                          teammates: detail.teammates || [],
+                                          substitutes: detail.substitutes || []
+                                        });
+                                        setShowEditTeamModal(true);
+                                      }}
+                                      className="px-2 py-0.5 bg-amber-500/20 hover:bg-amber-500/40 text-amber-400 border border-amber-500/40 rounded text-[9px] font-black uppercase transition-all cursor-pointer flex items-center gap-1"
+                                    >
+                                      ✏️ Edit Team
+                                    </button>
+                                  )}
+                                </div>
                               </div>
 
                               {teamCode && (
@@ -654,8 +683,23 @@ export default function ProfilePage() {
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      navigator.clipboard.writeText(teamCode);
-                                      alert(`Team Code ${teamCode} copied to clipboard! Share with your teammates.`);
+                                      try {
+                                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                                          navigator.clipboard.writeText(teamCode);
+                                        } else {
+                                          const textArea = document.createElement("textarea");
+                                          textArea.value = teamCode;
+                                          textArea.style.position = "fixed";
+                                          document.body.appendChild(textArea);
+                                          textArea.focus();
+                                          textArea.select();
+                                          document.execCommand('copy');
+                                          document.body.removeChild(textArea);
+                                        }
+                                        alert(`Team Code ${teamCode} copied to clipboard! Share with your teammates.`);
+                                      } catch (e) {
+                                        alert(`Team Code: ${teamCode}`);
+                                      }
                                     }}
                                     className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-black font-black text-[9px] uppercase rounded transition-colors cursor-pointer"
                                   >
@@ -1280,6 +1324,266 @@ export default function ProfilePage() {
                 Got It, I'll Visit the Desk
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Team Modal (Only accessible by Team Leader) */}
+      {showEditTeamModal && editingTeamData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+          <div className="bg-[#0e1017] border border-amber-500/30 rounded-3xl p-6 w-full max-w-lg space-y-5 text-white shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            {/* Header */}
+            <div className="flex justify-between items-center border-b border-zinc-800 pb-4">
+              <div>
+                <h3 className="text-lg font-black uppercase text-amber-400 font-outfit flex items-center gap-2">
+                  <span>✏️</span> Manage Team Roster
+                </h3>
+                <p className="text-[11px] text-zinc-400 font-mono">
+                  {editingTeamData.event.title} • Code: <span className="text-amber-300 font-bold">{editingTeamData.teamCode}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowEditTeamModal(false);
+                  setEditingTeamData(null);
+                  setEditError(null);
+                }}
+                className="p-1.5 text-zinc-400 hover:text-white border border-zinc-800 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Error banner */}
+            {editError && (
+              <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-mono">
+                ⚠️ {editError}
+              </div>
+            )}
+
+            {/* Section 1: Team Name */}
+            <div className="space-y-2 bg-[#141724] border border-zinc-800/80 p-4 rounded-2xl">
+              <label className="text-[10px] font-black uppercase text-zinc-400 font-mono">
+                Team Name
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  defaultValue={editingTeamData.teamName}
+                  onChange={(e) => setEditNewTeamName(e.target.value)}
+                  placeholder="Enter new team name"
+                  className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={editSubmitting}
+                  onClick={async () => {
+                    if (!editNewTeamName.trim()) return;
+                    setEditSubmitting(true);
+                    setEditError(null);
+                    try {
+                      const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
+                      const res = await fetch('/api/teams/edit', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                          teamCode: editingTeamData.teamCode,
+                          eventId: editingTeamData.event.id,
+                          action: 'rename',
+                          newTeamName: editNewTeamName
+                        })
+                      });
+                      const data = await res.json();
+                      if (!res.ok) throw new Error(data.error || 'Failed to rename team.');
+                      alert('Team name updated!');
+                      window.location.reload();
+                    } catch (err: any) {
+                      setEditError(err.message);
+                    } finally {
+                      setEditSubmitting(false);
+                    }
+                  }}
+                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase rounded-xl transition-all cursor-pointer disabled:opacity-50"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+
+            {/* Section 2: Add Player */}
+            <div className="space-y-3 bg-[#141724] border border-zinc-800/80 p-4 rounded-2xl">
+              <h4 className="text-xs font-black uppercase text-amber-400 font-outfit">
+                ➕ Add Player to Roster
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={addMemberRoll}
+                  onChange={(e) => setAddMemberRoll(e.target.value)}
+                  placeholder="Student Roll No (e.g. 21B91A0501)"
+                  className="sm:col-span-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none uppercase font-mono"
+                />
+                <select
+                  value={addMemberType}
+                  onChange={(e) => setAddMemberType(e.target.value as any)}
+                  className="bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2 text-xs text-white focus:border-amber-400 focus:outline-none font-mono"
+                >
+                  <option value="main">Main Player</option>
+                  <option value="sub">Substitute</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                disabled={editSubmitting || !addMemberRoll.trim()}
+                onClick={async () => {
+                  setEditSubmitting(true);
+                  setEditError(null);
+                  try {
+                    const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
+                    const res = await fetch('/api/teams/edit', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                      },
+                      body: JSON.stringify({
+                        teamCode: editingTeamData.teamCode,
+                        eventId: editingTeamData.event.id,
+                        action: 'add',
+                        player: { rollNo: addMemberRoll.trim() },
+                        isSubstitute: addMemberType === 'sub'
+                      })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to add player.');
+                    alert(data.message || 'Player added!');
+                    window.location.reload();
+                  } catch (err: any) {
+                    setEditError(err.message);
+                  } finally {
+                    setEditSubmitting(false);
+                  }
+                }}
+                className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer disabled:opacity-50 font-outfit"
+              >
+                {editSubmitting ? 'Processing...' : 'Add Player'}
+              </button>
+            </div>
+
+            {/* Section 3: Current Roster Breakdown & Removal */}
+            <div className="space-y-2">
+              <h4 className="text-[10px] font-black uppercase text-zinc-400 font-mono tracking-wider">
+                Current Team Roster & Substitutes
+              </h4>
+              
+              {/* Leader */}
+              <div className="flex items-center justify-between p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs">
+                <div>
+                  <div className="font-bold text-white">{session.fullName} (Leader)</div>
+                  <div className="text-[10px] text-amber-400 font-mono">{session.rollNo} • {session.branch}</div>
+                </div>
+                <span className="text-[9px] font-black text-amber-400 uppercase bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/40">
+                  Team Leader
+                </span>
+              </div>
+
+              {/* Main Players */}
+              {(editingTeamData.teammates || []).map((m: any, idx: number) => (
+                <div key={`tm-${idx}`} className="flex items-center justify-between p-3 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs">
+                  <div>
+                    <div className="font-bold text-white">{m.name || m.fullName || m.email}</div>
+                    <div className="text-[10px] text-zinc-400 font-mono">{m.rollNo || 'N/A'}</div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={editSubmitting}
+                    onClick={async () => {
+                      if (!confirm(`Remove ${m.name || m.rollNo} from team?`)) return;
+                      setEditSubmitting(true);
+                      setEditError(null);
+                      try {
+                        const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
+                        const res = await fetch('/api/teams/edit', {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                          },
+                          body: JSON.stringify({
+                            teamCode: editingTeamData.teamCode,
+                            eventId: editingTeamData.event.id,
+                            action: 'remove',
+                            player: { rollNo: m.rollNo }
+                          })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Failed to remove player.');
+                        alert('Player removed!');
+                        window.location.reload();
+                      } catch (err: any) {
+                        setEditError(err.message);
+                      } finally {
+                        setEditSubmitting(false);
+                      }
+                    }}
+                    className="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 border border-rose-500/40 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+
+              {/* Substitutes */}
+              {(editingTeamData.substitutes || []).map((sub: any, idx: number) => (
+                <div key={`sub-${idx}`} className="flex items-center justify-between p-3 bg-blue-950/30 border border-blue-500/30 rounded-xl text-xs">
+                  <div>
+                    <div className="font-bold text-blue-200">{sub.name || sub.fullName || sub.email}</div>
+                    <div className="text-[10px] text-blue-400 font-mono">{sub.rollNo || 'N/A'} • Substitute</div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={editSubmitting}
+                    onClick={async () => {
+                      if (!confirm(`Remove substitute ${sub.name || sub.rollNo} from team?`)) return;
+                      setEditSubmitting(true);
+                      setEditError(null);
+                      try {
+                        const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
+                        const res = await fetch('/api/teams/edit', {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                          },
+                          body: JSON.stringify({
+                            teamCode: editingTeamData.teamCode,
+                            eventId: editingTeamData.event.id,
+                            action: 'remove',
+                            player: { rollNo: sub.rollNo }
+                          })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Failed to remove substitute.');
+                        alert('Substitute removed!');
+                        window.location.reload();
+                      } catch (err: any) {
+                        setEditError(err.message);
+                      } finally {
+                        setEditSubmitting(false);
+                      }
+                    }}
+                    className="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 border border-rose-500/40 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+
           </div>
         </div>
       )}
