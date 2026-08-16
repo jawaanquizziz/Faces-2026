@@ -151,18 +151,34 @@ export async function getEventsFromDb(): Promise<EventItem[]> {
 
   const { rows } = await query<any>(
     `SELECT e.*,
-            COALESCE(pr.count, 0)::int AS live_profile_count
+            COALESCE(pr.solo_count, 0)::int AS live_solo_count,
+            COALESCE(tm.team_count, 0)::int AS live_team_count
      FROM public.events e
      LEFT JOIN (
-       SELECT unnest(registered_events) AS event_id, COUNT(*)::int AS count
+       SELECT unnest(registered_events) AS event_id, COUNT(*)::int AS solo_count
        FROM public.profiles
        GROUP BY unnest(registered_events)
      ) pr ON e.id = pr.event_id
+     LEFT JOIN (
+       SELECT event_id, COUNT(DISTINCT team_code)::int AS team_count
+       FROM (
+         SELECT event_id, team_code FROM public.teams WHERE team_code IS NOT NULL AND team_code != ''
+         UNION
+         SELECT p.key AS event_id, (p.value->>'teamCode') AS team_code
+         FROM public.profiles, jsonb_each(registration_details) p
+         WHERE p.value->>'teamCode' IS NOT NULL AND p.value->>'teamCode' != ''
+       ) combined_teams
+       GROUP BY event_id
+     ) tm ON e.id = tm.event_id
      ORDER BY e.category ASC, e.day ASC`
   );
 
   const events: EventItem[] = rows.map((row: any) => {
-    const liveCount = Number(row.live_profile_count || 0);
+    const isTeamEvent = row.type === 'team' || row.type === 'duo';
+    const liveCount = isTeamEvent
+      ? Number(row.live_team_count || 0)
+      : Number(row.live_solo_count || 0);
+
     const storedCount = Number(row.registered_count || 0);
     const registeredCount = Math.max(liveCount, storedCount);
 
@@ -478,6 +494,13 @@ export async function saveTeamToDb(team: TeamItem): Promise<void> {
     ]
   );
   await invalidateCache('cache:teams:all');
+  await invalidateCache('cache:events:all');
+}
+
+export async function deleteTeamFromDb(teamCode: string): Promise<void> {
+  await query('DELETE FROM public.teams WHERE team_code=$1', [teamCode.trim()]);
+  await invalidateCache('cache:teams:all');
+  await invalidateCache('cache:events:all');
 }
 
 export async function addPlayerToTeamInDb(

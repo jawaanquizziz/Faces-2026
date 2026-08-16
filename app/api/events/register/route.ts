@@ -5,7 +5,8 @@ import {
   getTeamsFromDb, 
   saveUserToDb, 
   saveEventToDb, 
-  saveTeamToDb 
+  saveTeamToDb,
+  deleteTeamFromDb
 } from '../../../lib/db';
 import { TeamItem } from '../../../lib/mockDb';
 import { verifyUserAuth } from '../../../lib/auth';
@@ -110,6 +111,10 @@ export async function POST(request: Request) {
         const prevDetail = user.registrationDetails?.[eventId];
         if (user.registrationDetails) {
           delete user.registrationDetails[eventId];
+        }
+
+        if (prevDetail?.teamCode && (prevDetail as any)?.isLeader !== false) {
+          await deleteTeamFromDb(prevDetail.teamCode);
         }
 
         if (!prevDetail?.teamCode || (prevDetail as any)?.isLeader !== false) {

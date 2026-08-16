@@ -37,27 +37,81 @@ interface CollapsedTeamRow {
 }
 
 /** Whether this event should collapse its roster into one row per team. */
+/** Whether this event should collapse its roster into one row per team. */
 function shouldCollapseTeams(event: EventItem): boolean {
-  return (
-    event.category === 'sports' &&
-    (event.type === 'team' || event.type === 'duo')
-  );
+  return event.type === 'team' || event.type === 'duo';
 }
 
-/** Build one row per team from the flat list of registrants. */
+/** Build one row per team from the flat list of registrants and explicit teams table. */
 function buildCollapsedTeams(
   eventId: string,
   registrants: UserSession[],
   event?: EventItem | null,
+  teams: TeamItem[] = [],
 ): CollapsedTeamRow[] {
   const map = new Map<string, CollapsedTeamRow>();
 
+  // 1. Process explicit teams table records
+  const eventTeams = teams.filter(t => t.eventId === eventId);
+  eventTeams.forEach(t => {
+    const key = t.teamCode;
+    const leaderUser = registrants.find(
+      u => u.email.toLowerCase() === t.leaderEmail?.toLowerCase() ||
+           u.rollNo?.toUpperCase() === (t.members?.[0]?.rollNo || '').toUpperCase()
+    );
+
+    const members = (t.members || []).map((m: any, idx: number) => ({
+      name: m.name || m.fullName || m.email || 'Member',
+      rollNo: m.rollNo || 'N/A',
+      isLeader: idx === 0,
+    }));
+
+    const dummyLeader: UserSession = leaderUser || {
+      fullName: t.members?.[0]?.name || t.leaderEmail || 'Team Leader',
+      rollNo: t.members?.[0]?.rollNo || 'LEADER',
+      branch: 'GENERAL',
+      email: t.leaderEmail || '',
+      phoneNo: t.leaderPhone || '',
+      registeredEvents: [eventId],
+      registrationDetails: {
+        [eventId]: {
+          teamName: t.teamName,
+          teamCode: t.teamCode,
+          phoneNo: t.leaderPhone || '',
+          status: 'confirmed',
+          paymentStatus: t.paymentStatus || 'pending_members',
+          teammates: t.members?.slice(1) || [],
+          substitutes: t.substitutes || []
+        }
+      }
+    };
+
+    const detail = leaderUser?.registrationDetails?.[eventId] || {
+      phoneNo: t.leaderPhone || '',
+      teamName: t.teamName,
+      teamCode: t.teamCode,
+      status: 'confirmed',
+      paymentStatus: t.paymentStatus || 'pending_members',
+      teammates: t.members?.slice(1) || [],
+      substitutes: t.substitutes || []
+    };
+
+    map.set(key, {
+      teamKey: key,
+      teamName: t.teamName,
+      teamCode: t.teamCode,
+      leader: dummyLeader,
+      detail: detail as any,
+      members,
+      substitutes: t.substitutes || [],
+    });
+  });
+
+  // 2. Process registrant profiles to catch any team not in explicit teams table
   registrants.forEach(u => {
     const detail = u.registrationDetails?.[eventId];
     if (!detail) return;
 
-    // For team/duo events every registrant should carry a team code, but be
-    // defensive: bucket anything missing a code under a single fallback key.
     const code = detail.teamCode?.trim();
     const key = code && code.length > 0 ? code : `__nocode__:${u.email}`;
 
@@ -83,6 +137,15 @@ function buildCollapsedTeams(
         ],
         substitutes: detail.substitutes ?? [],
       });
+    } else {
+      const existing = map.get(key)!;
+      const alreadyMember = existing.members.some(
+        m => m.rollNo?.toUpperCase() === u.rollNo.toUpperCase() ||
+             m.name.toLowerCase() === u.fullName.toLowerCase()
+      );
+      if (!alreadyMember) {
+        existing.members.push({ name: u.fullName, rollNo: u.rollNo, isLeader: false });
+      }
     }
   });
 
@@ -113,8 +176,8 @@ export default function DedicatedEventParticipantsPage() {
   const collapseTeams = event ? shouldCollapseTeams(event) : false;
 
   const collapsedTeams = useMemo(
-    () => (event ? buildCollapsedTeams(event.id, registrants, event) : []),
-    [event, registrants],
+    () => (event ? buildCollapsedTeams(event.id, registrants, event, teams) : []),
+    [event, registrants, teams],
   );
 
   const fetchData = async () => {
@@ -149,7 +212,7 @@ export default function DedicatedEventParticipantsPage() {
     const collapseTeams = shouldCollapseTeams(event);
 
     const totalAttendees = collapseTeams
-      ? buildCollapsedTeams(event.id, registrants, event).reduce(
+      ? buildCollapsedTeams(event.id, registrants, event, teams).reduce(
           (n, t) => n + t.members.length,
           0,
         )
@@ -193,7 +256,7 @@ export default function DedicatedEventParticipantsPage() {
         'Bench Substitutes',
         'Attendance Check',
       ];
-      dataRows = buildCollapsedTeams(event.id, registrants, event).map(t => {
+      dataRows = buildCollapsedTeams(event.id, registrants, event, teams).map(t => {
         const leader = t.leader;
         const leaderDetail = t.detail;
         const leaderPhone = leaderDetail.phoneNo || leader.phoneNo || 'N/A';
