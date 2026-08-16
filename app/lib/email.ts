@@ -416,17 +416,23 @@ async function sendMail(opts: { from?: string; to: string; subject: string; html
     return false;
   }
 
-  const from = opts.from || dbSettings?.emailFrom || process.env.EMAIL_FROM || (process.env.SMTP_USER ? `FACES 2026 INVICTUS <${process.env.SMTP_USER}>` : 'FACES 2026 INVICTUS <noreply@faces2026.com>');
+  const smtpUser = dbSettings?.smtpUser || process.env.SMTP_USER || '';
+  const defaultFrom = smtpUser ? `FACES 2026 INVICTUS <${smtpUser}>` : 'FACES 2026 INVICTUS <register@facesinvictus.online>';
+
+  let from = opts.from || dbSettings?.emailFrom || process.env.EMAIL_FROM || defaultFrom;
+  if (smtpUser && !from.toLowerCase().includes(smtpUser.toLowerCase())) {
+    from = `FACES 2026 INVICTUS <${smtpUser}>`;
+  }
 
   try {
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from,
       to:      opts.to,
       subject: opts.subject,
       text:    opts.text,
       html:    opts.html,
     });
-    console.log(`[Email] ✓ Sent "${opts.subject}" → ${opts.to}`);
+    console.log(`[Email] ✓ Sent "${opts.subject}" → ${opts.to} | MessageId: ${info?.messageId || 'N/A'}`);
     return true;
   } catch (error: any) {
     console.error(`[Email] ✗ Failed to send "${opts.subject}" → ${opts.to}:`, error?.message || error);

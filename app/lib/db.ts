@@ -678,12 +678,16 @@ export async function getSmtpSettingsFromDb(): Promise<{
   smtpPass: string;
   emailFrom: string;
 }> {
+  const smtpUser = await getSetting('smtp_user') || process.env.SMTP_USER || '';
+  const defaultFrom = smtpUser ? `FACES 2026 INVICTUS <${smtpUser}>` : 'FACES 2026 INVICTUS <register@facesinvictus.online>';
+  const configuredFrom = await getSetting('email_from') || process.env.EMAIL_FROM;
+
   return {
     smtpHost: await getSetting('smtp_host') || process.env.SMTP_HOST || '',
     smtpPort: Number(await getSetting('smtp_port') || process.env.SMTP_PORT || 587),
-    smtpUser: await getSetting('smtp_user') || process.env.SMTP_USER || '',
+    smtpUser,
     smtpPass: await getSetting('smtp_pass') || process.env.SMTP_PASS || '',
-    emailFrom: await getSetting('email_from') || process.env.EMAIL_FROM || 'noreply@faces2026.com',
+    emailFrom: configuredFrom || defaultFrom,
   };
 }
 
