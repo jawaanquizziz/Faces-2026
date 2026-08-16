@@ -396,7 +396,6 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                   }}
                   className="w-full py-4 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_25px_rgba(233,156,5,0.4)] transition-all cursor-pointer font-outfit text-center flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <UserIcon className="w-4 h-4 text-black" />
                   <span>GO TO ACCOUNT PAGE TO CHECK REGISTERED EVENTS</span>
                 </button>
 
