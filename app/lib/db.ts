@@ -301,18 +301,74 @@ export async function deleteUserFromDb(email: string, rollNo?: string): Promise<
   const emailLower = (email || '').trim().toLowerCase();
   const rollUpper  = (rollNo || '').trim().toUpperCase();
 
-  await withTransaction(async (client) => {
-    if (emailLower) {
-      await client.query('DELETE FROM public.profiles WHERE LOWER(email)=$1', [emailLower]);
-      await client.query('DELETE FROM public.login_registrations WHERE LOWER(email)=$1', [emailLower]);
-      await client.query('DELETE FROM public.event_registrations WHERE LOWER(user_email)=$1', [emailLower]);
+  // 1. Fetch user to know their registered events before deletion
+  let targetEmail = emailLower;
+  let targetRoll = rollUpper;
+  if (targetEmail || targetRoll) {
+    const targetUser = await getUserByEmailOrRollNo(targetEmail, targetRoll);
+    if (targetUser) {
+      targetEmail = targetUser.email.toLowerCase();
+      targetRoll = targetUser.rollNo.toUpperCase();
     }
-    if (rollUpper) {
-      await client.query('DELETE FROM public.profiles WHERE UPPER(roll_no)=$1', [rollUpper]);
-      await client.query('DELETE FROM public.login_registrations WHERE UPPER(roll_no)=$1', [rollUpper]);
+  }
+
+  await withTransaction(async (client) => {
+    // A. Delete user profile & login audit records
+    if (targetEmail) {
+      await client.query('DELETE FROM public.profiles WHERE LOWER(email)=$1', [targetEmail]);
+      await client.query('DELETE FROM public.login_registrations WHERE LOWER(email)=$1', [targetEmail]);
+      await client.query('DELETE FROM public.event_registrations WHERE LOWER(user_email)=$1', [targetEmail]);
+      // Remove teams led by user
+      await client.query('DELETE FROM public.teams WHERE LOWER(leader_email)=$1', [targetEmail]);
+    }
+    if (targetRoll) {
+      await client.query('DELETE FROM public.profiles WHERE UPPER(roll_no)=$1', [targetRoll]);
+      await client.query('DELETE FROM public.login_registrations WHERE UPPER(roll_no)=$1', [targetRoll]);
+    }
+
+    // B. Clean up teammate/substitute entries in all teams where this user is listed
+    if (targetRoll) {
+      const { rows: teams } = await client.query('SELECT * FROM public.teams');
+      for (const t of teams) {
+        let members: any[] = t.members || [];
+        let substitutes: any[] = t.substitutes || [];
+
+        const origMemCount = members.length;
+        const origSubCount = substitutes.length;
+
+        members = members.filter((m: any) => (m.rollNo || '').trim().toUpperCase() !== targetRoll);
+        substitutes = substitutes.filter((s: any) => (s.rollNo || '').trim().toUpperCase() !== targetRoll);
+
+        if (members.length !== origMemCount || substitutes.length !== origSubCount) {
+          if (members.length === 0) {
+            await client.query('DELETE FROM public.teams WHERE team_code=$1', [t.team_code]);
+          } else {
+            await client.query(
+              'UPDATE public.teams SET members=$1::jsonb, substitutes=$2::jsonb WHERE team_code=$3',
+              [JSON.stringify(members), JSON.stringify(substitutes), t.team_code]
+            );
+          }
+        }
+      }
+    }
+
+    // C. Recalculate event registered_count for all events
+    const { rows: events } = await client.query('SELECT id FROM public.events');
+    for (const ev of events) {
+      const { rows: countRows } = await client.query(
+        'SELECT COUNT(*)::int as count FROM public.event_registrations WHERE event_id=$1',
+        [ev.id]
+      );
+      const actualCount = countRows[0]?.count || 0;
+      await client.query('UPDATE public.events SET registered_count=$1 WHERE id=$2', [actualCount, ev.id]);
     }
   });
-  await invalidateCache('cache:users:all');
+
+  await Promise.all([
+    invalidateCache('cache:users:all'),
+    invalidateCache('cache:events:all'),
+    invalidateCache('cache:teams:all'),
+  ]);
 }
 
 export async function saveToLoginRegistrations(
