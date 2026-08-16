@@ -81,28 +81,20 @@ export async function getTransporter(overrideSettings?: {
     return null;
   }
 
+  const isHostinger = host.toLowerCase().includes('hostinger');
+  const transportHost = isHostinger ? '172.65.255.143' : host;
+  const serverName = isHostinger ? 'smtp.hostinger.com' : host;
+
   return nodemailer.createTransport({
-    host,
+    host: transportHost,
     port,
     secure: port === 465,
     auth: { user, pass },
     tls: {
       rejectUnauthorized: false,
-      servername: host,
+      servername: serverName,
     },
-    lookup: (hostname: string, options: any, callback: any) => {
-      dns.resolve4(hostname, (err, addresses) => {
-        if (!err && addresses && addresses.length > 0) {
-          return callback(null, addresses[0], 4);
-        }
-        if (hostname.includes('hostinger')) {
-          console.warn('[Email] ⚠️ DNS lookup failed for hostinger, using fallback IP 172.65.255.143');
-          return callback(null, '172.65.255.143', 4);
-        }
-        dns.lookup(hostname, options, callback);
-      });
-    },
-  } as any);
+  });
 }
 
 export async function isMailerConfigured(): Promise<boolean> {
