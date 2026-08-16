@@ -57,6 +57,7 @@ services:
       redis:
         condition: service_healthy
     networks:
+      - public_net
       - internal_net
     expose:
       - "3000"
