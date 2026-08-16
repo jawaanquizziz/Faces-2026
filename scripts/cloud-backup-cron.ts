@@ -8,7 +8,7 @@
  *   0 3 * * * cd /opt/faces2026 && npx tsx scripts/cloud-backup-cron.ts >> /var/log/faces-backup.log 2>&1
  */
 
-import { forceSyncLocalDbToSupabase } from '../app/lib/db';
+import { forceSyncLocalDbToSupabase } from '../app/lib/sync/supabase-sync';
 
 async function main() {
   const timestamp = new Date().toISOString();

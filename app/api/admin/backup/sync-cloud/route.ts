@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminAuth } from '../../../../lib/auth';
-import { forceSyncLocalDbToSupabase } from '../../../../lib/db';
+import { forceSyncLocalDbToSupabase } from '../../../../lib/sync/supabase-sync';
 
 /**
  * POST /api/admin/backup/sync-cloud
