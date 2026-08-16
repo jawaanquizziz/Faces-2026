@@ -8,6 +8,17 @@ export default function SettingsTab() {
   const [showPassword, setShowPassword] = useState(false);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
   const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
+
+  // SMTP Settings State
+  const [smtpHost, setSmtpHost] = useState('smtp.hostinger.com');
+  const [smtpPort, setSmtpPort] = useState(465);
+  const [smtpUser, setSmtpUser] = useState('register@facesinvictus.online');
+  const [smtpPass, setSmtpPass] = useState('');
+  const [emailFrom, setEmailFrom] = useState('FACES 2026 INVICTUS <register@facesinvictus.online>');
+  const [testEmailTarget, setTestEmailTarget] = useState('');
+  const [savingSmtp, setSavingSmtp] = useState(false);
+  const [testingSmtp, setTestingSmtp] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -16,9 +27,10 @@ export default function SettingsTab() {
   const fetchSettings = async () => {
     setLoading(true);
     try {
-      const [resPwd, resPay] = await Promise.all([
+      const [resPwd, resPay, resSmtp] = await Promise.all([
         fetch('/api/admin/settings'),
         fetch('/api/admin/settings/payment'),
+        fetch('/api/admin/settings/email')
       ]);
 
       const dataPwd = await resPwd.json();
@@ -31,6 +43,14 @@ export default function SettingsTab() {
       if (resPay.ok) {
         setEnableOnlinePayment(Boolean(dataPay.enableOnlinePayment));
         setPreRegistrationOnly(Boolean(dataPay.preRegistrationOnly));
+      }
+
+      const dataSmtp = await resSmtp.json();
+      if (resSmtp.ok && dataSmtp.success) {
+        if (dataSmtp.smtpHost) setSmtpHost(dataSmtp.smtpHost);
+        if (dataSmtp.smtpPort) setSmtpPort(dataSmtp.smtpPort);
+        if (dataSmtp.smtpUser) setSmtpUser(dataSmtp.smtpUser);
+        if (dataSmtp.emailFrom) setEmailFrom(dataSmtp.emailFrom);
       }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error connecting to server.' });
@@ -355,6 +375,181 @@ export default function SettingsTab() {
             </div>
           </form>
         )}
+      </div>
+
+      {/* CARD 3: SMTP MAIL SERVER CONFIGURATION & REAL-TIME TEST */}
+      <div className="rounded-2xl border border-amber-500/30 bg-[#0c0d12]/90 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-2xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              SMTP Credentials Delivery Engine
+            </span>
+            <h3 className="text-lg font-bold text-white mt-2">
+              SMTP Server Settings & Live Delivery Verification
+            </h3>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Configure Hostinger SMTP server credentials to ensure registration login passwords reach students via email.
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setSavingSmtp(true);
+            setMessage(null);
+            try {
+              const res = await fetch('/api/admin/settings/email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  smtpHost,
+                  smtpPort,
+                  smtpUser,
+                  smtpPass: smtpPass || undefined,
+                  emailFrom
+                })
+              });
+              const data = await res.json();
+              if (res.ok && data.success) {
+                setMessage({ type: 'success', text: 'SMTP Email settings saved successfully to Database!' });
+              } else {
+                setMessage({ type: 'error', text: data.error || 'Failed to save SMTP settings.' });
+              }
+            } catch (err: any) {
+              setMessage({ type: 'error', text: err.message || 'Failed to save SMTP settings.' });
+            } finally {
+              setSavingSmtp(false);
+            }
+          }}
+          className="space-y-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+                SMTP Host *
+              </label>
+              <input
+                type="text"
+                value={smtpHost}
+                onChange={e => setSmtpHost(e.target.value)}
+                placeholder="e.g. smtp.hostinger.com"
+                required
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-white font-mono focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+                SMTP Port *
+              </label>
+              <input
+                type="number"
+                value={smtpPort}
+                onChange={e => setSmtpPort(Number(e.target.value))}
+                placeholder="465 (SSL) or 587 (TLS)"
+                required
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-white font-mono focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+                SMTP User / Email *
+              </label>
+              <input
+                type="email"
+                value={smtpUser}
+                onChange={e => setSmtpUser(e.target.value)}
+                placeholder="e.g. register@facesinvictus.online"
+                required
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-white font-mono focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+                SMTP Password *
+              </label>
+              <input
+                type="password"
+                value={smtpPass}
+                onChange={e => setSmtpPass(e.target.value)}
+                placeholder="Leave blank to keep existing password"
+                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-white font-mono focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+              Email From Header *
+            </label>
+            <input
+              type="text"
+              value={emailFrom}
+              onChange={e => setEmailFrom(e.target.value)}
+              placeholder="e.g. FACES 2026 INVICTUS <register@facesinvictus.online>"
+              required
+              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-2.5 text-white font-mono focus:border-amber-400 focus:outline-none"
+            />
+            <span className="text-[10px] text-zinc-500 mt-1 block">
+              Must match SMTP user domain (`register@facesinvictus.online`) for Hostinger mail server.
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={savingSmtp}
+              className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+            >
+              {savingSmtp ? 'Saving SMTP...' : 'Save SMTP Settings'}
+            </button>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="email"
+                value={testEmailTarget}
+                onChange={e => setTestEmailTarget(e.target.value)}
+                placeholder="Target email for test..."
+                className="bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="button"
+                disabled={testingSmtp}
+                onClick={async () => {
+                  const target = testEmailTarget.trim() || smtpUser;
+                  setTestingSmtp(true);
+                  setMessage(null);
+                  try {
+                    const res = await fetch('/api/admin/settings/email/test', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ to: target })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                      setMessage({ type: 'success', text: `Test email sent successfully to ${target}! Check your inbox.` });
+                    } else {
+                      setMessage({ type: 'error', text: data.error || 'Test email failed.' });
+                    }
+                  } catch (err: any) {
+                    setMessage({ type: 'error', text: err.message || 'Failed to trigger test email.' });
+                  } finally {
+                    setTestingSmtp(false);
+                  }
+                }}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                {testingSmtp ? 'Sending Test...' : 'Send Test Email'}
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   );

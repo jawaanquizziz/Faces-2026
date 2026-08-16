@@ -26,25 +26,32 @@ export async function POST(request: Request) {
 
     if (emailType === 'credentials') {
       const passwordToSend = user.plainPassword || (user.password ? '(Default / Reset Password)' : user.rollNo);
-      const sent = await sendWelcomeEmail({
-        to: user.email,
-        fullName: user.fullName,
-        rollNo: user.rollNo,
-        branch: user.branch || 'GENERAL',
-        password: passwordToSend,
-      });
+      try {
+        const sent = await sendWelcomeEmail({
+          to: user.email,
+          fullName: user.fullName,
+          rollNo: user.rollNo,
+          branch: user.branch || 'GENERAL',
+          password: passwordToSend,
+        });
 
-      if (!sent) {
+        if (!sent) {
+          return NextResponse.json(
+            { error: `Failed to deliver email to ${user.email}. Please verify SMTP credentials in Admin Settings tab.` },
+            { status: 500 }
+          );
+        }
+
+        return NextResponse.json({
+          success: true,
+          message: `Credentials email sent successfully to ${user.email}!`,
+        });
+      } catch (err: any) {
         return NextResponse.json(
-          { error: 'Failed to send credentials email. Check SMTP settings in Admin Panel settings.' },
+          { error: `SMTP Delivery Error: ${err.message || 'Failed to send email'}` },
           { status: 500 }
         );
       }
-
-      return NextResponse.json({
-        success: true,
-        message: `Credentials email sent successfully to ${user.email}!`,
-      });
     }
 
     if (emailType === 'registered_events') {
