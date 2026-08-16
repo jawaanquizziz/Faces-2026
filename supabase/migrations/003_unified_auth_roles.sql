@@ -36,7 +36,4 @@ CREATE INDEX IF NOT EXISTS idx_login_reg_action_type ON public.login_registratio
 -- 6. Upsert default admin account with explicit 'admin' role
 INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
 VALUES ('Festival Admin', 'ADMIN01', 'ADMIN', 'admin@faces2026.com', 'FACES2026ADMIN!', 'admin')
-ON CONFLICT (email) 
-DO UPDATE SET 
-    role = 'admin',
-    password_hash = COALESCE(public.profiles.password_hash, EXCLUDED.password_hash);
+ON CONFLICT (email) DO NOTHING;

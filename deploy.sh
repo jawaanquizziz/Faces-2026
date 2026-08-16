@@ -73,20 +73,36 @@ set +a
 success ".env validated."
 
 # ─── Step 3 — Admin password prompt ─────────────────────────────────────────
-if [[ -z "$ADMIN_PASSWORD" ]]; then
+if [[ -t 0 ]] || [[ -z "$ADMIN_PASSWORD" ]]; then
   echo ""
   echo -e "${BOLD}Admin Account Setup${RESET}"
   echo -e "  Email   : ${CYAN}$ADMIN_EMAIL${RESET}"
   echo -e "  Roll No : ${CYAN}$ADMIN_ROLL_NO${RESET}"
   while true; do
-    read -rsp "  Set admin password: " ADMIN_PASSWORD
+    read -rsp "  Set / update admin password (press Enter to keep current): " INPUT_PASS
     echo ""
-    read -rsp "  Confirm password  : " ADMIN_PASSWORD_CONFIRM
+    if [[ -z "$INPUT_PASS" ]]; then
+      if [[ -z "$ADMIN_PASSWORD" ]]; then
+        warn "Admin password cannot be empty for initial deployment."
+        continue
+      else
+        info "Keeping current admin password in database."
+        break
+      fi
+    fi
+    read -rsp "  Confirm password  : " CONFIRM_PASS
     echo ""
-    [[ "$ADMIN_PASSWORD" == "$ADMIN_PASSWORD_CONFIRM" ]] && break
-    warn "Passwords do not match. Try again."
+    if [[ "$INPUT_PASS" == "$CONFIRM_PASS" ]]; then
+      if [[ ${#INPUT_PASS} -lt 8 ]]; then
+        warn "Admin password must be at least 8 characters."
+      else
+        ADMIN_PASSWORD="$INPUT_PASS"
+        break
+      fi
+    else
+      warn "Passwords do not match. Try again."
+    fi
   done
-  [[ ${#ADMIN_PASSWORD} -lt 8 ]] && error "Admin password must be at least 8 characters."
 fi
 
 # ─── Step 4 — Build & start containers ──────────────────────────────────────
@@ -136,58 +152,12 @@ if [[ -d "$MIGRATIONS_DIR" ]]; then
   fi
 fi
 
-# ─── Step 7 — Create / update admin user in local db.json ───────────────────
-# ─── Step 7 — Create / update admin user in local db.json ───────────────────
-info "Creating admin user in local data/db.json with scrypt hashing..."
-DATA_DIR="$APP_DIR/data"
-DB_JSON="$DATA_DIR/db.json"
-mkdir -p "$DATA_DIR"
+# ─── Step 7 — Seed / update admin user in Postgres ─────────────────────────
+if [[ -n "$ADMIN_PASSWORD" ]]; then
+  info "Updating admin credentials in Postgres..."
+  ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
 
-python3 - "$DB_JSON" "$ADMIN_EMAIL" "$ADMIN_FULL_NAME" "$ADMIN_ROLL_NO" "$ADMIN_BRANCH" "$ADMIN_PASSWORD" <<'PYEOF'
-import sys, json, os, hashlib
-
-db_path, email, full_name, roll_no, branch, password = sys.argv[1:]
-
-salt = os.urandom(16).hex()
-derived = hashlib.scrypt(password.encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex()
-hashed_password = f"{salt}:{derived}"
-
-if os.path.exists(db_path):
-    with open(db_path, 'r') as f:
-        db = json.load(f)
-else:
-    db = {"events": [], "users": [], "announcements": [], "teams": [], "settings": {}}
-
-users = db.setdefault("users", [])
-existing = next((u for u in users if u.get("email", "").lower() == email.lower()), None)
-admin_user = {
-    "fullName": full_name,
-    "rollNo": roll_no,
-    "branch": branch,
-    "email": email,
-    "password": hashed_password,
-    "phoneNo": "",
-    "role": "admin",
-    "registeredEvents": [],
-    "registrationDetails": {}
-}
-if existing:
-    existing.update(admin_user)
-else:
-    users.append(admin_user)
-
-with open(db_path, 'w') as f:
-    json.dump(db, f, indent=2)
-
-print(f"  Admin user '{email}' saved securely to db.json with scrypt hash")
-PYEOF
-success "Admin user saved to data/db.json."
-
-# ─── Step 8 — Seed admin user into Postgres (local) ─────────────────────────
-info "Seeding admin user into Postgres..."
-ADMIN_HASH=$(python3 -c "import sys, hashlib, os; salt=os.urandom(16).hex(); print(salt + ':' + hashlib.scrypt(sys.argv[1].encode('utf-8'), salt=bytes.fromhex(salt), n=16384, r=8, p=1, maxmem=0, dklen=64).hex())" "$ADMIN_PASSWORD")
-
-docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U postgres -d postgres <<SQLEOF
+  docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U postgres -d postgres <<SQLEOF
 INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
 VALUES (
   '${ADMIN_FULL_NAME}',
@@ -203,9 +173,10 @@ DO UPDATE SET
   role          = 'admin',
   full_name     = EXCLUDED.full_name;
 SQLEOF
-success "Admin user upserted in Postgres."
+  success "Admin password updated in Postgres."
+fi
 
-# ─── Step 9 — Wait for app to become ready ──────────────────────────────────
+# ─── Step 8 — Wait for app to become ready ──────────────────────────────────
 info "Waiting for app container to become ready (port 3000)..."
 ELAPSED=0
 until docker compose -f "$COMPOSE_FILE" exec -T app \
@@ -217,7 +188,7 @@ until docker compose -f "$COMPOSE_FILE" exec -T app \
 done
 echo ""
 
-# ─── Step 10 — Show summary ─────────────────────────────────────────────────
+# ─── Step 9 — Show summary ─────────────────────────────────────────────────
 echo ""
 echo -e "${GREEN}${BOLD}╔══════════════════════════════════════════════════╗${RESET}"
 echo -e "${GREEN}${BOLD}║        🎉  Deployment Complete!                  ║${RESET}"
@@ -226,7 +197,12 @@ echo ""
 echo -e "  ${BOLD}App URL       :${RESET} http://$(hostname -I | awk '{print $1}')"
 echo -e "  ${BOLD}Admin Email   :${RESET} ${CYAN}$ADMIN_EMAIL${RESET}"
 echo -e "  ${BOLD}Admin Roll No :${RESET} ${CYAN}$ADMIN_ROLL_NO${RESET}"
-echo -e "  ${BOLD}Database      :${RESET} ${GREEN}Isolated (127.0.0.1 loopback only — Nginx reverse proxy active)${RESET}"
+echo -e "  ${BOLD}Database      :${RESET} ${GREEN}Docker PostgreSQL (Internal Loopback - 100% Offline Primary)${RESET}"
+echo -e "  ${BOLD}Cache         :${RESET} ${GREEN}Docker Redis (Internal Bridge)${RESET}"
+echo ""
+echo -e "  ${BOLD}Cloud Backup Setup (3:00 AM Cron):${RESET}"
+echo -e "    Add this to your VPS crontab (crontab -e):"
+echo -e "    ${CYAN}0 3 * * * cd $APP_DIR && docker compose exec -T app npx tsx scripts/cloud-backup-cron.ts >> /var/log/faces-backup.log 2>&1${RESET}"
 echo ""
 echo -e "  ${BOLD}Useful commands:${RESET}"
 echo -e "    docker compose logs -f app        # Live app logs"

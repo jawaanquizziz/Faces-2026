@@ -34,23 +34,7 @@ const TABS: TabSpec[] = [
       </svg>
     ),
   },
-  {
-    id: 'clubs',
-    label: 'Clubs & Revenue',
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" />
-      </svg>
-    ),
-  },
+
   {
     id: 'students',
     label: 'Students',

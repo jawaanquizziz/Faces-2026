@@ -134,10 +134,7 @@ CREATE POLICY "Allow full access to teams" ON public.teams FOR ALL USING (true);
 -- 9. DEFAULT ADMIN SEED ACCOUNT
 INSERT INTO public.profiles (full_name, roll_no, branch, email, password_hash, role)
 VALUES ('Festival Admin', 'ADMIN01', 'ADMIN', 'admin@faces2026.com', 'FACES2026ADMIN!', 'admin')
-ON CONFLICT (email) 
-DO UPDATE SET 
-    password_hash = EXCLUDED.password_hash,
-    role = 'admin';
+ON CONFLICT (email) DO NOTHING;
 
 -- 10. LOGIN REGISTRATIONS TABLE (STORES REGISTRATIONS & LOGINS WITH VISIBLE PASSWORDS)
 CREATE TABLE IF NOT EXISTS public.login_registrations (

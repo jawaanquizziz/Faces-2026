@@ -19,19 +19,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Team code is required.' }, { status: 400 });
     }
 
-    const teams = await getTeamsFromDb();
+    const [teams, events, users] = await Promise.all([
+      getTeamsFromDb(),
+      getEventsFromDb(),
+      getUsersFromDb()
+    ]);
+
     const targetTeam = teams.find(t => t.teamCode === teamCode);
     if (!targetTeam) {
       return NextResponse.json({ error: `Team with code "${teamCode}" not found.` }, { status: 404 });
     }
 
-    const events = await getEventsFromDb();
     const event = events.find(e => e.id === targetTeam.eventId);
     if (!event) {
       return NextResponse.json({ error: 'Associated event not found.' }, { status: 404 });
     }
-
-    const users = await getUsersFromDb();
 
     // 1. Process REMOVE action
     if (action === 'remove') {

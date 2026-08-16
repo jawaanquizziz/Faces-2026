@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getUsersFromDb, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
+import { getUsersFromDb, getUserByEmailOrRollNo, saveUserToDb, saveToLoginRegistrations } from '../../../lib/db';
 import { UserSession } from '../../../lib/mockDb';
 import { sendWelcomeEmail } from '../../../lib/email';
 import { hashPassword, signToken, JWT_SECRET, USER_TOKEN_TTL_SECONDS } from '../../../lib/auth';
@@ -32,14 +32,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const users = await getUsersFromDb();
     const emailLower = email.toLowerCase();
     const rollUpper = rollNo.toUpperCase();
 
-    // Check for duplicates
-    const existingUser = users.find(
-      (u) => u.email.toLowerCase() === emailLower || u.rollNo.toUpperCase() === rollUpper
-    );
+    // Check for duplicates in a highly optimized way
+    const existingUser = await getUserByEmailOrRollNo(emailLower, rollUpper);
 
     if (existingUser) {
       if (existingUser.email.toLowerCase() === emailLower && existingUser.rollNo.toUpperCase() === rollUpper) {
