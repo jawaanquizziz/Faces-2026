@@ -1,7 +1,14 @@
 import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
+import dns from 'dns';
 import { getSmtpSettingsFromDb } from './db';
+
+try {
+  if (dns.setDefaultResultOrder) {
+    dns.setDefaultResultOrder('ipv4first');
+  }
+} catch {}
 
 function loadEnvFallback() {
   try {
@@ -81,6 +88,7 @@ export async function getTransporter(overrideSettings?: {
     auth: { user, pass },
     tls: {
       rejectUnauthorized: false,
+      servername: host,
     },
   });
 }
