@@ -240,37 +240,73 @@ function credentialCard(params: {
 
 // ─── Welcome / Registration Email ─────────────────────────────────────────────
 
-/**
- * Sends welcome account credentials email to a newly registered student.
- */
-export async function sendWelcomeEmail({ to, fullName, rollNo, branch, password }: WelcomeEmailParams): Promise<boolean> {
+export async function sendWelcomeEmailDetailed(params: WelcomeEmailParams): Promise<{ success: boolean; error?: string }> {
   const dbSettings = await getSmtpSettingsFromDb().catch(() => null);
-  const smtpUser = dbSettings?.smtpUser || process.env.SMTP_USER || 'register@facesinvictus.online';
-  const emailFrom = `FACES 2026 INVICTUS <${smtpUser}>`;
-  const subject = `Welcome to FACES 2026 INVICTUS – Your Login Credentials (${rollNo})`;
+  const host = (dbSettings?.smtpHost || process.env.SMTP_HOST || '').trim();
+  const user = (dbSettings?.smtpUser || process.env.SMTP_USER || '').trim();
+  const pass = (dbSettings?.smtpPass || process.env.SMTP_PASS || '').trim();
+
+  if (!host) {
+    return { success: false, error: 'SMTP Host is missing. Please save SMTP Host in Admin Settings tab.' };
+  }
+  if (!user) {
+    return { success: false, error: 'SMTP User is missing. Please save SMTP User in Admin Settings tab.' };
+  }
+  if (!pass) {
+    return { success: false, error: 'SMTP Password is missing. Please enter and save your SMTP Password in Admin Settings tab.' };
+  }
+
+  const transporter = await getTransporter();
+  if (!transporter) {
+    return { success: false, error: 'Failed to initialize SMTP transporter. Please check SMTP host/port.' };
+  }
+
+  const emailFrom = `FACES 2026 INVICTUS <${user}>`;
+  const subject = `Welcome to FACES 2026 INVICTUS – Your Login Credentials (${params.rollNo})`;
 
   const html = emailShell(`
     <p class="body-heading" style="font-size:18px;margin:0 0 4px 0;font-weight:700;">
-      Hello, <span style="color:#E99C05;">${fullName}</span>
+      Hello, <span style="color:#E99C05;">${params.fullName}</span>
     </p>
     <p class="body-text" style="font-size:14px;line-height:1.7;margin:12px 0 0 0;">
       Welcome to <strong>FACES 2026 INVICTUS</strong>!
       Your registration is complete. Here are your login credentials — please save them:
     </p>
 
-    ${credentialCard({ fullName, rollNo, branch, email: to, password })}
+    ${credentialCard({ fullName: params.fullName, rollNo: params.rollNo, branch: params.branch, email: params.to, password: params.password })}
 
     <div class="tip-bg" style="padding:14px 16px;border-radius:10px;margin-top:16px;border:1px solid;" class="tip-border">
       <p class="tip-text" style="font-size:13px;margin:0;line-height:1.6;">
-        <strong style="color:#E99C05;">How to Login:</strong> Use your <strong>Roll Number</strong> (${rollNo}) and the password shown above.
+        <strong style="color:#E99C05;">How to Login:</strong> Use your <strong>Roll Number</strong> (${params.rollNo}) and the password shown above.
         Keep this email safe for your records.
       </p>
     </div>
   `);
 
-  const text = `Hello ${fullName},\n\nWelcome to FACES 2026 INVICTUS!\n\nYour login credentials:\n- Name: ${fullName}\n- Roll Number: ${rollNo}\n- Branch: ${branch}\n- Email: ${to}\n- Password: ${password}\n\nLog in using your Roll Number and password.\n\n— FACES 2026 INVICTUS Team`;
+  const text = `Hello ${params.fullName},\n\nWelcome to FACES 2026 INVICTUS!\n\nYour login credentials:\n- Name: ${params.fullName}\n- Roll Number: ${params.rollNo}\n- Branch: ${params.branch}\n- Email: ${params.to}\n- Password: ${params.password}\n\nLog in using your Roll Number and password.\n\n— FACES 2026 INVICTUS Team`;
 
-  return sendMail({ from: emailFrom, to, subject, html, text });
+  try {
+    const info = await transporter.sendMail({
+      from: emailFrom,
+      to: params.to,
+      subject,
+      text,
+      html,
+    });
+    console.log(`[Email] ✓ Delivered "${subject}" → ${params.to} | MessageId: ${info?.messageId || 'N/A'}`);
+    return { success: true };
+  } catch (err: any) {
+    console.error(`[Email] ✗ Error delivering to ${params.to}:`, err?.message || err);
+    return { success: false, error: err.message || 'SMTP Mail Delivery Error' };
+  }
+}
+
+/**
+ * Sends welcome account credentials email to a newly registered student.
+ */
+export async function sendWelcomeEmail(params: WelcomeEmailParams): Promise<boolean> {
+  const result = await sendWelcomeEmailDetailed(params);
+  return result.success;
 }
 
 // ─── Registered Events Summary Email ──────────────────────────────────────────

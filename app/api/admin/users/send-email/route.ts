@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getUsersFromDb, getEventsFromDb } from '../../../../lib/db';
 import { verifyAdminAuth } from '../../../../lib/auth';
-import { sendWelcomeEmail, sendRegisteredEventsEmail, RegisteredEventDetailItem } from '../../../../lib/email';
+import { sendWelcomeEmail, sendWelcomeEmailDetailed, sendRegisteredEventsEmail, RegisteredEventDetailItem } from '../../../../lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -26,32 +26,25 @@ export async function POST(request: Request) {
 
     if (emailType === 'credentials') {
       const passwordToSend = user.plainPassword || (user.password ? '(Default / Reset Password)' : user.rollNo);
-      try {
-        const sent = await sendWelcomeEmail({
-          to: user.email,
-          fullName: user.fullName,
-          rollNo: user.rollNo,
-          branch: user.branch || 'GENERAL',
-          password: passwordToSend,
-        });
+      const result = await sendWelcomeEmailDetailed({
+        to: user.email,
+        fullName: user.fullName,
+        rollNo: user.rollNo,
+        branch: user.branch || 'GENERAL',
+        password: passwordToSend,
+      });
 
-        if (!sent) {
-          return NextResponse.json(
-            { error: `Failed to deliver email to ${user.email}. Please verify SMTP credentials in Admin Settings tab.` },
-            { status: 500 }
-          );
-        }
-
-        return NextResponse.json({
-          success: true,
-          message: `Credentials email sent successfully to ${user.email}!`,
-        });
-      } catch (err: any) {
+      if (!result.success) {
         return NextResponse.json(
-          { error: `SMTP Delivery Error: ${err.message || 'Failed to send email'}` },
+          { error: result.error || `Failed to deliver email to ${user.email}. Please verify SMTP credentials in Admin Settings tab.` },
           { status: 500 }
         );
       }
+
+      return NextResponse.json({
+        success: true,
+        message: `Credentials email sent successfully to ${user.email}!`,
+      });
     }
 
     if (emailType === 'registered_events') {
