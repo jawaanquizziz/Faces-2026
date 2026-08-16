@@ -46,8 +46,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# graphify
+# graphify & agents
 /graphify-out/
 graphify-out/
 .graphify*
+/.agent/
+.agent/
+
 
