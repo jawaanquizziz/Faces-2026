@@ -44,60 +44,54 @@ export async function POST(request: Request) {
 
       let authenticatedAdmin: { fullName: string; email: string; role: string } | null = null;
 
-      // 1. Primary check: Database (public.profiles) - single source of truth seeded by deploy.sh
-      const users = await getUsersFromDb();
-      const dbAdmin = users.find((u: any) => {
-        const isAdminRole = u.role === 'admin' || u.branch === 'ADMIN';
-        const matchEmail = u.email?.toLowerCase() === emailInput;
-        return isAdminRole && matchEmail;
-      });
+      // 1. Primary check: Environment variables (.env / .env.local)
+      const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
+      const envAdminPassHash = process.env.ADMIN_PASSWORD_HASH || '';
+      const envAdminPlaintext = process.env.ADMIN_PASSWORD || '';
 
-      if (dbAdmin && dbAdmin.password) {
-        const authResult = verifyPassword(passwordInput, dbAdmin.password);
-        if (authResult.matches) {
-          if (authResult.isLegacy) {
-            dbAdmin.password = hashPassword(passwordInput);
-          }
-          dbAdmin.lastLoginAt = new Date().toISOString();
-          await saveUserToDb(dbAdmin);
-
+      if (envAdminEmail && emailInput === envAdminEmail) {
+        if (envAdminPlaintext && passwordInput === envAdminPlaintext) {
           authenticatedAdmin = {
-            fullName: dbAdmin.fullName || 'Admin',
-            email: dbAdmin.email,
+            fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
+            email: envAdminEmail,
             role: 'admin',
           };
-<<<<<<< HEAD
         } else if (envAdminPassHash) {
           const isDirectMatch = passwordInput === envAdminPassHash;
           const authResult = isDirectMatch ? { matches: true } : verifyPassword(passwordInput, envAdminPassHash);
           if (authResult.matches) {
-=======
-        }
-      }
-
-      // 2. Fallback check: Environment variables (.env) if configured
-      if (!authenticatedAdmin) {
-        const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
-        const envAdminPassHash = process.env.ADMIN_PASSWORD_HASH || '';
-        const envAdminPlaintext = process.env.ADMIN_PASSWORD || '';
-
-        if (envAdminEmail && emailInput === envAdminEmail) {
-          if (envAdminPlaintext && passwordInput === envAdminPlaintext) {
->>>>>>> 997b15a034d7c61a8096a89613d49af73fba36d0
             authenticatedAdmin = {
               fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
               email: envAdminEmail,
               role: 'admin',
             };
-          } else if (envAdminPassHash) {
-            const authResult = verifyPassword(passwordInput, envAdminPassHash);
-            if (authResult.matches) {
-              authenticatedAdmin = {
-                fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
-                email: envAdminEmail,
-                role: 'admin',
-              };
+          }
+        }
+      }
+
+      // 2. Fallback check: Database (public.profiles / db.json)
+      if (!authenticatedAdmin) {
+        const users = await getUsersFromDb();
+        const dbAdmin = users.find((u: any) => {
+          const isAdminRole = u.role === 'admin' || u.branch === 'ADMIN';
+          const matchEmail = u.email?.toLowerCase() === emailInput;
+          return isAdminRole && matchEmail;
+        });
+
+        if (dbAdmin && dbAdmin.password) {
+          const authResult = verifyPassword(passwordInput, dbAdmin.password);
+          if (authResult.matches) {
+            if (authResult.isLegacy) {
+              dbAdmin.password = hashPassword(passwordInput);
             }
+            dbAdmin.lastLoginAt = new Date().toISOString();
+            await saveUserToDb(dbAdmin);
+
+            authenticatedAdmin = {
+              fullName: dbAdmin.fullName || 'Admin',
+              email: dbAdmin.email,
+              role: 'admin',
+            };
           }
         }
       }
