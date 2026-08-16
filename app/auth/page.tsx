@@ -116,12 +116,16 @@ export default function AuthPage() {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr.trim());
   };
 
-  const generatePassword = (name: string, roll: string, br: string) => {
-    const letter = name.replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase() || 'F';
-    const digits = roll.replace(/[^0-9]/g, '').slice(-3) || '123';
-    const paddedDigits = (digits + '123').slice(0, 3);
-    const spec = '!';
-    return `${letter}${paddedDigits}${spec}`;
+  const generatePassword = (name?: string, roll?: string, br?: string) => {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const digits = '23456789';
+    const specials = '!@#$%&*';
+    
+    const randL = Array.from({ length: 3 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+    const randD = Array.from({ length: 3 }, () => digits[Math.floor(Math.random() * digits.length)]).join('');
+    const randS = specials[Math.floor(Math.random() * specials.length)];
+    
+    return `F${randL}${randD}${randS}`;
   };
 
   const validatePassword = (pwd: string) => {
