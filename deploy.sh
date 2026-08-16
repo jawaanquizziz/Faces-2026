@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # ===========================================================================
 #  FACES 2026 â€” Production Deploy Script
 #  Run this on your VPS:  bash deploy.sh
@@ -69,26 +69,23 @@ source "$ENV_FILE"
 set +a
 
 [[ -z "${POSTGRES_PASSWORD:-}" ]]          && error "POSTGRES_PASSWORD is not set in .env"
-[[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ]]   && warn  "NEXT_PUBLIC_SUPABASE_URL is not set â€” Supabase integration will be disabled."
+[[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ]]   && warn  "NEXT_PUBLIC_SUPABASE_URL is not set — Supabase integration will be disabled."
 success ".env validated."
 
-# â”€â”€â”€ Step 3 â€” Admin password prompt â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-if [[ -t 0 ]] || [[ -z "$ADMIN_PASSWORD" ]]; then
+# ─── Step 3 — Admin password validation ──────────────────────────────────────
+if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
+  info "Using ADMIN_PASSWORD configured in .env for ${ADMIN_EMAIL}."
+else
   echo ""
   echo -e "${BOLD}Admin Account Setup${RESET}"
   echo -e "  Email   : ${CYAN}$ADMIN_EMAIL${RESET}"
   echo -e "  Roll No : ${CYAN}$ADMIN_ROLL_NO${RESET}"
   while true; do
-    read -rsp "  Set / update admin password (press Enter to keep current): " INPUT_PASS
+    read -rsp "  Set admin password: " INPUT_PASS
     echo ""
     if [[ -z "$INPUT_PASS" ]]; then
-      if [[ -z "$ADMIN_PASSWORD" ]]; then
-        warn "Admin password cannot be empty for initial deployment."
-        continue
-      else
-        info "Keeping current admin password in database."
-        break
-      fi
+      warn "Admin password cannot be empty."
+      continue
     fi
     read -rsp "  Confirm password  : " CONFIRM_PASS
     echo ""
