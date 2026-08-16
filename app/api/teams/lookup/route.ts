@@ -40,15 +40,20 @@ export async function GET(request: Request) {
     let teamName    = team?.teamName;
     let membersCount = team?.members.length || 0;
 
-    // Fallback: look up leader by code inside user registration details
+    let membersList = team?.members || [];
+    let substitutesList = team?.substitutes || [];
+
     if (!team) {
       const leader = users.find(
         (u) => u.registrationDetails?.[eventId]?.teamCode === code
       );
       if (leader) {
-        teamName     = leader.registrationDetails?.[eventId]?.teamName || `Team-${code}`;
+        teamName = leader.registrationDetails?.[eventId]?.teamName || `Team-${code}`;
         const teammates = (leader.registrationDetails?.[eventId]?.teammates as any[]) || [];
-        membersCount = teammates.length + 1;
+        const subs = (leader.registrationDetails?.[eventId]?.substitutes as any[]) || [];
+        membersList = [{ name: leader.fullName, rollNo: leader.rollNo, email: leader.email }, ...teammates];
+        substitutesList = subs;
+        membersCount = membersList.length;
       }
     }
 
@@ -57,12 +62,14 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json({
-      teamCode:    code,
+      teamCode: code,
       teamName,
       eventId,
       membersCount,
       maxSize,
-      isFull:      membersCount >= maxSize,
+      isFull: membersCount >= maxSize,
+      members: membersList,
+      substitutes: substitutesList,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to lookup team.' }, { status: 500 });

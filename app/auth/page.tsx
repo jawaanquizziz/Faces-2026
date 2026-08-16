@@ -112,8 +112,8 @@ export default function AuthPage() {
     };
   }, [rollNo, email, activeTab, error]);
 
-  const isGoogleEmail = (emailStr: string) => {
-    return emailStr.toLowerCase().endsWith('@gmail.com');
+  const isEmailValid = (emailStr: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr.trim());
   };
 
   const generatePassword = (name: string, roll: string, br: string) => {
@@ -207,8 +207,8 @@ export default function AuthPage() {
       return;
     }
 
-    if (!isGoogleEmail(email)) {
-      setError('Please use a valid email address (@gmail.com).');
+    if (!isEmailValid(email)) {
+      setError('Please enter a valid email address (e.g. gmail, outlook, yahoo).');
       return;
     }
 
@@ -647,7 +647,7 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-transparent outline-none text-white text-[16px] font-bold py-0.5 placeholder-zinc-500"
-                  placeholder="eg. student@gmail.com"
+                  placeholder="eg. student@example.com"
                   required
                 />
               </div>

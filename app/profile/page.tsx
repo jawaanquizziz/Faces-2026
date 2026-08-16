@@ -280,6 +280,15 @@ export default function ProfilePage() {
         const eventsData = await getEvents();
         setEvents(eventsData || []);
 
+        fetch('/api/students')
+          .then(r => r.ok ? r.json() : [])
+          .then(data => {
+            if (Array.isArray(data)) {
+              setAllUsers(data as any[]);
+            }
+          })
+          .catch(() => {});
+
         if (activeSession?.rollNo) {
           fetch(`/api/profile?rollNo=${encodeURIComponent(activeSession.rollNo)}`)
             .then(r => r.ok ? r.json() : null)
@@ -707,46 +716,83 @@ export default function ProfilePage() {
 
                               {/* Roster Members List */}
                               <div className="bg-[#141724]/70 border border-zinc-800/80 p-2 rounded-2xl space-y-1">
-                                {teamMembers.map((tm: any, idx: number) => {
-                                  const isLeaderMember = leader ? tm.email.toLowerCase() === leader.email.toLowerCase() : tm.email.toLowerCase() === session.email.toLowerCase() && isLeader;
-                                  return (
-                                    <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                {teamMembers.length > 0 ? (
+                                  teamMembers.map((tm: any, idx: number) => {
+                                    const isLeaderMember = leader ? tm.email.toLowerCase() === leader.email.toLowerCase() : tm.email.toLowerCase() === session.email.toLowerCase() && isLeader;
+                                    return (
+                                      <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                        <div className="flex items-center gap-1.5 truncate">
+                                          <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeaderMember ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                          <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                            {tm.fullName}
+                                          </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                          <span>{tm.rollNo}</span>
+                                          <span>•</span>
+                                          <span className="uppercase text-brand-gold font-bold">{tm.branch}</span>
+                                          <span>•</span>
+                                          <span className={`font-black uppercase tracking-wider ${isLeaderMember ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                            {isLeaderMember ? 'Leader' : 'Member'}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    );
+                                  })
+                                ) : (
+                                  <>
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
                                       <div className="flex items-center gap-1.5 truncate">
-                                        <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeaderMember ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                                        <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeader ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
                                         <span className="text-zinc-200 font-bold truncate max-w-[130px]">
-                                          {tm.fullName}
+                                          {session.fullName}
                                         </span>
                                       </div>
                                       <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
-                                        <span>{tm.rollNo}</span>
+                                        <span>{session.rollNo}</span>
                                         <span>•</span>
-                                        <span className="uppercase text-brand-gold font-bold">{tm.branch}</span>
+                                        <span className="uppercase text-brand-gold font-bold">{session.branch}</span>
                                         <span>•</span>
-                                        <span className={`font-black uppercase tracking-wider ${isLeaderMember ? 'text-amber-400' : 'text-zinc-500'}`}>
-                                          {isLeaderMember ? 'Leader' : 'Member'}
+                                        <span className={`font-black uppercase tracking-wider ${isLeader ? 'text-amber-400' : 'text-zinc-500'}`}>
+                                          {isLeader ? 'Leader' : 'Member'}
                                         </span>
                                       </div>
                                     </div>
-                                  );
-                                })}
-                                {teamMembers.length === 0 && (
-                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
-                                    <div className="flex items-center gap-1.5 truncate">
-                                      <span className={`w-1.5 h-1.5 rounded-full inline-block ${isLeader ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
-                                      <span className="text-zinc-200 font-bold truncate max-w-[130px]">
-                                        {session.fullName}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
-                                      <span>{session.rollNo}</span>
-                                      <span>•</span>
-                                      <span className="uppercase text-brand-gold font-bold">{session.branch}</span>
-                                      <span>•</span>
-                                      <span className={`font-black uppercase tracking-wider ${isLeader ? 'text-amber-400' : 'text-zinc-500'}`}>
-                                        {isLeader ? 'Leader' : 'Member'}
-                                      </span>
-                                    </div>
-                                  </div>
+                                    {(detail?.teammates || []).map((tm: any, idx: number) => (
+                                      <div key={`tm-${idx}`} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                        <div className="flex items-center gap-1.5 truncate">
+                                          <span className="w-1.5 h-1.5 rounded-full inline-block bg-emerald-400"></span>
+                                          <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                            {tm.name || tm.fullName || tm.email}
+                                          </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                          <span>{tm.rollNo || 'N/A'}</span>
+                                          <span>•</span>
+                                          <span className="font-black uppercase tracking-wider text-zinc-500">
+                                            Main Player
+                                          </span>
+                                        </div>
+                                      </div>
+                                    ))}
+                                    {(detail?.substitutes || []).map((sub: any, idx: number) => (
+                                      <div key={`sub-${idx}`} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] bg-zinc-950/60 px-3 py-2 rounded-xl border border-zinc-900">
+                                        <div className="flex items-center gap-1.5 truncate">
+                                          <span className="w-1.5 h-1.5 rounded-full inline-block bg-blue-400"></span>
+                                          <span className="text-zinc-200 font-bold truncate max-w-[130px]">
+                                            {sub.name || sub.fullName || sub.email}
+                                          </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                                          <span>{sub.rollNo || 'N/A'}</span>
+                                          <span>•</span>
+                                          <span className="font-black uppercase tracking-wider text-blue-400">
+                                            Substitute
+                                          </span>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </>
                                 )}
                               </div>
                             </div>

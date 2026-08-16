@@ -505,26 +505,24 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                     <button
                       type="button"
                       onClick={() => handleCopyCode(createdTeamCode)}
-                      className="p-2.5 text-zinc-400 hover:text-brand-gold hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                      className="p-2.5 text-zinc-400 hover:text-brand-gold hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 min-w-[40px] min-h-[40px]"
                       title="Copy Code"
                     >
                       {copiedCode ? (
-                        <svg className="w-4 h-4 text-brand-gold animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5 text-brand-gold animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                         </svg>
                       ) : (
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 022-2h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                        </svg>
+                        <CopyIcon className="w-5 h-5" />
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleShareWhatsApp(createdTeamCode, teamName, event.title)}
-                      className="p-2.5 text-zinc-400 hover:text-green-400 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center"
+                      className="p-2.5 text-zinc-400 hover:text-green-400 hover:bg-zinc-900 border border-zinc-800 rounded-xl transition-all cursor-pointer flex items-center justify-center shrink-0 min-w-[40px] min-h-[40px]"
                       title="Share to WhatsApp"
                     >
-                      <WhatsAppIcon className="w-4 h-4" />
+                      <WhatsAppIcon className="w-5 h-5" />
                     </button>
                   </div>
                   <p className="text-xs text-zinc-400 font-medium leading-relaxed pt-2 border-t border-zinc-900/50 mt-1">
