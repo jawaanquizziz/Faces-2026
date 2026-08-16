@@ -1383,13 +1383,10 @@ export default function ProfilePage() {
                     setEditSubmitting(true);
                     setEditError(null);
                     try {
-                      const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
                       const res = await fetch('/api/teams/edit', {
                         method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json',
-                          'Authorization': `Bearer ${token}`
-                        },
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                           teamCode: editingTeamData.teamCode,
                           eventId: editingTeamData.event.id,
@@ -1443,13 +1440,10 @@ export default function ProfilePage() {
                   setEditSubmitting(true);
                   setEditError(null);
                   try {
-                    const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
                     const res = await fetch('/api/teams/edit', {
                       method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                      },
+                      credentials: 'include',
+                      headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
                         teamCode: editingTeamData.teamCode,
                         eventId: editingTeamData.event.id,
@@ -1460,7 +1454,8 @@ export default function ProfilePage() {
                     });
                     const data = await res.json();
                     if (!res.ok) throw new Error(data.error || 'Failed to add player.');
-                    alert(data.message || 'Player added!');
+                    setAddMemberRoll('');
+                    alert(data.message || 'Player added! They can now see the team on their account.');
                     window.location.reload();
                   } catch (err: any) {
                     setEditError(err.message);
@@ -1506,13 +1501,10 @@ export default function ProfilePage() {
                       setEditSubmitting(true);
                       setEditError(null);
                       try {
-                        const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
                         const res = await fetch('/api/teams/edit', {
                           method: 'POST',
-                          headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                          },
+                          credentials: 'include',
+                          headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
                             teamCode: editingTeamData.teamCode,
                             eventId: editingTeamData.event.id,
@@ -1552,13 +1544,10 @@ export default function ProfilePage() {
                       setEditSubmitting(true);
                       setEditError(null);
                       try {
-                        const token = localStorage.getItem('faces_auth_token') || sessionStorage.getItem('faces_auth_token');
                         const res = await fetch('/api/teams/edit', {
                           method: 'POST',
-                          headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                          },
+                          credentials: 'include',
+                          headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
                             teamCode: editingTeamData.teamCode,
                             eventId: editingTeamData.event.id,

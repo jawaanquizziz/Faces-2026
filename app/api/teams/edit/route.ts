@@ -40,14 +40,27 @@ export async function POST(req: Request) {
     // Find the team by code and eventId
     let targetTeam = teams.find((t: any) => t.teamCode === teamCode && t.eventId === eventId);
     
-    // Find team leader user
+    // Find team leader user - try multiple strategies in priority order
     let leaderUser = users.find((u: any) => 
       u.registrationDetails?.[eventId]?.teamCode === teamCode && 
       u.registrationDetails?.[eventId]?.isLeader === true
     );
 
-    if (!leaderUser && targetTeam) {
-      leaderUser = users.find((u: any) => u.email.toLowerCase() === targetTeam.leaderEmail.toLowerCase());
+    // Fallback 1: Find by explicit teams table
+    if (!leaderUser && targetTeam?.leaderEmail) {
+      leaderUser = users.find((u: any) => 
+        u.email?.toLowerCase() === targetTeam.leaderEmail?.toLowerCase()
+      );
+    }
+
+    // Fallback 2: The current logged-in user holds the team code (they created it)
+    // This is the most likely case for leaders who registered without isLeader flag
+    const authUserRecord = users.find((u: any) =>
+      u.rollNo?.toUpperCase() === authUser.rollNo.toUpperCase() ||
+      u.email?.toLowerCase() === authUser.email.toLowerCase()
+    );
+    if (!leaderUser && authUserRecord?.registrationDetails?.[eventId]?.teamCode === teamCode) {
+      leaderUser = authUserRecord;
     }
 
     if (!targetTeam && !leaderUser) {
@@ -58,12 +71,17 @@ export async function POST(req: Request) {
     const leaderRoll = leaderUser?.rollNo || '';
 
     // Security Check: ONLY the team leader can edit the team!
-    const isLeader = authUser.email.toLowerCase() === leaderEmail.toLowerCase() ||
-                     authUser.rollNo.toUpperCase() === leaderRoll.toUpperCase();
+    // Multiple checks: email match, rollNo match, or the requesting user is the one who holds the team code
+    const isLeader = (leaderEmail && authUser.email.toLowerCase() === leaderEmail.toLowerCase()) ||
+                     (leaderRoll && authUser.rollNo.toUpperCase() === leaderRoll.toUpperCase()) ||
+                     (authUserRecord?.registrationDetails?.[eventId]?.teamCode === teamCode);
 
     if (!isLeader) {
       return NextResponse.json({ error: 'Forbidden: Only the team leader is permitted to edit team roster details.' }, { status: 403 });
     }
+
+    // Use the leader's own record if still not found
+    if (!leaderUser) leaderUser = authUserRecord;
 
     // 1. Action: Rename Team
     if (action === 'rename') {
