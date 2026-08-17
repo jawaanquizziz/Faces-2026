@@ -682,24 +682,30 @@ export default function ProfilePage() {
                                 <div className="flex items-center gap-2">
                                   <span className="text-white font-black uppercase truncate max-w-[120px]">{detail.teamName}</span>
                                   {isLeader && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditingTeamData({
-                                          event,
-                                          detail,
-                                          teamCode,
-                                          teamName: detail.teamName,
-                                          teammates: teamData?.members?.slice(1) || detail.teammates || [], // skip leader
-                                          substitutes: teamData?.substitutes || detail.substitutes || []
-                                        });
-                                        setShowEditTeamModal(true);
-                                      }}
-                                      className="px-2 py-0.5 bg-brand-gold/10 hover:bg-brand-gold/20 text-brand-gold border border-brand-gold/30 rounded text-[9px] font-black uppercase transition-all cursor-pointer flex items-center gap-1.5"
-                                    >
-                                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                                      Manage
-                                    </button>
+                                    isPaid ? (
+                                      <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded text-[9px] font-black uppercase flex items-center gap-1 select-none">
+                                        🔒 Locked (Paid)
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingTeamData({
+                                            event,
+                                            detail,
+                                            teamCode,
+                                            teamName: detail.teamName,
+                                            teammates: teamData?.members?.slice(1) || detail.teammates || [], // skip leader
+                                            substitutes: teamData?.substitutes || detail.substitutes || []
+                                          });
+                                          setShowEditTeamModal(true);
+                                        }}
+                                        className="px-2 py-0.5 bg-[#d97706]/10 hover:bg-[#d97706]/20 text-[#fbbf24] border border-[#d97706]/35 rounded text-[9px] font-black uppercase transition-all cursor-pointer flex items-center gap-1.5"
+                                      >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                                        Manage
+                                      </button>
+                                    )
                                   )}
                                 </div>
                               </div>

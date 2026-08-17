@@ -83,6 +83,13 @@ export async function POST(req: Request) {
     // Use the leader's own record if still not found
     if (!leaderUser) leaderUser = authUserRecord;
 
+    // Roster lock: Do not allow modifications once payment is completed
+    const isPaid = (targetTeam?.paymentStatus === 'paid') ||
+                   (leaderUser?.registrationDetails?.[eventId]?.paymentStatus === 'paid');
+    if (isPaid) {
+      return NextResponse.json({ error: 'Locked: This team has already completed payment. Team details cannot be modified after payment.' }, { status: 400 });
+    }
+
     // 1. Action: Rename Team
     if (action === 'rename') {
       if (!newTeamName || !newTeamName.trim()) {
