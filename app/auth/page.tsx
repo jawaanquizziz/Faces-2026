@@ -161,15 +161,25 @@ export default function AuthPage() {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          sessionStorage.setItem('faces_admin', 'true');
-          if (data.token) {
-            sessionStorage.setItem('faces_admin_token', data.token);
+          if (data.role === 'fairs') {
+            sessionStorage.setItem('faces_fairs', 'true');
+            if (data.token) {
+              sessionStorage.setItem('faces_fairs_token', data.token);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 2500));
+            router.push('/fairs');
+          } else {
+            sessionStorage.setItem('faces_admin', 'true');
+            if (data.token) {
+              sessionStorage.setItem('faces_admin_token', data.token);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 2500));
+            router.push('/oauthcouncil');
           }
-          await new Promise((resolve) => setTimeout(resolve, 2500));
-          router.push('/oauthcouncil');
         } else {
-          throw new Error(data.error || 'Admin login failed.');
+          throw new Error(data.error || 'Login failed.');
         }
+
       } else {
         // Student Login flow
         if (identifier.length !== 7 || /\D/.test(identifier)) {

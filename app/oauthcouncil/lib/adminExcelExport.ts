@@ -163,6 +163,7 @@ export function exportAllEventsExcel(
   const masterHeaders = [
     'S.No',
     'Event Title',
+    'Organizing Club',
     'Category',
     'Day',
     'Venue & Time',
@@ -177,6 +178,7 @@ export function exportAllEventsExcel(
     'Bench Substitutes',
     'Attendance Check',
   ];
+
 
   let masterSNo = 1;
   const masterRows: (string | number)[][] = [];
@@ -193,6 +195,7 @@ export function exportAllEventsExcel(
         masterRows.push([
           masterSNo++,
           event.title,
+          event.club || 'Council',
           event.category.toUpperCase(),
           `Day ${event.day} (${event.date})`,
           `${event.venue} @ ${event.time}`,
@@ -224,6 +227,7 @@ export function exportAllEventsExcel(
         masterRows.push([
           masterSNo++,
           event.title,
+          event.club || 'Council',
           event.category.toUpperCase(),
           `Day ${event.day} (${event.date})`,
           `${event.venue} @ ${event.time}`,
@@ -240,6 +244,7 @@ export function exportAllEventsExcel(
         ]);
       });
     }
+
   });
 
   const masterSheetData = [...masterTitleRows, masterHeaders, ...masterRows];

@@ -6,6 +6,8 @@ import { requireEnv } from './env-guard';
 const JWT_SECRET     = requireEnv('JWT_SECRET',     'dev_jwt_secret_change_me_in_env_local');
 const ADMIN_SECRET   = requireEnv('ADMIN_SECRET',   'dev_admin_secret_change_me_in_env_local');
 const OFFLINE_SECRET = requireEnv('OFFLINE_SECRET', 'dev_offline_secret_change_me_in_env_local');
+const FAIRS_SECRET   = requireEnv('FAIRS_SECRET',   'dev_fairs_secret_change_me_in_env_local');
+
 
 // Token lifetime constants
 const USER_TOKEN_TTL_SECONDS  = 60 * 60 * 24 * 365 * 10; // 10 years (Permanent Student Login)
@@ -194,6 +196,28 @@ export function verifyOfflineDeskAuth(request: Request): { role: string } {
 }
 
 /**
+ * Verify Fairs Registration Desk authorization (or admin fallback).
+ * Throws UNAUTHORIZED_FAIRS if invalid or expired.
+ */
+export function verifyFairsAuth(request: Request): { role: string } {
+  // Admins can also perform fairs desk actions
+  const adminToken   = extractToken(request, 'faces_admin_token');
+  const adminPayload = verifyToken(adminToken || '', ADMIN_SECRET);
+  if (adminPayload && adminPayload.role === 'admin') {
+    return { role: 'admin' };
+  }
+
+  const token   = extractToken(request, 'faces_fairs_token');
+  const payload = verifyToken(token || '', FAIRS_SECRET);
+
+  if (!payload || (payload.role !== 'fairs' && payload.role !== 'admin')) {
+    throw new Error('UNAUTHORIZED_FAIRS');
+  }
+
+  return payload;
+}
+
+/**
  * Verify Student authorization. Throws UNAUTHORIZED_USER if invalid or expired.
  */
 export function verifyUserAuth(request: Request): { rollNo: string; email: string; exp: number } {
@@ -207,4 +231,5 @@ export function verifyUserAuth(request: Request): { rollNo: string; email: strin
   return payload;
 }
 
-export { JWT_SECRET, ADMIN_SECRET, OFFLINE_SECRET, ADMIN_TOKEN_TTL_SECONDS, DESK_TOKEN_TTL_SECONDS, USER_TOKEN_TTL_SECONDS };
+export { JWT_SECRET, ADMIN_SECRET, OFFLINE_SECRET, FAIRS_SECRET, ADMIN_TOKEN_TTL_SECONDS, DESK_TOKEN_TTL_SECONDS, USER_TOKEN_TTL_SECONDS };
+

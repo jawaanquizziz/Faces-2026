@@ -6,7 +6,8 @@ import {
   saveUserToDb, 
   saveEventToDb, 
   saveTeamToDb,
-  deleteTeamFromDb
+  deleteTeamFromDb,
+  getPaymentSettingsFromDb
 } from '../../../lib/db';
 import { TeamItem } from '../../../lib/mockDb';
 import { verifyUserAuth } from '../../../lib/auth';
@@ -14,6 +15,7 @@ import { sendRegisteredEventsEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
+    const paymentSettings = await getPaymentSettingsFromDb();
     // Require a valid student session
     let authUser: { rollNo: string; email: string };
     try {
@@ -151,7 +153,7 @@ export async function POST(request: Request) {
         }
 
         // Department Security Check for Sports Team & Duo Events (excluding Duo)
-        if (event.category === 'sports' && event.type !== 'duo') {
+        if (paymentSettings.enforceSameDepartment && event.category === 'sports' && event.type !== 'duo') {
           const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
           const userBranch = user.branch?.trim().toLowerCase();
           const targetBranch = leaderBranch?.trim().toLowerCase();
@@ -315,7 +317,7 @@ export async function POST(request: Request) {
 
           // Find student account to verify branch for sports events only (excluding Duo)
           const tmAccount = users.find(u => u.rollNo?.trim().toUpperCase() === roll);
-          if (tmAccount && event.category === 'sports' && event.type !== 'duo') {
+          if (paymentSettings.enforceSameDepartment && tmAccount && event.category === 'sports' && event.type !== 'duo') {
             const tmBranch = tmAccount.branch?.trim().toLowerCase() || '';
             if (tmBranch && leaderBranch && tmBranch !== leaderBranch) {
               return NextResponse.json({
@@ -401,39 +403,55 @@ export async function POST(request: Request) {
       await saveUserToDb(leaderUser);
     }
 
-    // Automatically send registered events status summary email to user
+    // Automatically send registered events status summary email to user and all team members
     if (mode !== 'unregister') {
       try {
         const allEvents = await getEventsFromDb();
-        const userEventIds = user.registeredEvents || [];
-        const eventsList = userEventIds.map((eventId) => {
-          const ev = allEvents.find((e) => e.id === eventId);
-          const detail = user.registrationDetails?.[eventId];
-          return {
-            id: eventId,
-            title: ev?.title || eventId,
-            category: ev?.category || 'Event',
-            day: ev?.day,
-            date: ev?.date,
-            time: ev?.time,
-            venue: ev?.venue,
-            teamName: detail?.teamName,
-            teamCode: detail?.teamCode,
-            status: detail?.status || 'confirmed',
-            paymentStatus: detail?.paymentStatus || 'unpaid',
-            price: ev?.price,
-            whatsappLink: ev?.whatsappLink
-          };
-        });
+        const activeTeamCode = user.registrationDetails?.[eventId]?.teamCode;
+        let recipientUsers = [user];
 
-        // Fire and forget email dispatch in background
-        void sendRegisteredEventsEmail({
-          to: user.email,
-          fullName: user.fullName,
-          rollNo: user.rollNo,
-          branch: user.branch || 'GENERAL',
-          eventsList
-        });
+        if (activeTeamCode) {
+          const latestUsers = await getUsersFromDb();
+          const teamUsers = latestUsers.filter(u => 
+            u.registrationDetails?.[eventId]?.teamCode === activeTeamCode
+          );
+          if (teamUsers.length > 0) {
+            recipientUsers = teamUsers;
+          }
+        }
+
+        for (const recipient of recipientUsers) {
+          if (!recipient.email) continue;
+          const userEventIds = recipient.registeredEvents || [];
+          const eventsList = userEventIds.map((eId) => {
+            const ev = allEvents.find((e) => e.id === eId);
+            const detail = recipient.registrationDetails?.[eId];
+            return {
+              id: eId,
+              title: ev?.title || eId,
+              category: ev?.category || 'Event',
+              day: ev?.day,
+              date: ev?.date,
+              time: ev?.time,
+              venue: ev?.venue,
+              teamName: detail?.teamName,
+              teamCode: detail?.teamCode,
+              status: detail?.status || 'confirmed',
+              paymentStatus: detail?.paymentStatus || 'unpaid',
+              price: ev?.price,
+              whatsappLink: ev?.whatsappLink
+            };
+          });
+
+          // Fire and forget email dispatch in background for each team member
+          void sendRegisteredEventsEmail({
+            to: recipient.email,
+            fullName: recipient.fullName,
+            rollNo: recipient.rollNo,
+            branch: recipient.branch || 'GENERAL',
+            eventsList
+          });
+        }
       } catch (emailErr) {
         console.error('Failed to trigger automatic registration email:', emailErr);
       }

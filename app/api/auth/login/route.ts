@@ -5,6 +5,7 @@ import {
   saveUserToDb,
   saveToLoginRegistrations,
   getOfflineDeskPasswordFromDb,
+  getFairsPasswordFromDb,
 } from '../../../lib/db';
 import {
   verifyPassword,
@@ -15,9 +16,11 @@ import {
   ADMIN_SECRET,
   ADMIN_TOKEN_TTL_SECONDS,
   OFFLINE_SECRET,
+  FAIRS_SECRET,
   DESK_TOKEN_TTL_SECONDS,
 } from '../../../lib/auth';
 import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
+
 
 export async function POST(request: Request) {
   try {
@@ -42,7 +45,41 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Password is required.' }, { status: 400 });
       }
 
+      // 0. FAIRS DESK LOGIN FLOW (rushmania@faces)
+      if (emailInput === 'rushmania@faces') {
+        const fairsPassword = await getFairsPasswordFromDb();
+        if (passwordInput !== fairsPassword) {
+          return NextResponse.json({ error: 'Invalid credentials.' }, { status: 401 });
+        }
+
+        const token = signToken(
+          { role: 'fairs', email: 'rushmania@faces' },
+          FAIRS_SECRET,
+          ADMIN_TOKEN_TTL_SECONDS
+        );
+
+        const isHttps = request.url.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
+
+        const response = NextResponse.json({
+          success: true,
+          role: 'fairs',
+          message: 'Fairs desk authenticated successfully.',
+          token,
+        });
+
+        response.cookies.set('faces_fairs_token', token, {
+          httpOnly: true,
+          secure: isHttps,
+          sameSite: 'lax',
+          maxAge: ADMIN_TOKEN_TTL_SECONDS,
+          path: '/',
+        });
+
+        return response;
+      }
+
       let authenticatedAdmin: { fullName: string; email: string; role: string } | null = null;
+
 
       // 1. Primary check: Environment variables (.env / .env.local)
       const envAdminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();

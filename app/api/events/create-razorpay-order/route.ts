@@ -43,8 +43,10 @@ export async function POST(request: Request) {
           email: authUser.email,
           event_id: eventId,
           event_title: event.title,
-          source: 'student_online'
-        }
+          club: event.club || 'Council',
+          source: 'student_online',
+        },
+
       };
 
       const credentials = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64');

@@ -76,6 +76,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const [error, setError] = useState<string | null>(null);
   const [enableOnlinePayment, setEnableOnlinePayment] = useState(false);
   const [preRegistrationOnly, setPreRegistrationOnly] = useState(false);
+  const [enforceSameDepartment, setEnforceSameDepartment] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -85,6 +86,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
           if (data.success) {
             setEnableOnlinePayment(Boolean(data.enableOnlinePayment));
             setPreRegistrationOnly(Boolean(data.preRegistrationOnly));
+            setEnforceSameDepartment(Boolean(data.enforceSameDepartment));
           }
         })
         .catch(() => {});
@@ -102,7 +104,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
       return;
     }
     try {
-      const branchParam = (event && event.category === 'sports' && event.type !== 'duo' && user?.branch) ? `&branch=${encodeURIComponent(user.branch.trim())}` : '';
+      const branchParam = (enforceSameDepartment && event && event.category === 'sports' && event.type !== 'duo' && user?.branch) ? `&branch=${encodeURIComponent(user.branch.trim())}` : '';
       const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}${branchParam}`);
       if (res.ok) {
         const data = await res.json();
@@ -118,7 +120,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
   const selectStudentSuggestion = (student: { fullName: string; rollNo: string; branch: string; email: string }) => {
     if (!searchTarget) return;
 
-    if (event?.category === 'sports' && event.type !== 'duo' && user?.branch) {
+    if (enforceSameDepartment && event?.category === 'sports' && event.type !== 'duo' && user?.branch) {
       if (student.branch.trim().toUpperCase() !== user.branch.trim().toUpperCase()) {
         setError(`Department Restriction: ${student.fullName} belongs to ${student.branch}. For sports events, only ${user.branch} department players can be added.`);
         setStudentSuggestions([]);
@@ -689,7 +691,7 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
                           Code must be exactly 5 digits. Currently: {teamCodeToJoin.length}/5
                         </span>
                       )}
-                      {event.category === 'sports' && event.type !== 'duo' && (
+                      {enforceSameDepartment && event.category === 'sports' && event.type !== 'duo' && (
                         <span className="text-[10px] text-amber-400 font-semibold block mt-1 font-sans">
                           Department Security Rule: You can only join a sports team belonging to your department ({user.branch}).
                         </span>

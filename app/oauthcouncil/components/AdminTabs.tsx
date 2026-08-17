@@ -72,6 +72,24 @@ const TABS: TabSpec[] = [
     ),
   },
   {
+    id: 'clubs',
+    label: 'Clubs & Revenue',
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        className="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3 21h18M3 10h18M3 6h18M3 15h18" />
+      </svg>
+    ),
+  },
+
+  {
     id: 'settings',
     label: 'Settings',
     icon: (

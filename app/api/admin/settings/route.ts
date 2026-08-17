@@ -1,12 +1,20 @@
 import { NextResponse } from 'next/server';
-import { getOfflineDeskPasswordFromDb, setOfflineDeskPasswordInDb } from '../../../lib/db';
+import {
+  getOfflineDeskPasswordFromDb,
+  setOfflineDeskPasswordInDb,
+  getFairsPasswordFromDb,
+  setFairsPasswordInDb,
+} from '../../../lib/db';
 import { verifyAdminAuth } from '../../../lib/auth';
 
 export async function GET(request: Request) {
   try {
     verifyAdminAuth(request);
-    const offlinePassword = await getOfflineDeskPasswordFromDb();
-    return NextResponse.json({ offlinePassword });
+    const [offlinePassword, fairsPassword] = await Promise.all([
+      getOfflineDeskPasswordFromDb(),
+      getFairsPasswordFromDb(),
+    ]);
+    return NextResponse.json({ offlinePassword, fairsPassword });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED_ADMIN') {
       return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
@@ -22,22 +30,37 @@ export async function POST(request: Request) {
   try {
     verifyAdminAuth(request);
     const body = await request.json();
-    const { offlinePassword } = body;
+    const { offlinePassword, fairsPassword } = body;
 
-    if (!offlinePassword || typeof offlinePassword !== 'string' || !offlinePassword.trim()) {
-      return NextResponse.json(
-        { error: 'Offline desk password cannot be empty.' },
-        { status: 400 }
-      );
+    let updatedOffline: string | undefined;
+    let updatedFairs: string | undefined;
+
+    if (offlinePassword !== undefined) {
+      if (typeof offlinePassword !== 'string' || !offlinePassword.trim()) {
+        return NextResponse.json({ error: 'Offline desk password cannot be empty.' }, { status: 400 });
+      }
+      updatedOffline = offlinePassword.trim();
+      await setOfflineDeskPasswordInDb(updatedOffline);
     }
 
-    const trimmedPassword = offlinePassword.trim();
-    await setOfflineDeskPasswordInDb(trimmedPassword);
+    if (fairsPassword !== undefined) {
+      if (typeof fairsPassword !== 'string' || !fairsPassword.trim()) {
+        return NextResponse.json({ error: 'Fairs password cannot be empty.' }, { status: 400 });
+      }
+      updatedFairs = fairsPassword.trim();
+      await setFairsPasswordInDb(updatedFairs);
+    }
+
+    const [currentOffline, currentFairs] = await Promise.all([
+      getOfflineDeskPasswordFromDb(),
+      getFairsPasswordFromDb(),
+    ]);
 
     return NextResponse.json({
       success: true,
-      message: 'Offline desk password updated successfully.',
-      offlinePassword: trimmedPassword,
+      message: 'Settings updated successfully.',
+      offlinePassword: currentOffline,
+      fairsPassword: currentFairs,
     });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED_ADMIN') {
@@ -49,6 +72,7 @@ export async function POST(request: Request) {
     );
   }
 }
+
 
 export async function PUT(request: Request) {
   return POST(request);

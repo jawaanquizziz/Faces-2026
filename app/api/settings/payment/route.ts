@@ -10,6 +10,7 @@ export async function GET() {
       success: true,
       enableOnlinePayment: settings.enableOnlinePayment,
       preRegistrationOnly: settings.preRegistrationOnly,
+      enforceSameDepartment: settings.enforceSameDepartment,
       razorpayKeyId: settings.razorpayKeyId,
     });
   } catch (err: any) {

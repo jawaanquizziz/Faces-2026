@@ -6,7 +6,8 @@ import {
   getUsersFromDb, 
   getTeamsFromDb, 
   saveUserToDb,
-  saveTeamToDb
+  saveTeamToDb,
+  getPaymentSettingsFromDb
 } from '../../../lib/db';
 import { verifyUserAuth } from '../../../lib/auth';
 
@@ -176,7 +177,8 @@ export async function POST(req: Request) {
       }
 
       // Department verification for sports category (excluding Duo)
-      if (event.category === 'sports' && event.type !== 'duo') {
+      const paymentSettings = await getPaymentSettingsFromDb();
+      if (paymentSettings.enforceSameDepartment && event.category === 'sports' && event.type !== 'duo') {
         const leaderBranch = leaderUser?.branch || registeredUser.branch;
         if (leaderBranch && registeredUser.branch.trim().toUpperCase() !== leaderBranch.trim().toUpperCase()) {
           return NextResponse.json({

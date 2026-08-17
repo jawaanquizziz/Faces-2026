@@ -40,9 +40,27 @@ export async function setOfflineDeskPasswordInDb(newPassword: string): Promise<v
   await setCache('cache:settings:offline_password', newPassword);
 }
 
+export async function getFairsPasswordFromDb(): Promise<string> {
+  const cacheKey = 'cache:settings:fairs_password';
+  const cached = await getCache<string>(cacheKey);
+  if (cached && typeof cached === 'string') return cached;
+
+  const value = await getSetting('fairs_password');
+  const password = value || process.env.FAIRS_DESK_PASSWORD || 'RUSHMANIA2026';
+  await setCache(cacheKey, password);
+  return password;
+}
+
+export async function setFairsPasswordInDb(newPassword: string): Promise<void> {
+  await upsertSetting('fairs_password', newPassword);
+  await setCache('cache:settings:fairs_password', newPassword);
+}
+
+
 export async function getPaymentSettingsFromDb(): Promise<{
   enableOnlinePayment: boolean;
   preRegistrationOnly: boolean;
+  enforceSameDepartment: boolean;
   razorpayKeyId: string;
   razorpayKeySecret: string;
 }> {
@@ -56,6 +74,7 @@ export async function getPaymentSettingsFromDb(): Promise<{
   const settings = {
     enableOnlinePayment: settingsMap['enable_online_payment'] === 'true',
     preRegistrationOnly: settingsMap['pre_registration_only'] === 'true',
+    enforceSameDepartment: settingsMap['enforce_same_department'] === 'true',
     razorpayKeyId: settingsMap['razorpay_key_id'] || process.env.RAZORPAY_KEY_ID || '',
     razorpayKeySecret: settingsMap['razorpay_key_secret'] || process.env.RAZORPAY_KEY_SECRET || '',
   };
@@ -67,12 +86,16 @@ export async function getPaymentSettingsFromDb(): Promise<{
 export async function savePaymentSettingsToDb(newSettings: {
   enableOnlinePayment: boolean;
   preRegistrationOnly?: boolean;
+  enforceSameDepartment?: boolean;
   razorpayKeyId?: string;
   razorpayKeySecret?: string;
 }): Promise<void> {
   await upsertSetting('enable_online_payment', String(newSettings.enableOnlinePayment));
   if (newSettings.preRegistrationOnly !== undefined) {
     await upsertSetting('pre_registration_only', String(newSettings.preRegistrationOnly));
+  }
+  if (newSettings.enforceSameDepartment !== undefined) {
+    await upsertSetting('enforce_same_department', String(newSettings.enforceSameDepartment));
   }
   if (newSettings.razorpayKeyId !== undefined) {
     await upsertSetting('razorpay_key_id', newSettings.razorpayKeyId);

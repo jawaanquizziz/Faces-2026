@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { verifyOfflineDeskAuth } from '../../../../lib/auth';
+import { getEventsFromDb } from '../../../../lib/db';
 
 const RAZORPAY_KEY_ID     = process.env.RAZORPAY_KEY_ID     || '';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
@@ -24,6 +25,9 @@ export async function POST(request: Request) {
       );
     }
 
+    const events = await getEventsFromDb();
+    const ev = events.find((e) => e.id === eventId);
+
     // Amount must be in paise (multiply by 100)
     const amountInPaise = Math.round(Number(amount) * 100);
 
@@ -34,10 +38,12 @@ export async function POST(request: Request) {
       notes: {
         roll_no:     rollNo,
         event_id:    eventId,
-        event_title: eventTitle || eventId,
+        event_title: eventTitle || ev?.title || eventId,
+        club:        ev?.club || 'Council',
         source:      'offline_desk',
       },
     };
+
 
     const credentials = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64');
 

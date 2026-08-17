@@ -10,8 +10,10 @@ import KpiGrid from './components/KpiGrid';
 import EventsTab from './components/tabs/EventsTab';
 import RegistrationsTab from './components/tabs/RegistrationsTab';
 import StudentsTab from './components/tabs/StudentsTab';
+import ClubsTab from './components/tabs/ClubsTab';
 import SettingsTab from './components/tabs/SettingsTab';
 import { fetchEvents, fetchUsers } from './lib/adminData';
+
 import type {
   AdminTabId,
   EventItem,
@@ -131,7 +133,9 @@ export default function AdminPage() {
           {activeTab === 'registrations' && (
             <RegistrationsTab events={events} users={users} onRefresh={() => void refresh()} />
           )}
+          {activeTab === 'clubs' && <ClubsTab events={events} users={users} />}
           {activeTab === 'settings' && <SettingsTab />}
+
         </section>
       </main>
 

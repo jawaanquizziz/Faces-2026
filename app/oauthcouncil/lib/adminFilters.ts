@@ -142,6 +142,7 @@ export function computeClubStats(events: EventItem[]): ClubSummary[] {
     },
   ];
 
+
   const totalGross = totalRevenue(events);
 
   return defs.map(def => {

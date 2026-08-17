@@ -23,11 +23,17 @@ export default function RegistrationTable({
     <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#11131a]/80">
       <header className="flex flex-col gap-1 border-b border-white/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-sm font-bold text-white">{event.title}</h3>
-          <p className="text-[11px] text-zinc-400">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-white">{event.title}</h3>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#E99C05]/20 text-[#E99C05] border border-[#E99C05]/30">
+              {event.club || 'Council'}
+            </span>
+          </div>
+          <p className="text-[11px] text-zinc-400 mt-0.5">
             {event.venue} · {event.time} · Day {event.day}
           </p>
         </div>
+
         <p className="font-mono text-xs">
           <span className="font-bold text-[#F59E0B]">
             {registrants.length}
@@ -53,16 +59,19 @@ export default function RegistrationTable({
             )}
             {event.type !== 'solo' && <th className="px-4 py-3 font-semibold">Teammates & Substitutes</th>}
             <th className="px-4 py-3 font-semibold">Payment Status & Txn ID</th>
+            <th className="px-4 py-3 font-semibold">Winning Points</th>
             <th className="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-white/[0.04]">
           {registrants.map(u => {
             const detail = u.registrationDetails?.[event.id];
+            const winningPoints = typeof detail?.winningPoints === 'number' ? detail.winningPoints : 0;
             const teamNameDisplay = event.category === 'sports' ? (u.branch || detail?.teamName || '—') : (detail?.teamName || '—');
             const substitutes = detail?.substitutes || [];
             const paymentStatus = detail?.paymentStatus || 'confirmed';
             const txnId = (detail as any)?.razorpayPaymentId || (detail as any)?.paymentId || null;
+
             return (
               <tr
                 key={u.email}
@@ -146,6 +155,45 @@ export default function RegistrationTable({
                     )}
                   </div>
                 </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-extrabold text-amber-300 text-xs px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+                      {winningPoints} pts
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const val = prompt(`Assign winning points to ${u.fullName} for ${event.title}:`, String(winningPoints));
+                        if (val !== null && !isNaN(Number(val))) {
+                          try {
+                            const res = await fetch('/api/fairs/assign-points', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                rollNo: u.rollNo,
+                                eventId: event.id,
+                                points: Number(val),
+                              }),
+                            });
+                            if (res.ok) {
+                              alert(`Updated points for ${u.fullName}!`);
+                              window.location.reload();
+                            } else {
+                              const err = await res.json();
+                              alert(err.error || 'Failed to update points.');
+                            }
+                          } catch {
+                            alert('Network error updating points.');
+                          }
+                        }
+                      }}
+                      className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white px-1.5 py-0.5 rounded border border-white/10 hover:border-white/30 transition-colors"
+                      title="Edit points"
+                    >
+                      ✏️ Edit
+                    </button>
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-right">
                   {onEditStudent && (
                     <button
@@ -163,13 +211,14 @@ export default function RegistrationTable({
           {registrants.length === 0 && (
             <tr>
               <td
-                colSpan={event.type === 'solo' ? 5 : 6}
+                colSpan={event.type === 'solo' ? 6 : 7}
                 className="px-4 py-8 text-center text-zinc-400"
               >
                 No registrations for this event yet.
               </td>
             </tr>
           )}
+
         </tbody>
       </table>
     </div>

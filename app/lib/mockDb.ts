@@ -18,7 +18,12 @@ export interface EventRegistrationDetail {
   orderId?: string;
   teammates?: Teammate[];
   substitutes?: Teammate[];
+  winningPoints?: number;
+  gamePlays?: number;
+  paidAt?: string;
+  updatedAt?: string;
 }
+
 
 export interface TeamItem {
   teamCode: string; // 5-digit numeric string e.g. "58392"
@@ -73,7 +78,9 @@ export interface UserSession {
   password?: string;
   plainPassword?: string;
   phoneNo?: string;
+  actionType?: string;
   registeredEvents: string[];
+
   registrationDetails?: Record<string, EventRegistrationDetail>; // maps eventId -> registration data
   lastLoginAt?: string;
 }

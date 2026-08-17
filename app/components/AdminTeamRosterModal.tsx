@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UserSession, Teammate, EventItem } from '../lib/mockDb';
 
 interface AdminTeamRosterModalProps {
@@ -36,6 +36,20 @@ export default function AdminTeamRosterModal({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [enforceSameDepartment, setEnforceSameDepartment] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetch('/api/settings/payment')
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            setEnforceSameDepartment(Boolean(data.enforceSameDepartment));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isOpen]);
 
   const fetchStudentSuggestions = async (query: string, target: 'name' | 'roll') => {
     if (!query || query.trim().length < 2) {
@@ -44,7 +58,7 @@ export default function AdminTeamRosterModal({
       return;
     }
     try {
-      const branchParam = (event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) ? `&branch=${encodeURIComponent(leaderUser.branch.trim())}` : '';
+      const branchParam = (enforceSameDepartment && event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) ? `&branch=${encodeURIComponent(leaderUser.branch.trim())}` : '';
       const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}${branchParam}`);
       if (res.ok) {
         const data = await res.json();
@@ -75,7 +89,7 @@ export default function AdminTeamRosterModal({
       return;
     }
 
-    if (event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) {
+    if (enforceSameDepartment && event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) {
       if (newBranch.trim().toUpperCase() !== leaderUser.branch.trim().toUpperCase()) {
         setError(`Department Security Restriction: This sports team belongs to ${leaderUser.branch}. Cannot add player from ${newBranch}.`);
         return;
