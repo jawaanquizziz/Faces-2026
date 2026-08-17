@@ -85,8 +85,8 @@ export async function POST(req: Request) {
       }, { status: 400 });
     }
 
-    // Enforce department verification for sports category only
-    if (event.category === 'sports') {
+    // Enforce department verification for sports category only (excluding Duo)
+    if (event.category === 'sports' && event.type !== 'duo') {
       const leader = users.find(u => u.email.toLowerCase() === targetTeam.leaderEmail.toLowerCase());
       const leaderBranch = leader?.branch || targetTeam.teamName;
       if (leaderBranch && registeredUser.branch.trim().toUpperCase() !== leaderBranch.trim().toUpperCase()) {

@@ -150,8 +150,8 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
         }
 
-        // Department Security Check for Sports Team & Duo Events
-        if (event.category === 'sports') {
+        // Department Security Check for Sports Team & Duo Events (excluding Duo)
+        if (event.category === 'sports' && event.type !== 'duo') {
           const leaderBranch = leaderUser?.branch || (teamObj ? users.find(u => u.email.toLowerCase() === teamObj.leaderEmail.toLowerCase())?.branch : null);
           const userBranch = user.branch?.trim().toLowerCase();
           const targetBranch = leaderBranch?.trim().toLowerCase();
@@ -313,9 +313,9 @@ export async function POST(request: Request) {
           }
           uniqueMembers.add(roll);
 
-          // Find student account to verify branch for sports events only
+          // Find student account to verify branch for sports events only (excluding Duo)
           const tmAccount = users.find(u => u.rollNo?.trim().toUpperCase() === roll);
-          if (tmAccount && event.category === 'sports') {
+          if (tmAccount && event.category === 'sports' && event.type !== 'duo') {
             const tmBranch = tmAccount.branch?.trim().toLowerCase() || '';
             if (tmBranch && leaderBranch && tmBranch !== leaderBranch) {
               return NextResponse.json({

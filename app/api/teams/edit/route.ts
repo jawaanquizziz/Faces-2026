@@ -168,8 +168,8 @@ export async function POST(req: Request) {
         }, { status: 400 });
       }
 
-      // Department verification for sports category
-      if (event.category === 'sports') {
+      // Department verification for sports category (excluding Duo)
+      if (event.category === 'sports' && event.type !== 'duo') {
         const leaderBranch = leaderUser?.branch || registeredUser.branch;
         if (leaderBranch && registeredUser.branch.trim().toUpperCase() !== leaderBranch.trim().toUpperCase()) {
           return NextResponse.json({

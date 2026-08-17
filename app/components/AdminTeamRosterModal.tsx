@@ -44,7 +44,7 @@ export default function AdminTeamRosterModal({
       return;
     }
     try {
-      const branchParam = (event.category === 'sports' && leaderUser.branch) ? `&branch=${encodeURIComponent(leaderUser.branch.trim())}` : '';
+      const branchParam = (event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) ? `&branch=${encodeURIComponent(leaderUser.branch.trim())}` : '';
       const res = await fetch(`/api/students?q=${encodeURIComponent(query.trim())}${branchParam}`);
       if (res.ok) {
         const data = await res.json();
@@ -75,7 +75,7 @@ export default function AdminTeamRosterModal({
       return;
     }
 
-    if (event.category === 'sports' && leaderUser.branch) {
+    if (event.category === 'sports' && event.type !== 'duo' && leaderUser.branch) {
       if (newBranch.trim().toUpperCase() !== leaderUser.branch.trim().toUpperCase()) {
         setError(`Department Security Restriction: This sports team belongs to ${leaderUser.branch}. Cannot add player from ${newBranch}.`);
         return;
@@ -313,10 +313,10 @@ export default function AdminTeamRosterModal({
                 type="text"
                 value={newBranch}
                 onChange={e => setNewBranch(e.target.value.toUpperCase())}
-                disabled={event.category === 'sports'}
+                disabled={event.category === 'sports' && event.type !== 'duo'}
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 font-bold uppercase text-white focus:border-amber-400 focus:outline-none disabled:opacity-75"
               />
-              {event.category === 'sports' && (
+              {event.category === 'sports' && event.type !== 'duo' && (
                 <span className="text-[10px] text-amber-400 mt-1 block">
                   Locked to department ({leaderUser.branch}) for sports event.
                 </span>

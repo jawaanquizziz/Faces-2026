@@ -128,7 +128,8 @@ export default function ProfilePage() {
     }
     try {
       const isSports = editingTeamData?.event?.category === 'sports';
-      const branchParam = (isSports && session?.branch) ? `&branch=${encodeURIComponent(session.branch.trim())}` : '';
+      const isDuo = editingTeamData?.event?.type === 'duo';
+      const branchParam = (isSports && !isDuo && session?.branch) ? `&branch=${encodeURIComponent(session.branch.trim())}` : '';
       const res = await fetch(`/api/students?q=${encodeURIComponent(val.trim())}${branchParam}`);
       if (res.ok) {
         const data = await res.json();

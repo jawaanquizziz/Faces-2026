@@ -358,54 +358,6 @@ export default function SettingsTab() {
         )}
       </div>
 
-      {/* CARD 3: DANGER ZONE - DATABASE RESET */}
-      <div className="rounded-2xl border border-red-500/30 bg-red-950/10 backdrop-blur-xl p-6 sm:p-8 space-y-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-red-500/20 pb-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">
-              <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
-              Danger Zone
-            </span>
-            <h3 className="text-lg font-bold text-white mt-2">
-              Wipe Database & Fresh Reset
-            </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Deletes all student profiles, team rosters, and event registrations across both Postgres and Supabase Cloud.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-red-950/20 border border-red-500/20 p-4 rounded-xl">
-          <div className="text-xs text-zinc-300 leading-relaxed">
-            <strong className="text-red-400 font-bold block mb-1">⚠️ Warning: Irreversible Action</strong>
-            Clicking this button will completely purge all user registration records, team codes, and reset event counters to 0.
-          </div>
-
-          <button
-            type="button"
-            onClick={async () => {
-              const confirmMsg = confirm("🚨 ARE YOU SURE YOU WANT TO WIPE ALL USER AND EVENT REGISTRATION RECORDS?\n\nThis will permanently delete all student registrations, team rosters, and reset all event counters across both Postgres and Supabase Cloud.");
-              if (!confirmMsg) return;
-
-              try {
-                const res = await fetch('/api/admin/reset-db', { method: 'POST' });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                  alert("✅ Database records wiped successfully! All accounts and teams are now fresh.");
-                  window.location.reload();
-                } else {
-                  alert("❌ Error wiping database: " + (data.error || "Failed to reset database"));
-                }
-              } catch (err: any) {
-                alert("❌ Request error: " + err.message);
-              }
-            }}
-            className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-red-600/30 cursor-pointer whitespace-nowrap"
-          >
-            🔥 Wipe Database & Fresh Start
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
