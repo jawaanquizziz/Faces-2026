@@ -14,7 +14,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized: Please log in to make payments.' }, { status: 401 });
     }
 
-    const { eventId } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const { eventId } = body || {};
     if (!eventId) {
       return NextResponse.json({ error: 'eventId is required.' }, { status: 400 });
     }

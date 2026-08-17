@@ -320,12 +320,19 @@ export default function RegisterModal({ isOpen, event, user, onClose, onSuccess 
         })
       });
 
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || 'Registration failed.');
+      const text = await res.text();
+      let data: any = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { error: 'Server returned an invalid response.' };
       }
 
-      const updatedSession: UserSession = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Registration failed.');
+      }
+
+      const updatedSession: UserSession = data;
       const savedDetail = updatedSession.registrationDetails?.[event.id];
 
       setLoading(false);

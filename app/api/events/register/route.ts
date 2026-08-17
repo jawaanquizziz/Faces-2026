@@ -24,7 +24,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized: Please log in to register for events.' }, { status: 401 });
     }
 
-    const { eventId, email, detail, mode, teamCodeToJoin } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const { eventId, email, detail, mode, teamCodeToJoin } = body || {};
 
     if (!eventId || !email) {
       return NextResponse.json({ error: 'Event ID and user Email are required!' }, { status: 400 });

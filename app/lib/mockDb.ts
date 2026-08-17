@@ -224,12 +224,18 @@ export async function loginUser(rollNo: string, passwordEntered: string): Promis
     body: JSON.stringify({ rollNo, password: passwordEntered })
   });
   
+  const text = await res.text();
+  let data: any = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { error: 'Server returned an invalid response.' };
+  }
+
   if (!res.ok) {
-    const errData = await res.json();
-    throw new Error(errData.error || 'Invalid credentials. Check your roll number and password!');
+    throw new Error(data.error || 'Invalid credentials. Check your roll number and password!');
   }
   
-  const data = await res.json();
   const user: UserSession = data.user || data;
   user.plainPassword = passwordEntered;
   saveUserSession(user);
@@ -250,12 +256,18 @@ export async function registerUser(
     body: JSON.stringify({ fullName, rollNo, branch, email, password: passwordGenerated, phoneNo })
   });
   
+  const text = await res.text();
+  let data: any = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { error: 'Server returned an invalid response.' };
+  }
+
   if (!res.ok) {
-    const errData = await res.json();
-    throw new Error(errData.error || 'Registration failed.');
+    throw new Error(data.error || 'Registration failed.');
   }
   
-  const data = await res.json();
   const user: UserSession = data.user || data;
   user.plainPassword = passwordGenerated;
   saveUserSession(user);
@@ -282,12 +294,19 @@ export async function toggleEventRegistration(
     body: JSON.stringify({ eventId, email: session.email, detail })
   });
   
+  const text = await res.text();
+  let data: any = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { error: 'Server returned an invalid response.' };
+  }
+
   if (!res.ok) {
-    const errData = await res.json();
-    throw new Error(errData.error || 'Event registration toggle failed.');
+    throw new Error(data.error || 'Event registration toggle failed.');
   }
   
-  const updatedUser = await res.json();
+  const updatedUser = data;
   sessionStorage.setItem('faces_session', JSON.stringify(updatedUser));
   return updatedUser;
 }

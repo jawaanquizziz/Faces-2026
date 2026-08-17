@@ -159,7 +159,13 @@ export default function AuthPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: identifier, password }),
         });
-        const data = await res.json();
+        const text = await res.text();
+        let data: any = {};
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch {
+          data = { error: 'Server returned an invalid response. Please try again.' };
+        }
         if (res.ok && data.success) {
           if (data.role === 'fairs') {
             sessionStorage.setItem('faces_fairs', 'true');
@@ -177,7 +183,7 @@ export default function AuthPage() {
             router.push('/oauthcouncil');
           }
         } else {
-          throw new Error(data.error || 'Login failed.');
+          throw new Error(data.error || 'Login failed. Please check your credentials.');
         }
 
       } else {

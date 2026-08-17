@@ -16,7 +16,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { fullName, rollNo, branch, email, password, phoneNo } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const { fullName, rollNo, branch, email, password, phoneNo } = body || {};
 
     if (!fullName || !rollNo || !branch || !email || !password) {
       return NextResponse.json({ error: 'All fields are required!' }, { status: 400 });

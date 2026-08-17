@@ -20,8 +20,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized: Please log in as team leader.' }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { teamCode, eventId, action, player, isSubstitute, newTeamName } = body;
+    const body = await req.json().catch(() => ({}));
+    const { teamCode, eventId, action, player, isSubstitute, newTeamName } = body || {};
 
     if (!teamCode || !eventId) {
       return NextResponse.json({ error: 'Team code and Event ID are required.' }, { status: 400 });

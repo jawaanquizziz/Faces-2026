@@ -25,8 +25,8 @@ import { checkRateLimit, getClientIp } from '../../../lib/rateLimit';
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const body = await request.json();
-    const { rollNo, email, password } = body;
+    const body = await request.json().catch(() => ({}));
+    const { rollNo, email, password } = body || {};
 
     // 1. ADMIN LOGIN FLOW
     if (email) {
