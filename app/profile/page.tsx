@@ -282,22 +282,22 @@ export default function ProfilePage() {
         },
         handler: async function (response: any) {
           try {
-            const res = await fetch('/api/events/register', {
+            const res = await fetch('/api/events/verify-payment', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 eventId: eventItem.id,
-                email: session?.email,
-                mode: 'pay_online',
-                paymentId: response.razorpay_payment_id,
-                orderId: response.razorpay_order_id
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature
               })
             });
-            if (!res.ok) throw new Error('Failed to update registration status on server.');
             const updated = await res.json();
+            if (!res.ok) throw new Error(updated.error || 'Payment verification failed on server.');
             setSession(updated);
             sessionStorage.setItem('faces_session', JSON.stringify(updated));
-            alert(`Payment Successful! Razorpay Payment ID: ${response.razorpay_payment_id}`);
+            localStorage.setItem('faces_session', JSON.stringify(updated));
+            alert(`Payment Verified & Confirmed! Razorpay Payment ID: ${response.razorpay_payment_id}`);
           } catch (err: any) {
             alert(err.message || 'Failed to finalize payment registration.');
           }
