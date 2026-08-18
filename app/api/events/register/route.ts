@@ -111,7 +111,10 @@ export async function POST(request: Request) {
     } else if (!isRegistering) {
       if (mode === 'unregister') {
         const prevDetail = user.registrationDetails?.[eventId];
-        if (prevDetail?.paymentStatus === 'paid') {
+        const teamCode = prevDetail?.teamCode;
+        const teamObj = teamCode ? teams.find(t => t.teamCode === teamCode && t.eventId === eventId) : null;
+        const isTeamPaid = teamObj?.paymentStatus === 'paid';
+        if (prevDetail?.paymentStatus === 'paid' || isTeamPaid) {
           return NextResponse.json({
             error: 'You cannot unregister from this event because your payment has already been completed and confirmed.'
           }, { status: 400 });
@@ -214,6 +217,13 @@ export async function POST(request: Request) {
 
         if (!teamObj && !leaderUser) {
           return NextResponse.json({ error: `Invalid Team Code "${cleanCode}". No active team found with this 5-digit code for this event.` }, { status: 404 });
+        }
+
+        const isTeamPaid = (teamObj?.paymentStatus === 'paid') || (leaderUser?.registrationDetails?.[eventId]?.paymentStatus === 'paid');
+        if (isTeamPaid) {
+          return NextResponse.json({
+            error: 'Locked: This team has already completed payment. New members cannot join a paid team.'
+          }, { status: 400 });
         }
 
         // Department Security Check for Sports Team & Duo Events (excluding Duo)

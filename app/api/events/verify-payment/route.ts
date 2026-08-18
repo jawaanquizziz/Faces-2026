@@ -8,6 +8,7 @@ import {
   saveTeamToDb,
   getEventsFromDb,
 } from '../../../lib/db';
+import { sendRegisteredEventsEmail } from '../../../lib/email';
 
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
 
@@ -116,6 +117,48 @@ export async function POST(request: Request) {
           await saveUserToDb(u);
         }
       }
+    }
+
+    // ── Step 4: Dispatch updated registration summary email with invoice and WhatsApp links ──
+    try {
+      const allEvents = await getEventsFromDb();
+      const recipientUsers = teamCode
+        ? users.filter(u => u.registrationDetails?.[eventId]?.teamCode === teamCode)
+        : [user];
+
+      for (const recipient of recipientUsers) {
+        if (!recipient.email) continue;
+        const userEventIds = recipient.registeredEvents || [];
+        const eventsList = userEventIds.map((eId) => {
+          const ev = allEvents.find((e) => e.id === eId);
+          const d = recipient.registrationDetails?.[eId];
+          return {
+            id: eId,
+            title: ev?.title || eId,
+            category: ev?.category || 'Event',
+            day: ev?.day,
+            date: ev?.date,
+            time: ev?.time,
+            venue: ev?.venue,
+            teamName: d?.teamName,
+            teamCode: d?.teamCode,
+            status: d?.status || 'confirmed',
+            paymentStatus: d?.paymentStatus || 'unpaid',
+            price: ev?.price,
+            whatsappLink: ev?.whatsappLink
+          };
+        });
+
+        void sendRegisteredEventsEmail({
+          to: recipient.email,
+          fullName: recipient.fullName,
+          rollNo: recipient.rollNo,
+          branch: recipient.branch || 'GENERAL',
+          eventsList
+        });
+      }
+    } catch (emailErr) {
+      console.error('[verify-payment] Failed to send updated email:', emailErr);
     }
 
     return NextResponse.json(user);
