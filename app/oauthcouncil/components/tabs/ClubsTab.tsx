@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Building2, Users, Receipt, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
 import type { EventItem, UserSession } from '../../lib/adminTypes';
-import { computeClubStats, formatINR } from '../../lib/adminFilters';
+import { computeClubStats, formatINR, getPaidCount } from '../../lib/adminFilters';
 
 interface ClubsTabProps {
   events: EventItem[];
@@ -14,8 +14,8 @@ export default function ClubsTab({ events, users }: ClubsTabProps) {
   const [expandedClubId, setExpandedClubId] = useState<string | null>(null);
 
   const clubStats = useMemo(() => {
-    return computeClubStats(events);
-  }, [events]);
+    return computeClubStats(events, users);
+  }, [events, users]);
 
   const totalRegistrationsAllClubs = useMemo(() => {
     return clubStats.reduce((sum, c) => sum + c.registrants, 0);
@@ -125,24 +125,27 @@ export default function ClubsTab({ events, users }: ClubsTabProps) {
 
                   {isExpanded && (
                     <div className="mt-3 space-y-2 divide-y divide-white/5 border border-white/10 rounded-xl bg-black/60 p-3">
-                      {club.events.map((e) => (
-                        <div key={e.id} className="pt-2 first:pt-0 flex items-center justify-between text-xs">
-                          <div>
-                            <span className="font-bold text-white">{e.title}</span>
-                            <span className="text-[10px] text-zinc-400 block">
-                              Day {e.day} • {e.type.toUpperCase()} • ₹{e.price || 0}/seat
-                            </span>
+                      {club.events.map((e) => {
+                        const paidCount = getPaidCount(e, users);
+                        return (
+                          <div key={e.id} className="pt-2 first:pt-0 flex items-center justify-between text-xs">
+                            <div>
+                              <span className="font-bold text-white">{e.title}</span>
+                              <span className="text-[10px] text-zinc-400 block">
+                                Day {e.day} • {e.type.toUpperCase()} • ₹{e.price || 0}/seat
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <span className="font-mono font-bold text-amber-300">
+                                {paidCount} / {e.maxParticipants} Paid
+                              </span>
+                              <span className="text-[10px] text-emerald-400 block font-mono">
+                                ₹{formatINR((e.price || 0) * paidCount)}
+                              </span>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <span className="font-mono font-bold text-amber-300">
-                              {e.registeredCount} / {e.maxParticipants}
-                            </span>
-                            <span className="text-[10px] text-emerald-400 block font-mono">
-                              ₹{formatINR((e.price || 0) * (e.registeredCount || 0))}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

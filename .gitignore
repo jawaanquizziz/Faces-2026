@@ -53,4 +53,7 @@ graphify-out/
 /.agent/
 .agent/
 
+# temporary debug / test scripts (never commit these)
+/tmp/
+tmp/
 

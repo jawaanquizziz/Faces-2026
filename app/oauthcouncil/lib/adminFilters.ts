@@ -57,10 +57,35 @@ export function formatINR(value: number): string {
   return inr.format(Math.round(value || 0));
 }
 
-/** Sum revenue across an array of events. */
-export function totalRevenue(events: EventItem[]): number {
+/** Helper to compute actual paid registrations/teams size for an event. */
+export function getPaidCount(e: EventItem, users?: UserSession[]): number {
+  if (!users || users.length === 0) {
+    return e.registeredCount || 0;
+  }
+  const isTeamEvent = e.type === 'team' || e.type === 'duo';
+  const paidUsers = users.filter(u => {
+    const detail = u.registrationDetails?.[e.id];
+    return detail?.paymentStatus === 'paid';
+  });
+
+  if (isTeamEvent) {
+    const teamCodes = new Set<string>();
+    for (const u of paidUsers) {
+      const code = u.registrationDetails?.[e.id]?.teamCode;
+      if (code) {
+        teamCodes.add(code);
+      }
+    }
+    return teamCodes.size;
+  } else {
+    return paidUsers.length;
+  }
+}
+
+/** Sum revenue across an array of events based on confirmed payments. */
+export function totalRevenue(events: EventItem[], users?: UserSession[]): number {
   return (events || []).reduce(
-    (sum, e) => sum + (e?.price || 0) * (e?.registeredCount || 0),
+    (sum, e) => sum + (e?.price || 0) * getPaidCount(e, users),
     0,
   );
 }
@@ -76,7 +101,7 @@ export function totalRegistrations(users: UserSession[]): number {
 /** Build the ClubsTab dataset from the raw events list. Each club is a
  *  curated cluster of events so the revenue split per department reads
  *  cleanly to an admin. */
-export function computeClubStats(events: EventItem[]): ClubSummary[] {
+export function computeClubStats(events: EventItem[], users?: UserSession[]): ClubSummary[] {
   const defs: {
     id: string;
     name: string;
@@ -143,13 +168,13 @@ export function computeClubStats(events: EventItem[]): ClubSummary[] {
   ];
 
 
-  const totalGross = totalRevenue(events);
+  const totalGross = totalRevenue(events, users);
 
   return defs.map(def => {
     const clubEvents = events.filter(def.pick);
-    const gross = totalRevenue(clubEvents);
+    const gross = totalRevenue(clubEvents, users);
     const registrants = clubEvents.reduce(
-      (sum, e) => sum + (e.registeredCount || 0),
+      (sum, e) => sum + getPaidCount(e, users),
       0,
     );
     return {

@@ -7,6 +7,7 @@ import {
   saveEventToDb, 
   saveTeamToDb,
   deleteTeamFromDb,
+  removePlayerFromTeamInDb,
   getPaymentSettingsFromDb
 } from '../../../lib/db';
 import { TeamItem } from '../../../lib/mockDb';
@@ -109,20 +110,82 @@ export async function POST(request: Request) {
       }
     } else if (!isRegistering) {
       if (mode === 'unregister') {
-        // Unregister
-        user.registeredEvents.splice(registeredIndex, 1);
         const prevDetail = user.registrationDetails?.[eventId];
+        if (prevDetail?.paymentStatus === 'paid') {
+          return NextResponse.json({
+            error: 'You cannot unregister from this event because your payment has already been completed and confirmed.'
+          }, { status: 400 });
+        }
+
+        // --- Step 1: Clean up the primary user's own registration data ---
+        user.registeredEvents.splice(registeredIndex, 1);
         if (user.registrationDetails) {
           delete user.registrationDetails[eventId];
         }
 
-        if (prevDetail?.teamCode && (prevDetail as any)?.isLeader !== false) {
-          await deleteTeamFromDb(prevDetail.teamCode);
+        const isTeamMemberNotLeader = !!(prevDetail?.teamCode && (prevDetail as any)?.isLeader === false);
+
+        if (prevDetail?.teamCode) {
+          const isLeader = !isTeamMemberNotLeader;
+          if (isLeader) {
+            // --- Step 2a (Leader): Delete the team record from DB ---
+            await deleteTeamFromDb(prevDetail.teamCode);
+
+            // --- Step 3a (Leader): Cascade-wipe all teammates' registrations ---
+            for (const u of users) {
+              if (u.email.toLowerCase() !== user.email.toLowerCase() &&
+                  u.registrationDetails?.[eventId]?.teamCode === prevDetail.teamCode) {
+                if (u.registeredEvents) {
+                  u.registeredEvents = u.registeredEvents.filter((id) => id !== eventId);
+                }
+                if (u.registrationDetails) {
+                  delete u.registrationDetails[eventId];
+                }
+                await saveUserToDb(u);
+              }
+            }
+          } else {
+            // --- Step 2b (Teammate): Remove from the team table roster ---
+            try {
+              await removePlayerFromTeamInDb(prevDetail.teamCode, user.rollNo);
+            } catch (e) {
+              console.error('Failed to remove player from team record:', e);
+            }
+
+            // --- Step 3b (Teammate): Remove from leader's teammate/substitute list ---
+            const leaderUser = users.find((u) =>
+              u.registrationDetails?.[eventId]?.teamCode === prevDetail.teamCode &&
+              (u.registrationDetails?.[eventId] as any)?.isLeader !== false
+            );
+            if (leaderUser && leaderUser.registrationDetails?.[eventId]) {
+              const lDetail = leaderUser.registrationDetails[eventId];
+              lDetail.teammates = (lDetail.teammates || []).filter(
+                (m: any) => (m.rollNo || '').trim().toUpperCase() !== user.rollNo.toUpperCase()
+              );
+              lDetail.substitutes = (lDetail.substitutes || []).filter(
+                (s: any) => (s.rollNo || '').trim().toUpperCase() !== user.rollNo.toUpperCase()
+              );
+              await saveUserToDb(leaderUser);
+            }
+          }
         }
 
-        if (!prevDetail?.teamCode || (prevDetail as any)?.isLeader !== false) {
+        // --- Step 4: Save the primary user AFTER all cascades, so the DB
+        //     live-count query in getEventsFromDb sees the cleaned-up state ---
+        await saveUserToDb(user);
+
+        // --- Step 5: Update the event slot count ---
+        // Solo / duo / team-leader cancel → free one slot
+        // Teammate just leaving         → team slot still occupied, do NOT decrement
+        if (!isTeamMemberNotLeader) {
           event.registeredCount = Math.max(0, event.registeredCount - 1);
         }
+
+        // Save event (also busts cache) so admin panel reflects correct slots immediately
+        await saveEventToDb(event);
+
+        // Return early for unregister — skip the generic save + email logic below
+        return NextResponse.json(user);
       } else {
         return NextResponse.json(
           { error: 'You are already registered for this event! Please go to your Account Page to check your registered events.' },

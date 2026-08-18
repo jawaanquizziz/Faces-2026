@@ -120,6 +120,41 @@ export default function ProfilePage() {
 
   const [teamsInfo, setTeamsInfo] = useState<Record<string, any>>({});
 
+  // Unregister confirmation dialog state
+  const [unregisterEventId, setUnregisterEventId] = useState<string | null>(null);
+  const [unregisterLoading, setUnregisterLoading] = useState(false);
+  const [unregisterError, setUnregisterError] = useState<string | null>(null);
+
+  const handleUnregister = async (eventId: string) => {
+    if (!session) return;
+    setUnregisterLoading(true);
+    setUnregisterError(null);
+    try {
+      const res = await fetch('/api/events/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId,
+          email: session.email,
+          mode: 'unregister'
+        })
+      });
+      const text = await res.text();
+      let data: any = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = { error: 'Invalid server response.' }; }
+      if (!res.ok) throw new Error(data.error || 'Failed to unregister.');
+      // Update local session from server response
+      setSession(data);
+      sessionStorage.setItem('faces_session', JSON.stringify(data));
+      localStorage.setItem('faces_session', JSON.stringify(data));
+      setUnregisterEventId(null);
+    } catch (err: any) {
+      setUnregisterError(err.message || 'Failed to unregister.');
+    } finally {
+      setUnregisterLoading(false);
+    }
+  };
+
   const handleMemberRollSearch = async (val: string) => {
     setAddMemberRoll(val);
     if (!val.trim() || val.length < 2) {
@@ -897,7 +932,22 @@ export default function ProfilePage() {
 
                       {/* Payment Action at the bottom */}
                       <div className="p-4 pt-0">
-                        <div className="pt-2 border-t border-zinc-900/50">
+                        <div className="pt-2 border-t border-zinc-900/50 space-y-2">
+
+                          {/* ── UNREGISTER BUTTON (only shown when NOT paid) ── */}
+                          {!isPaid && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUnregisterError(null);
+                                setUnregisterEventId(event.id);
+                              }}
+                              className="w-full py-2 bg-red-950/40 hover:bg-red-950/70 text-red-400 hover:text-red-300 border border-red-900/50 hover:border-red-700/60 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 font-mono"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                              Cancel Registration
+                            </button>
+                          )}
                           {isPaid ? (
                             <div className="space-y-2">
                               <div className="w-full py-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-xl text-center text-[10px] font-black uppercase tracking-widest font-mono">
@@ -1047,6 +1097,87 @@ export default function ProfilePage() {
           </div>
 
         </div>
+
+        {/* ── UNREGISTER CONFIRMATION MODAL ── */}
+        {unregisterEventId && (() => {
+          const confirmEvent = events.find(e => e.id === unregisterEventId);
+          const confirmDetail = session?.registrationDetails?.[unregisterEventId];
+          const confirmPaid = confirmDetail?.paymentStatus === 'paid';
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-fadeIn">
+              <div className="w-full max-w-sm bg-[#0a0b0f]/95 border-2 border-red-800/50 rounded-3xl p-6 space-y-5 shadow-[0_0_50px_rgba(239,68,68,0.15),0_10px_50px_rgba(0,0,0,0.85)] animate-scaleUp">
+                
+                {/* Icon */}
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <div className="w-14 h-14 bg-red-950/50 border border-red-800/50 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-white uppercase tracking-tight font-outfit">Cancel Registration?</h3>
+                    <p className="text-xs text-zinc-400 font-medium mt-1 leading-relaxed">
+                      Are you sure you want to cancel your registration for
+                      {' '}<strong className="text-white">{confirmEvent?.title || unregisterEventId}</strong>?
+                    </p>
+                  </div>
+                </div>
+
+                {confirmPaid ? (
+                  // Paid — block unregister
+                  <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-center">
+                    <p className="text-xs text-amber-300 font-bold leading-relaxed">
+                      🔒 Your payment for this event is confirmed. Unregistration is permanently blocked to protect your booking.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="p-3 bg-red-950/30 border border-red-900/40 rounded-2xl">
+                      <p className="text-[11px] text-red-300/80 font-medium leading-relaxed text-center">
+                        ⚠️ This will remove you {confirmDetail?.teamCode ? '(and delete your team if you are the leader)' : ''} from this event. You can re-register later if slots are available.
+                      </p>
+                    </div>
+
+                    {unregisterError && (
+                      <div className="p-3 bg-red-950/70 border border-red-800 rounded-2xl text-red-200 text-xs font-semibold text-center">
+                        {unregisterError}
+                      </div>
+                    )}
+
+                    <div className="space-y-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={unregisterLoading}
+                        onClick={() => handleUnregister(unregisterEventId)}
+                        className="w-full py-3.5 bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_20px_rgba(239,68,68,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2"
+                      >
+                        {unregisterLoading ? (
+                          <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" />Cancelling...</span>
+                        ) : 'Yes, Cancel My Registration'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={unregisterLoading}
+                        onClick={() => { setUnregisterEventId(null); setUnregisterError(null); }}
+                        className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold text-xs uppercase tracking-wider rounded-2xl border border-zinc-800 transition-colors cursor-pointer text-center"
+                      >
+                        Keep Registration
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {confirmPaid && (
+                  <button
+                    type="button"
+                    onClick={() => { setUnregisterEventId(null); setUnregisterError(null); }}
+                    className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-bold text-xs uppercase tracking-wider rounded-2xl border border-zinc-800 transition-colors cursor-pointer text-center"
+                  >
+                    Close
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Relocated Logout button */}
         <div className="pt-8 pb-4 flex justify-center">
