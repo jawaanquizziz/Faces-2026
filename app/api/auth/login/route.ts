@@ -87,16 +87,17 @@ export async function POST(request: Request) {
       const envAdminPlaintext = process.env.ADMIN_PASSWORD || '';
 
       if (envAdminEmail && emailInput === envAdminEmail) {
-        if (envAdminPlaintext && passwordInput === envAdminPlaintext) {
-          authenticatedAdmin = {
-            fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
-            email: envAdminEmail,
-            role: 'admin',
-          };
-        } else if (envAdminPassHash) {
-          const isDirectMatch = passwordInput === envAdminPassHash;
-          const authResult = isDirectMatch ? { matches: true } : verifyPassword(passwordInput, envAdminPassHash);
+        if (envAdminPassHash) {
+          const authResult = verifyPassword(passwordInput, envAdminPassHash);
           if (authResult.matches) {
+            authenticatedAdmin = {
+              fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
+              email: envAdminEmail,
+              role: 'admin',
+            };
+          }
+        } else if (envAdminPlaintext && process.env.NODE_ENV !== 'production') {
+          if (passwordInput === envAdminPlaintext) {
             authenticatedAdmin = {
               fullName: process.env.ADMIN_DISPLAY_NAME || 'Festival Admin',
               email: envAdminEmail,

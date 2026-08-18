@@ -5,7 +5,7 @@
  * enforcing presence in production runtime.
  */
 
-const REQUIRED_SECRETS = ['JWT_SECRET', 'ADMIN_SECRET', 'OFFLINE_SECRET'] as const;
+const REQUIRED_SECRETS = ['JWT_SECRET', 'ADMIN_SECRET', 'OFFLINE_SECRET', 'FAIRS_SECRET'] as const;
 
 function validateSecrets(): void {
   if (process.env.NEXT_PHASE === 'phase-production-build') {
