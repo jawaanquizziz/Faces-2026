@@ -3,6 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
+/* ── Rush Mania Sub-Games Definition ────────────────────────────────── */
+const RUSH_MANIA_SUB_GAMES = [
+  { id: 'ping-pong', label: 'Ping Pong Challenge', emoji: '🏓' },
+  { id: 'can-knockdown', label: 'Can Knockdown Challenge', emoji: '🎯' },
+  { id: 'water-bottle-flip', label: 'Water Bottle Flip', emoji: '💧' },
+  { id: 'electric-buzz', label: 'Electric Buzz', emoji: '⚡' },
+  { id: 'ring-toss', label: 'Ring Toss Challenge', emoji: '⭕' },
+  { id: 'basket-toss', label: 'Basket Toss', emoji: '🏀' },
+] as const;
+
 interface UserStudent {
   fullName: string;
   rollNo: string;
@@ -25,6 +35,15 @@ interface EnrichedEvent {
   paymentStatus: string;
   winningPoints: number;
   gamePlays: number;
+  rushManiaPoints?: Record<string, number>;
+}
+
+interface LeaderboardEntry {
+  fullName: string;
+  rollNo: string;
+  branch: string;
+  totalPoints: number;
+  subGamePoints: Record<string, number>;
 }
 
 export default function FairsPage() {
@@ -49,13 +68,21 @@ export default function FairsPage() {
   });
   const [loadingStats, setLoadingStats] = useState(true);
 
-  // Points input per event
+  // Sub-game points input per Rush Mania event
+  const [subGameInputMap, setSubGameInputMap] = useState<Record<string, Record<string, string>>>({});
+  const [savingSubGame, setSavingSubGame] = useState<Record<string, boolean>>({});
+
+  // Legacy Points input per event (non Rush Mania events)
   const [pointsInputMap, setPointsInputMap] = useState<Record<string, string>>({});
   const [savingPointsMap, setSavingPointsMap] = useState<Record<string, boolean>>({});
 
   // Ticket issuing
   const [issuingTicket, setIssuingTicket] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Leaderboard
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
 
   // 1. Authenticate Guard
   useEffect(() => {
@@ -67,6 +94,7 @@ export default function FairsPage() {
     } else {
       setIsAuthenticated(true);
       void fetchStats();
+      void fetchLeaderboard();
     }
   }, [router]);
 
@@ -95,6 +123,24 @@ export default function FairsPage() {
     }
   };
 
+  const fetchLeaderboard = async () => {
+    try {
+      setLoadingLeaderboard(true);
+      const res = await fetch('/api/fairs/leaderboard');
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLeaderboard(data.leaderboard || []);
+      }
+    } catch {
+      // Ignore
+    } finally {
+      setLoadingLeaderboard(false);
+    }
+  };
+
+  const isRushManiaEvent = (ev: EnrichedEvent) =>
+    ev.title?.toLowerCase().includes('rush mania') || ev.id.includes('rush-mania');
+
   const handleSearch = async (e?: React.FormEvent, overrideQuery?: string) => {
     if (e) e.preventDefault();
     const queryToUse = (overrideQuery ?? searchQuery).trim();
@@ -120,11 +166,23 @@ export default function FairsPage() {
         setStudent(data.user);
         setEvents(data.events || []);
 
-        // Initialize points inputs
+        // Initialize sub-game input maps for Rush Mania events
+        const sgMap: Record<string, Record<string, string>> = {};
         const pMap: Record<string, string> = {};
+
         (data.events || []).forEach((ev: EnrichedEvent) => {
-          pMap[ev.id] = String(ev.winningPoints || 0);
+          if (isRushManiaEvent(ev)) {
+            const existingSubPoints = ev.rushManiaPoints || {};
+            sgMap[ev.id] = {};
+            RUSH_MANIA_SUB_GAMES.forEach((game) => {
+              sgMap[ev.id][game.id] = String(existingSubPoints[game.id] || 0);
+            });
+          } else {
+            pMap[ev.id] = String(ev.winningPoints || 0);
+          }
         });
+
+        setSubGameInputMap(sgMap);
         setPointsInputMap(pMap);
       }
     } catch (err: any) {
@@ -152,9 +210,9 @@ export default function FairsPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         showToast('success', data.message);
-        // Refresh loaded student & global stats
         await handleSearch(undefined, student.rollNo);
         await fetchStats();
+        await fetchLeaderboard();
       } else {
         showToast('error', data.error || 'Failed to issue game pass.');
       }
@@ -162,6 +220,45 @@ export default function FairsPage() {
       showToast('error', err.message || 'Transaction failed.');
     } finally {
       setIssuingTicket(false);
+    }
+  };
+
+  const handleSaveSubGamePoints = async (eventId: string, subGameId: string) => {
+    if (!student) return;
+    const pts = subGameInputMap[eventId]?.[subGameId];
+    if (pts === undefined || isNaN(Number(pts))) {
+      showToast('error', 'Please enter a valid numeric points value.');
+      return;
+    }
+
+    const key = `${eventId}:${subGameId}`;
+    setSavingSubGame((prev) => ({ ...prev, [key]: true }));
+
+    try {
+      const res = await fetch('/api/fairs/assign-points', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rollNo: student.rollNo,
+          eventId,
+          subGameId,
+          points: Number(pts),
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast('success', `Points updated for ${subGameId.replace(/-/g, ' ')}!`);
+        await handleSearch(undefined, student.rollNo);
+        await fetchStats();
+        await fetchLeaderboard();
+      } else {
+        showToast('error', data.error || 'Failed to update points.');
+      }
+    } catch (err: any) {
+      showToast('error', err.message || 'Failed to update points.');
+    } finally {
+      setSavingSubGame((prev) => ({ ...prev, [key]: false }));
     }
   };
 
@@ -191,6 +288,7 @@ export default function FairsPage() {
         showToast('success', `Winning points updated for ${student.fullName}!`);
         await handleSearch(undefined, student.rollNo);
         await fetchStats();
+        await fetchLeaderboard();
       } else {
         showToast('error', data.error || 'Failed to update points.');
       }
@@ -261,7 +359,7 @@ export default function FairsPage() {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => void fetchStats()}
+              onClick={() => { void fetchStats(); void fetchLeaderboard(); }}
               title="Refresh Stats"
               className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 transition-colors cursor-pointer"
             >
@@ -419,20 +517,19 @@ export default function FairsPage() {
 
                 {events.length === 0 ? (
                   <div className="p-6 rounded-2xl border border-white/5 bg-black/40 text-center text-xs text-zinc-400">
-                    Student is not currently registered for any specific events. Click "Issue Rush Mania Pass" above to add a ticket session.
+                    Student is not currently registered for any specific events. Click &quot;Issue Rush Mania Pass&quot; above to add a ticket session.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-4">
                     {events.map((ev) => {
-                      const isRushMania = ev.title?.toLowerCase().includes('rush mania') || ev.id.includes('rush-mania');
+                      const isRM = isRushManiaEvent(ev);
                       const isPaid = ev.paymentStatus === 'paid' || ev.paymentStatus === 'confirmed';
-                      const saving = savingPointsMap[ev.id] || false;
 
                       return (
                         <div
                           key={ev.id}
                           className={`p-5 rounded-2xl border transition-all ${
-                            isRushMania
+                            isRM
                               ? 'border-[#E99C05]/40 bg-[#E99C05]/[0.03]'
                               : 'border-white/10 bg-black/40'
                           }`}
@@ -442,7 +539,7 @@ export default function FairsPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
                                   className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                    isRushMania
+                                    isRM
                                       ? 'bg-[#E99C05]/20 text-[#E99C05]'
                                       : 'bg-white/10 text-zinc-300'
                                   }`}
@@ -468,7 +565,7 @@ export default function FairsPage() {
                               </p>
                             </div>
 
-                            {isRushMania && (
+                            {isRM && (
                               <div className="text-right">
                                 <span className="text-[10px] uppercase font-bold text-zinc-400 block">Game Plays</span>
                                 <span className="text-xl font-extrabold text-[#E99C05] font-mono">
@@ -478,65 +575,217 @@ export default function FairsPage() {
                             )}
                           </div>
 
-                          {/* Points Assignment Box */}
-                          <div className="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                              <label htmlFor={`points-input-${ev.id}`} className="text-[11px] font-bold uppercase text-zinc-400 block">
-                                Assign Winning Points
-                              </label>
-                              <span className="text-[10px] text-zinc-500">Current: {ev.winningPoints} pts</span>
-                            </div>
-
-                            {isPaid ? (
-                              <div className="flex items-center gap-2">
-                                <input
-                                  id={`points-input-${ev.id}`}
-                                  type="number"
-                                  min="0"
-                                  value={pointsInputMap[ev.id] ?? '0'}
-                                  onChange={(e) =>
-                                    setPointsInputMap((prev) => ({
-                                      ...prev,
-                                      [ev.id]: e.target.value,
-                                    }))
-                                  }
-                                  className="w-20 px-3 py-1.5 rounded-xl bg-black/80 border border-white/20 text-white font-mono text-center font-bold text-sm focus:border-[#E99C05] focus:outline-none"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => void handleSavePoints(ev.id)}
-                                  disabled={saving}
-                                  className="px-4 py-2 rounded-xl bg-[#E99C05] hover:bg-[#d48d04] text-black font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
-                                >
-                                  {saving ? 'Saving…' : 'Save Points'}
-                                </button>
+                          {/* ── Rush Mania: Sub-Games Points Grid ──────────────── */}
+                          {isRM && isPaid && (
+                            <div className="mt-5 pt-5 border-t border-white/10">
+                              <div className="flex items-center gap-2 mb-3">
+                                <span className="text-sm">🎮</span>
+                                <h5 className="text-[11px] font-extrabold uppercase tracking-wider text-[#E99C05]">
+                                  Assign Points per Game
+                                </h5>
+                                <span className="ml-auto font-mono text-xs font-bold text-amber-300">
+                                  Total: {ev.winningPoints} pts
+                                </span>
                               </div>
-                            ) : (
-                              <div className="flex items-center gap-2">
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                {RUSH_MANIA_SUB_GAMES.map((game) => {
+                                  const saveKey = `${ev.id}:${game.id}`;
+                                  const isSaving = savingSubGame[saveKey] || false;
+                                  const currentVal = subGameInputMap[ev.id]?.[game.id] ?? '0';
+
+                                  return (
+                                    <div
+                                      key={game.id}
+                                      className="p-3 rounded-xl border border-white/10 bg-black/40 flex flex-col gap-2"
+                                    >
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-base">{game.emoji}</span>
+                                        <span className="text-[11px] font-bold text-white truncate">{game.label}</span>
+                                      </div>
+
+                                      <div className="flex items-center gap-2">
+                                        <input
+                                          type="number"
+                                          min="0"
+                                          value={currentVal}
+                                          onChange={(e) =>
+                                            setSubGameInputMap((prev) => ({
+                                              ...prev,
+                                              [ev.id]: {
+                                                ...prev[ev.id],
+                                                [game.id]: e.target.value,
+                                              },
+                                            }))
+                                          }
+                                          className="w-16 px-2 py-1.5 rounded-lg bg-black/80 border border-white/20 text-white font-mono text-center font-bold text-sm focus:border-[#E99C05] focus:outline-none"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => void handleSaveSubGamePoints(ev.id, game.id)}
+                                          disabled={isSaving}
+                                          className="flex-1 px-3 py-1.5 rounded-lg bg-[#E99C05] hover:bg-[#d48d04] text-black font-bold text-[10px] uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+                                        >
+                                          {isSaving ? '…' : 'Save'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* ── Rush Mania: Unpaid state ───────────────────────── */}
+                          {isRM && !isPaid && (
+                            <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-3">
+                              <span className="text-[11px] font-bold text-amber-400/90 italic">
+                                Payment required to assign points
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleIssuePass(1)}
+                                disabled={issuingTicket}
+                                className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer"
+                              >
+                                Issue Pass (₹30)
+                              </button>
+                            </div>
+                          )}
+
+                          {/* ── Non Rush Mania events: Legacy Points ─────────── */}
+                          {!isRM && (
+                            <div className="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div>
+                                <label className="text-[11px] font-bold uppercase text-zinc-400 block">
+                                  Assign Winning Points
+                                </label>
+                                <span className="text-[10px] text-zinc-500">Current: {ev.winningPoints} pts</span>
+                              </div>
+
+                              {isPaid ? (
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={pointsInputMap[ev.id] ?? '0'}
+                                    onChange={(e) =>
+                                      setPointsInputMap((prev) => ({
+                                        ...prev,
+                                        [ev.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="w-20 px-3 py-1.5 rounded-xl bg-black/80 border border-white/20 text-white font-mono text-center font-bold text-sm focus:border-[#E99C05] focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleSavePoints(ev.id)}
+                                    disabled={savingPointsMap[ev.id] || false}
+                                    className="px-4 py-2 rounded-xl bg-[#E99C05] hover:bg-[#d48d04] text-black font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer"
+                                  >
+                                    {savingPointsMap[ev.id] ? 'Saving…' : 'Save Points'}
+                                  </button>
+                                </div>
+                              ) : (
                                 <span className="text-[11px] font-bold text-amber-400/90 italic">
                                   Payment required to assign points
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => void handleIssuePass(1)}
-                                  disabled={issuingTicket}
-                                  className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer"
-                                >
-                                  Issue Pass (₹30)
-                                </button>
-                              </div>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })}
-
                   </div>
                 )}
               </div>
             </div>
           </section>
         )}
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            LEADERBOARD — Rush Mania (Day 1 + Day 2)
+            ═══════════════════════════════════════════════════════════════════ */}
+        <section className="p-6 sm:p-8 rounded-3xl border border-[#E99C05]/30 bg-gradient-to-b from-[#14161e]/90 to-[#0a0b10]/90 backdrop-blur-2xl shadow-2xl space-y-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-lg shadow-lg shadow-amber-500/20">
+                🏆
+              </div>
+              <div>
+                <h2 className="font-extrabold text-lg text-white tracking-tight">Rush Mania Leaderboard</h2>
+                <p className="text-[11px] text-zinc-400">Ranked by total points — Day 1 & Day 2 combined</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void fetchLeaderboard()}
+              className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              Refresh
+            </button>
+          </div>
+
+          {loadingLeaderboard ? (
+            <div className="text-center py-8 text-zinc-400 text-sm">Loading leaderboard…</div>
+          ) : leaderboard.length === 0 ? (
+            <div className="text-center py-8 text-zinc-500 text-sm">
+              No points have been awarded yet. Assign points to Rush Mania participants above to populate the leaderboard.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#11131a]/80">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-white/[0.06] bg-white/[0.02] text-[11px] uppercase tracking-wider text-zinc-400">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold w-12 text-center">#</th>
+                    <th className="px-4 py-3 font-semibold">Name</th>
+                    <th className="px-4 py-3 font-semibold">Roll No</th>
+                    <th className="px-4 py-3 font-semibold">Branch</th>
+                    {RUSH_MANIA_SUB_GAMES.map((g) => (
+                      <th key={g.id} className="px-3 py-3 font-semibold text-center whitespace-nowrap">
+                        <span className="mr-1">{g.emoji}</span>
+                        <span className="hidden xl:inline">{g.label.split(' ')[0]}</span>
+                      </th>
+                    ))}
+                    <th className="px-4 py-3 font-semibold text-right">Total Pts</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.04]">
+                  {leaderboard.map((entry, idx) => {
+                    const rank = idx + 1;
+                    const isTop3 = rank <= 3;
+                    const rankColors = ['text-yellow-300', 'text-zinc-300', 'text-amber-600'];
+                    const medals = ['🥇', '🥈', '🥉'];
+
+                    return (
+                      <tr
+                        key={entry.rollNo}
+                        className={`transition-colors hover:bg-white/[0.02] ${isTop3 ? 'bg-[#E99C05]/[0.03]' : ''}`}
+                      >
+                        <td className={`px-4 py-3 text-center font-extrabold text-sm ${isTop3 ? rankColors[rank - 1] : 'text-zinc-500'}`}>
+                          {isTop3 ? medals[rank - 1] : rank}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-white">{entry.fullName}</td>
+                        <td className="px-4 py-3 font-mono font-bold uppercase text-amber-300">{entry.rollNo}</td>
+                        <td className="px-4 py-3 uppercase text-zinc-400 text-[11px]">{entry.branch}</td>
+                        {RUSH_MANIA_SUB_GAMES.map((g) => (
+                          <td key={g.id} className="px-3 py-3 text-center font-mono font-bold text-zinc-300">
+                            {entry.subGamePoints[g.id] || 0}
+                          </td>
+                        ))}
+                        <td className="px-4 py-3 text-right">
+                          <span className="font-mono font-extrabold text-sm text-[#E99C05] px-2 py-0.5 rounded bg-[#E99C05]/10 border border-[#E99C05]/20">
+                            {entry.totalPoints}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

@@ -156,42 +156,54 @@ export default function RegistrationTable({
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-extrabold text-amber-300 text-xs px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
-                      {winningPoints} pts
-                    </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const val = prompt(`Assign winning points to ${u.fullName} for ${event.title}:`, String(winningPoints));
-                        if (val !== null && !isNaN(Number(val))) {
-                          try {
-                            const res = await fetch('/api/fairs/assign-points', {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({
-                                rollNo: u.rollNo,
-                                eventId: event.id,
-                                points: Number(val),
-                              }),
-                            });
-                            if (res.ok) {
-                              alert(`Updated points for ${u.fullName}!`);
-                              window.location.reload();
-                            } else {
-                              const err = await res.json();
-                              alert(err.error || 'Failed to update points.');
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-extrabold text-amber-300 text-xs px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+                        {winningPoints} pts
+                      </span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const val = prompt(`Assign winning points to ${u.fullName} for ${event.title}:`, String(winningPoints));
+                          if (val !== null && !isNaN(Number(val))) {
+                            try {
+                              const res = await fetch('/api/fairs/assign-points', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  rollNo: u.rollNo,
+                                  eventId: event.id,
+                                  points: Number(val),
+                                }),
+                              });
+                              if (res.ok) {
+                                alert(`Updated points for ${u.fullName}!`);
+                                window.location.reload();
+                              } else {
+                                const err = await res.json();
+                                alert(err.error || 'Failed to update points.');
+                              }
+                            } catch {
+                              alert('Network error updating points.');
                             }
-                          } catch {
-                            alert('Network error updating points.');
                           }
-                        }
-                      }}
-                      className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white px-1.5 py-0.5 rounded border border-white/10 hover:border-white/30 transition-colors"
-                      title="Edit points"
-                    >
-                      ✏️ Edit
-                    </button>
+                        }}
+                        className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 hover:text-white px-1.5 py-0.5 rounded border border-white/10 hover:border-white/30 transition-colors"
+                        title="Edit points"
+                      >
+                        ✏️ Edit
+                      </button>
+                    </div>
+                    {/* Sub-game breakdown for Rush Mania events */}
+                    {(detail as any)?.rushManiaPoints && Object.keys((detail as any).rushManiaPoints).length > 0 && (
+                      <div className="text-[10px] text-zinc-500 space-x-2 flex flex-wrap gap-y-0.5">
+                        {Object.entries((detail as any).rushManiaPoints as Record<string, number>).map(([gameId, pts]) => (
+                          <span key={gameId} className="bg-white/5 px-1.5 py-0.5 rounded text-zinc-400">
+                            {gameId.replace(/-/g, ' ')}: <span className="text-amber-300 font-bold">{pts as number}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right">

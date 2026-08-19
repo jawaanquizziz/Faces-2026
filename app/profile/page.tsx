@@ -339,19 +339,24 @@ export default function ProfilePage() {
 
         if (activeSession?.registeredEvents && activeSession.registeredEvents.length > 0) {
           activeSession.registeredEvents.forEach(eventId => {
-            const teamCode = activeSession.registrationDetails?.[eventId]?.teamCode;
-            const lookupUrl = teamCode
-              ? `/api/teams/lookup?code=${teamCode}&eventId=${eventId}`
-              : `/api/teams/lookup?rollNo=${encodeURIComponent(activeSession.rollNo)}&eventId=${eventId}`;
+            const detail = activeSession.registrationDetails?.[eventId];
+            const teamCode = detail?.teamCode;
+            const hasTeam = Boolean(teamCode || detail?.teamName || (Array.isArray(detail?.teammates) && detail.teammates.length > 0));
 
-            fetch(lookupUrl)
-              .then(res => res.ok ? res.json() : null)
-              .then(data => {
-                if (data && !data.error) {
-                  setTeamsInfo(prev => ({ ...prev, [eventId]: data }));
-                }
-              })
-              .catch(() => {});
+            if (hasTeam || teamCode) {
+              const lookupUrl = teamCode
+                ? `/api/teams/lookup?code=${teamCode}&eventId=${eventId}`
+                : `/api/teams/lookup?rollNo=${encodeURIComponent(activeSession.rollNo)}&eventId=${eventId}`;
+
+              fetch(lookupUrl)
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                  if (data && !data.error && data.teamName) {
+                    setTeamsInfo(prev => ({ ...prev, [eventId]: data }));
+                  }
+                })
+                .catch(() => {});
+            }
           });
         }
 
@@ -812,6 +817,58 @@ export default function ProfilePage() {
                               </span>
                             </div>
                           </div>
+
+                          {/* Rush Mania Points Breakdown */}
+                          {(event.id === 'rush-mania' || event.title.toLowerCase().includes('rush mania')) && (() => {
+                            const subGames = [
+                              { id: 'ping-pong', label: 'Ping Pong Challenge', emoji: '🏓' },
+                              { id: 'can-knockdown', label: 'Can Knockdown Challenge', emoji: '🎯' },
+                              { id: 'water-bottle-flip', label: 'Water Bottle Flip', emoji: '💧' },
+                              { id: 'electric-buzz', label: 'Electric Buzz', emoji: '⚡' },
+                              { id: 'ring-toss', label: 'Ring Toss Challenge', emoji: '⭕' },
+                              { id: 'basket-toss', label: 'Basket Toss', emoji: '🏀' },
+                            ];
+                            const pointsObj: Record<string, number> = detail?.rushManiaPoints || {};
+                            const totalFromSub = Object.values(pointsObj).reduce((sum, val) => sum + Number(val || 0), 0);
+                            const totalPoints = typeof detail?.winningPoints === 'number' ? detail.winningPoints : totalFromSub;
+
+                            return (
+                              <div className="bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-500/10 border border-brand-gold/30 p-3.5 rounded-2xl space-y-2.5 mt-3">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-[10px] font-black uppercase text-brand-gold tracking-widest font-mono flex items-center gap-1.5">
+                                    🏆 Rush Mania Scores
+                                  </span>
+                                  <span className="px-2.5 py-0.5 bg-brand-gold text-black text-xs font-black rounded-lg font-mono shadow-md">
+                                    {totalPoints} PTS
+                                  </span>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[10px]">
+                                  {subGames.map((game) => {
+                                    const pts = pointsObj[game.id] ?? pointsObj[game.label] ?? 0;
+                                    const hasPts = Number(pts) > 0;
+                                    return (
+                                      <div
+                                        key={game.id}
+                                        className={`flex justify-between items-center px-2.5 py-1.5 rounded-xl border transition-all ${
+                                          hasPts
+                                            ? 'bg-amber-500/20 border-brand-gold/50 shadow-[0_0_10px_rgba(233,156,5,0.15)]'
+                                            : 'bg-black/40 border-zinc-800/60'
+                                        }`}
+                                      >
+                                        <span className={`font-medium truncate max-w-[130px] flex items-center gap-1 ${hasPts ? 'text-white font-bold' : 'text-zinc-400'}`}>
+                                          <span>{game.emoji}</span> {game.label}
+                                        </span>
+                                        <span className={`font-mono font-bold ${hasPts ? 'text-brand-gold font-black text-xs' : 'text-zinc-600'}`}>
+                                          {pts} pts
+                                        </span>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })()}
 
                           {/* Team Members Breakdown */}
                           {event.type !== 'solo' && (

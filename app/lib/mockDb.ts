@@ -20,9 +20,11 @@ export interface EventRegistrationDetail {
   substitutes?: Teammate[];
   winningPoints?: number;
   gamePlays?: number;
+  rushManiaPoints?: Record<string, number>;
   paidAt?: string;
   updatedAt?: string;
 }
+
 
 
 export interface TeamItem {

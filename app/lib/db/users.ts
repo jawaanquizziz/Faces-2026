@@ -31,29 +31,81 @@ export async function getUsersFromDb(): Promise<UserSession[]> {
   const cached = await getCache<UserSession[]>(cacheKey);
   if (Array.isArray(cached)) return cached;
 
-  const { rows } = await query<any>('SELECT * FROM public.profiles ORDER BY created_at ASC');
-  const users = rows.map(mapRowToUserSession);
+  try {
+    const { rows } = await query<any>('SELECT * FROM public.profiles ORDER BY created_at ASC');
+    const users = rows.map(mapRowToUserSession);
 
-  if (users.length > 0) {
-    await setCache(cacheKey, users, 180);
+    if (users.length > 0) {
+      await setCache(cacheKey, users, 180);
+    }
+    return users;
+  } catch (pgErr: any) {
+    console.warn('[db/users] PostgreSQL query failed, attempting Supabase fallback:', pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (!error && data) {
+        return data.map(mapRowToUserSession);
+      }
+    }
+    throw pgErr;
   }
-  return users;
 }
 
 export async function getUserProfileFromDb(rollNo: string): Promise<UserSession | undefined> {
-  const { rows } = await query<any>(
-    'SELECT * FROM public.profiles WHERE UPPER(roll_no)=$1 LIMIT 1',
-    [rollNo.trim().toUpperCase()]
-  );
-  return rows.length > 0 ? mapRowToUserSession(rows[0]) : undefined;
+  const cleanRoll = rollNo.trim().toUpperCase();
+  try {
+    const { rows } = await query<any>(
+      'SELECT * FROM public.profiles WHERE UPPER(roll_no)=$1 LIMIT 1',
+      [cleanRoll]
+    );
+    return rows.length > 0 ? mapRowToUserSession(rows[0]) : undefined;
+  } catch (pgErr: any) {
+    console.warn('[db/users] getUserProfileFromDb PG failed, attempting Supabase fallback:', pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .ilike('roll_no', cleanRoll)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapRowToUserSession(data);
+      }
+    }
+    return undefined;
+  }
 }
 
 export async function getUserByEmailFromDb(email: string): Promise<UserSession | undefined> {
-  const { rows } = await query<any>(
-    'SELECT * FROM public.profiles WHERE LOWER(email)=$1 LIMIT 1',
-    [email.trim().toLowerCase()]
-  );
-  return rows.length > 0 ? mapRowToUserSession(rows[0]) : undefined;
+  const cleanEmail = email.trim().toLowerCase();
+  try {
+    const { rows } = await query<any>(
+      'SELECT * FROM public.profiles WHERE LOWER(email)=$1 LIMIT 1',
+      [cleanEmail]
+    );
+    return rows.length > 0 ? mapRowToUserSession(rows[0]) : undefined;
+  } catch (pgErr: any) {
+    console.warn('[db/users] getUserByEmailFromDb PG failed, attempting Supabase fallback:', pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAdmin
+        .from('profiles')
+        .select('*')
+        .ilike('email', cleanEmail)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapRowToUserSession(data);
+      }
+    }
+    return undefined;
+  }
 }
 
 export async function getUserByEmailOrRollNo(email: string, rollNo?: string): Promise<UserSession | undefined> {
@@ -77,25 +129,55 @@ export async function saveUserToDb(user: UserSession): Promise<void> {
     plainPassword: user.plainPassword || '',
   };
 
-  await query(
-    `INSERT INTO public.profiles
-       (full_name, roll_no, branch, email, role, phone_no, password_hash,
-        registered_events, registration_details, last_login_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8::text[],$9::jsonb,$10)
-     ON CONFLICT (email) DO UPDATE SET
-       full_name=$1, roll_no=$2, branch=$3, role=$5, phone_no=$6,
-       password_hash=$7, registered_events=$8::text[], registration_details=$9::jsonb,
-       last_login_at=$10`,
-    [
-      user.fullName, user.rollNo, user.branch, user.email,
-      user.role || 'student', user.phoneNo || '',
-      user.password || '',
-      Array.isArray(user.registeredEvents) ? user.registeredEvents : [],
-      JSON.stringify(registrationDetails),
-      user.lastLoginAt || new Date().toISOString(),
-    ]
-  );
-  await invalidateCache('cache:users:all');
+  try {
+    await query(
+      `INSERT INTO public.profiles
+         (full_name, roll_no, branch, email, role, phone_no, password_hash,
+          registered_events, registration_details, last_login_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::text[],$9::jsonb,$10)
+       ON CONFLICT (email) DO UPDATE SET
+         full_name=$1, roll_no=$2, branch=$3, role=$5, phone_no=$6,
+         password_hash=$7, registered_events=$8::text[], registration_details=$9::jsonb,
+         last_login_at=$10`,
+      [
+        user.fullName, user.rollNo, user.branch, user.email,
+        user.role || 'student', user.phoneNo || '',
+        user.password || '',
+        Array.isArray(user.registeredEvents) ? user.registeredEvents : [],
+        JSON.stringify(registrationDetails),
+        user.lastLoginAt || new Date().toISOString(),
+      ]
+    );
+    await invalidateCache('cache:users:all');
+    await invalidateCache('cache:events:all');
+  } catch (pgErr: any) {
+    console.warn('[db/users] saveUserToDb PG failed, attempting Supabase fallback:', pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { error } = await supabaseAdmin.from('profiles').upsert(
+        {
+          email: user.email.toLowerCase(),
+          full_name: user.fullName,
+          roll_no: user.rollNo.toUpperCase(),
+          branch: user.branch,
+          role: user.role || 'student',
+          phone_no: user.phoneNo || '',
+          password_hash: user.password || '',
+          registered_events: Array.isArray(user.registeredEvents) ? user.registeredEvents : [],
+          registration_details: registrationDetails,
+          last_login_at: user.lastLoginAt || new Date().toISOString(),
+        },
+        { onConflict: 'email' }
+      );
+      if (error) {
+        console.error('[db/users] saveUserToDb Supabase upsert error:', error.message);
+      }
+      await invalidateCache('cache:users:all');
+      await invalidateCache('cache:events:all');
+    } else {
+      throw pgErr;
+    }
+  }
 }
 
 export async function deleteUserFromDb(email: string, rollNo?: string): Promise<void> {
@@ -190,6 +272,23 @@ export async function saveToLoginRegistrations(
       ]
     );
   } catch (err: any) {
-    console.error('[db/users] saveToLoginRegistrations error:', err.message);
+    console.warn('[db/users] saveToLoginRegistrations PG error, attempting Supabase fallback:', err.message);
+    try {
+      const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+      if (isSupabaseConfigured) {
+        await supabaseAdmin.from('login_registrations').insert({
+          full_name: user.fullName,
+          roll_no: user.rollNo,
+          branch: user.branch,
+          email: user.email,
+          password: passwordToSave,
+          phone_no: user.phoneNo || '',
+          action_type: actionType,
+          created_at: new Date().toISOString(),
+        });
+      }
+    } catch (sbErr: any) {
+      console.error('[db/users] saveToLoginRegistrations Supabase error:', sbErr.message);
+    }
   }
 }

@@ -28,7 +28,16 @@ export async function GET(request: Request) {
         const ev = events.find((e) => e.id === eventId);
         const isRushMania = ev?.title?.toLowerCase().includes('rush mania') || eventId.includes('rush-mania');
 
-        const points = typeof detail?.winningPoints === 'number' ? detail.winningPoints : 0;
+        // Prefer sub-game points breakdown, fall back to legacy winningPoints
+        let points = 0;
+        if (detail?.rushManiaPoints && typeof detail.rushManiaPoints === 'object') {
+          points = Object.values(detail.rushManiaPoints as Record<string, number>).reduce(
+            (sum: number, val: unknown) => sum + (typeof val === 'number' ? val : 0),
+            0
+          );
+        } else {
+          points = typeof detail?.winningPoints === 'number' ? detail.winningPoints : 0;
+        }
         totalPointsAwarded += points;
 
         if (ev && dayWiseStats[ev.day]) {

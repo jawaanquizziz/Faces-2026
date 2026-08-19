@@ -9,19 +9,50 @@ import { query } from '../pg';
 import { getCache, setCache, invalidateCache } from '../redis';
 
 export async function getSetting(key: string): Promise<string | null> {
-  const { rows } = await query<any>(
-    'SELECT value FROM public.settings WHERE key=$1 LIMIT 1',
-    [key]
-  );
-  return rows.length > 0 ? rows[0].value : null;
+  try {
+    const { rows } = await query<any>(
+      'SELECT value FROM public.settings WHERE key=$1 LIMIT 1',
+      [key]
+    );
+    return rows.length > 0 ? rows[0].value : null;
+  } catch (pgErr: any) {
+    console.warn(`[db/settings] PostgreSQL query for key "${key}" failed, attempting Supabase fallback:`, pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAdmin
+        .from('settings')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+
+      if (!error && data) {
+        return data.value;
+      }
+    }
+    return null;
+  }
 }
 
 export async function upsertSetting(key: string, value: string): Promise<void> {
-  await query(
-    `INSERT INTO public.settings (key, value, updated_at) VALUES ($1,$2,$3)
-     ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=$3`,
-    [key, value, new Date().toISOString()]
-  );
+  try {
+    await query(
+      `INSERT INTO public.settings (key, value, updated_at) VALUES ($1,$2,$3)
+       ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=$3`,
+      [key, value, new Date().toISOString()]
+    );
+  } catch (pgErr: any) {
+    console.warn(`[db/settings] PostgreSQL upsert for key "${key}" failed, attempting Supabase fallback:`, pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      await supabaseAdmin.from('settings').upsert({
+        key,
+        value,
+        updated_at: new Date().toISOString(),
+      });
+    } else {
+      throw pgErr;
+    }
+  }
 }
 
 export async function getOfflineDeskPasswordFromDb(): Promise<string> {
@@ -68,19 +99,44 @@ export async function getPaymentSettingsFromDb(): Promise<{
   const cached = await getCache<any>(cacheKey);
   if (cached) return cached;
 
-  const { rows } = await query<any>('SELECT key, value FROM public.settings');
-  const settingsMap = Object.fromEntries(rows.map((r: any) => [r.key, r.value]));
+  try {
+    const { rows } = await query<any>('SELECT key, value FROM public.settings');
+    const settingsMap = Object.fromEntries(rows.map((r: any) => [r.key, r.value]));
 
-  const settings = {
-    enableOnlinePayment: settingsMap['enable_online_payment'] === 'true',
-    preRegistrationOnly: settingsMap['pre_registration_only'] === 'true',
-    enforceSameDepartment: settingsMap['enforce_same_department'] === 'true',
-    razorpayKeyId: settingsMap['razorpay_key_id'] || process.env.RAZORPAY_KEY_ID || '',
-    razorpayKeySecret: settingsMap['razorpay_key_secret'] || process.env.RAZORPAY_KEY_SECRET || '',
-  };
+    const settings = {
+      enableOnlinePayment: settingsMap['enable_online_payment'] === 'true',
+      preRegistrationOnly: settingsMap['pre_registration_only'] === 'true',
+      enforceSameDepartment: settingsMap['enforce_same_department'] === 'true',
+      razorpayKeyId: settingsMap['razorpay_key_id'] || process.env.RAZORPAY_KEY_ID || '',
+      razorpayKeySecret: settingsMap['razorpay_key_secret'] || process.env.RAZORPAY_KEY_SECRET || '',
+    };
 
-  await setCache(cacheKey, settings);
-  return settings;
+    await setCache(cacheKey, settings);
+    return settings;
+  } catch (pgErr: any) {
+    console.warn('[db/settings] PostgreSQL query for payment settings failed, attempting Supabase fallback:', pgErr.message);
+    const { isSupabaseConfigured, supabaseAdmin } = await import('../supabase/admin');
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAdmin.from('settings').select('key, value');
+      if (!error && data) {
+        const settingsMap = Object.fromEntries(data.map((r: any) => [r.key, r.value]));
+        return {
+          enableOnlinePayment: settingsMap['enable_online_payment'] === 'true',
+          preRegistrationOnly: settingsMap['pre_registration_only'] === 'true',
+          enforceSameDepartment: settingsMap['enforce_same_department'] === 'true',
+          razorpayKeyId: settingsMap['razorpay_key_id'] || process.env.RAZORPAY_KEY_ID || '',
+          razorpayKeySecret: settingsMap['razorpay_key_secret'] || process.env.RAZORPAY_KEY_SECRET || '',
+        };
+      }
+    }
+    return {
+      enableOnlinePayment: false,
+      preRegistrationOnly: false,
+      enforceSameDepartment: false,
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
+      razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    };
+  }
 }
 
 export async function savePaymentSettingsToDb(newSettings: {

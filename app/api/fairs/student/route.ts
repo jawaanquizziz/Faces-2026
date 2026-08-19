@@ -82,6 +82,7 @@ export async function GET(request: Request) {
           paymentStatus: detail.paymentStatus || 'pending',
           winningPoints: detail.winningPoints || 0,
           gamePlays:     detail.gamePlays || (detail.paymentStatus === 'paid' ? 1 : 0),
+          rushManiaPoints: detail.rushManiaPoints || {},
         };
       })
       .filter(Boolean);

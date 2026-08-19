@@ -87,7 +87,7 @@ export async function GET(request: Request) {
     }
 
     if (!teamName) {
-      return NextResponse.json({ error: 'No active team found for this code/student and event.' }, { status: 404 });
+      return NextResponse.json({ teamFound: false, error: 'No active team found for this code/student and event.' }, { status: 200 });
     }
 
     const membersCount = membersList.length;

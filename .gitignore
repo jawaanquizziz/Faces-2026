@@ -24,21 +24,14 @@
 .DS_Store
 *.pem
 
-# local env files — NEVER commit these
+# local env files — NEVER commit these secrets
+.env
 .env.local
+.env.development
+.env.production
+.env.example
 .env*.local
-.env.production.local
-
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
 .env*
-!.env.example
 
 # vercel
 .vercel
